@@ -1,0 +1,309 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.trap1.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap1": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       -90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap3.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap3": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       -90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap5.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap5": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       -90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap7.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap7": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       -90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap16.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap16": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       -90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap14.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap14": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       -90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap12.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap12": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       -90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap10.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap10": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       -90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap2.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap2": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap4.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap4": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap6.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap6": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap8.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap8": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap15.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap15": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap13.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap13": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap11.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap11": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       90
+      ]
+     }
+    }
+   }
+  },
+  "animation.trap9.open": {
+   "animation_length": 0.25,
+   "bones": {
+    "trap9": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.25": [
+       0,
+       0,
+       90
+      ]
+     }
+    }
+   }
+  }
+ }
+}

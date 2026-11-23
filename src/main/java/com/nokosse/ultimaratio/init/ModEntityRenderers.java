@@ -10,6 +10,7 @@ import com.nokosse.ultimaratio.client.renderer.Gf300BlockEntityRenderer;
 import com.nokosse.ultimaratio.client.renderer.GcsBlockEntityRenderer;
 import com.nokosse.ultimaratio.client.renderer.HadesMissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.HadesRenderer;
+import com.nokosse.ultimaratio.client.renderer.TriomphantRenderer;
 import com.nokosse.ultimaratio.client.renderer.KeraxRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercAzurRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercXlrRenderer;
@@ -49,6 +50,7 @@ public class ModEntityRenderers {
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CAESAR.get(), CaesarRenderer::new);
         event.registerEntityRenderer(ModEntities.MAMBA.get(), MambaRenderer::new);
+        event.registerEntityRenderer(ModEntities.VL_MICA.get(), c -> new MambaRenderer(c, 1F, 1F));
         event.registerEntityRenderer(ModEntities.HADES.get(), HadesRenderer::new);
         event.registerEntityRenderer(ModEntities.MAMBA_RADAR.get(), RadarTruckRenderer::arabel);
         event.registerEntityRenderer(ModEntities.SAMP_T_NG.get(), RadarTruckRenderer::groundFire);
@@ -67,12 +69,15 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.AS350.get(), As350Renderer::new);
         event.registerEntityRenderer(ModEntities.VSR700.get(), Vsr700Renderer::new);
         event.registerEntityRenderer(ModEntities.MQ9_REAPER.get(), Mq9ReaperRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRIOMPHANT.get(), TriomphantRenderer::new);
         event.registerEntityRenderer(ModEntities.ASTER_30_MISSILE.get(), Aster30MissileRenderer::new);
         event.registerEntityRenderer(ModEntities.MICA.get(), MicaRenderer::new);
+        event.registerEntityRenderer(ModEntities.MICA_VL.get(), MicaRenderer::new);
         event.registerEntityRenderer(ModEntities.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(ModEntities.SCALP_EG.get(), ScalpEgRenderer::new);
         event.registerEntityRenderer(ModEntities.THUNDART_ROCKET.get(), ThundartRocketRenderer::new);
         event.registerEntityRenderer(ModEntities.HADES_MISSILE.get(), HadesMissileRenderer::new);
+        event.registerEntityRenderer(ModEntities.M51_MISSILE.get(), HadesMissileRenderer::new); // same assets as the HADES for now
         event.registerBlockEntityRenderer(ModBlocks.GF300_BE.get(), ctx -> new Gf300BlockEntityRenderer());
         event.registerBlockEntityRenderer(ModBlocks.GCS_BE.get(), ctx -> new GcsBlockEntityRenderer());
     }
@@ -86,6 +91,9 @@ public class ModEntityRenderers {
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> MenuScreens.register(ModMenus.VSR700.get(), Vsr700Screen<Vsr700Menu>::new));
         event.enqueueWork(() -> MenuScreens.register(ModMenus.MQ9.get(), Vsr700Screen<Mq9Menu>::new));
+        // the arm pose is a new enum constant: it must exist before the first player is drawn, or HumanoidModel's switch
+        // table (sized when it first runs) is one entry short and the game crashes the first time the pose is used
+        event.enqueueWork(com.nokosse.ultimaratio.client.M51ItemClient::registerArmPose);
     }
 
     @SubscribeEvent

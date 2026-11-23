@@ -18,6 +18,8 @@ public class UltimaRatioMixinPlugin implements IMixinConfigPlugin {
         // Embeddium/Rubidium replace setupRender wholesale: the player getX/Y/Z redirects have nothing to hook.
         if (mixinClassName.endsWith("LevelRendererSetupMixin")) return !has("embeddium") && !has("rubidium");
         if (mixinClassName.endsWith("BetterFpsDistMixin")) return has("betterfpsdist");
+        if (mixinClassName.endsWith("VssServerViewMixin") || mixinClassName.endsWith("VssClientViewMixin")) return has("vss");
+        if (mixinClassName.endsWith("DistantPlayersViewMixin")) return has("distant_players") && has("onewholibs");
         return true;
     }
 

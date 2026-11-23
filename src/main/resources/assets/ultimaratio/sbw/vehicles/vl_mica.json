@@ -1,0 +1,9 @@
+{
+  "Animation": "ultimaratio:animations/bedrock/vehicle/vl_mica.animation.json",
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/vl_mica.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/vl_mica.png"
+    }
+  ]
+}
