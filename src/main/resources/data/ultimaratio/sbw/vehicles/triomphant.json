@@ -1,0 +1,350 @@
+{
+  "TrackDistanceMultiply": 0,
+  "MaxHealth": 5000,
+  "MaxEnergy": 1000000000,
+  "Seats": [
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.0,
+        8.2,
+        12.25
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": true,
+      "RotateWithVehicle": true,
+      "MinPitch": -60,
+      "MaxPitch": 60,
+      "MinYaw": -180,
+      "MaxYaw": 180,
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.0,
+          9.65,
+          14.0
+        ]
+      },
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          0.0,
+          6.3,
+          8.75
+        ]
+      }
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.0,
+        8.2,
+        13.5
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": true,
+      "RotateWithVehicle": true,
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.0,
+          9.65,
+          14.0
+        ],
+        "ZoomPosition": [
+          0.0,
+          12.6,
+          12.6
+        ],
+        "Direction": "Passenger"
+      },
+      "MinPitch": -20,
+      "MaxPitch": 85,
+      "MinYaw": -180,
+      "MaxYaw": 180,
+      "Sensitivity": [
+        0.42,
+        0.55,
+        0.9
+      ],
+      "Weapons": [
+        "Main"
+      ],
+      "HasThermalImaging": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          0.0,
+          6.3,
+          8.75
+        ]
+      }
+    }
+  ],
+  "Weapons": {
+    "Main": {
+      "AmmoType": [
+        {
+          "Ammo": "ultimaratio:m51_missile",
+          "ShouldUnload": false,
+          "Override": {
+            "SeekWeaponInfo": {
+              "MaxGuidedRange": 2000000,
+              "SeekDirection": "Passenger",
+              "InputBlockPos": true
+            }
+          }
+        }
+      ],
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_3m14.png",
+      "DefaultZoom": 3,
+      "DefaultFireMode": "Semi",
+      "AvailableFireModes": [
+        "Semi"
+      ],
+      "Magazine": 16,
+      "EmptyReloadTime": 1200,
+      "Projectile": "ultimaratio:m51_missile",
+      "Name": "weapon.ultimaratio.m51",
+      "ProjectileLife": 48000,
+      "Damage": 3000,
+      "ExplosionDamage": 14000,
+      "ExplosionRadius": 360,
+      "Velocity": 2.3,
+      "ShootDelayTime": 10,
+      "SeekWeaponInfo": {
+        "MaxGuidedRange": 2000000,
+        "SeekDirection": "Passenger",
+        "SeekRange": 512,
+        "SeekAngle": 25,
+        "SeekTime": 20,
+        "OnlyLockBlock": true
+      },
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "ShootPositionForHud": [
+          0.0,
+          9.65,
+          14.0
+        ],
+        "Positions": [
+          [
+            0.8,
+            6.6,
+            7.6
+          ],
+          [
+            -0.8,
+            6.6,
+            7.6
+          ],
+          [
+            0.8,
+            6.6,
+            5.85
+          ],
+          [
+            -0.8,
+            6.6,
+            5.85
+          ],
+          [
+            0.8,
+            6.6,
+            4.1
+          ],
+          [
+            -0.8,
+            6.6,
+            4.1
+          ],
+          [
+            0.8,
+            6.6,
+            2.35
+          ],
+          [
+            -0.8,
+            6.6,
+            2.35
+          ],
+          [
+            0.8,
+            6.6,
+            -5.9
+          ],
+          [
+            -0.8,
+            6.6,
+            -5.9
+          ],
+          [
+            0.8,
+            6.6,
+            -7.65
+          ],
+          [
+            -0.8,
+            6.6,
+            -7.65
+          ],
+          [
+            0.8,
+            6.6,
+            -9.4
+          ],
+          [
+            -0.8,
+            6.6,
+            -9.4
+          ],
+          [
+            0.8,
+            6.6,
+            -11.15
+          ],
+          [
+            -0.8,
+            6.6,
+            -11.15
+          ]
+        ],
+        "Directions": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "ViewDirection": "Passenger",
+        "BoundUpWithAmmoAmount": true
+      },
+      "SoundInfo": {
+        "Fire1P": "superbwarfare:happiest_ghast_kalibr_missile_fire",
+        "Fire3P": "superbwarfare:happiest_ghast_kalibr_missile_fire",
+        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReloadSoundTime": 11,
+        "Change": "superbwarfare:into_missile",
+        "Locking": "superbwarfare:javelin_locking",
+        "Locked": "superbwarfare:javelin_locked"
+      },
+      "CrosshairColor": "0x00ff66",
+      "Crosshair": "@VehicleCommonMissile",
+      "CrosshairZooming": "@VehicleCommonSeekMissile",
+      "SoundRadius": 8
+    }
+  },
+  "Mass": 1000,
+  "DamageModifiers": [
+    "All - 5",
+    "minecraft:lava + 5",
+    "All * 0.4",
+    "minecraft:arrow * 0.2",
+    "minecraft:trident * 0.4",
+    "minecraft:mob_attack * 0.4",
+    "minecraft:mob_attack_no_aggro * 0.4",
+    "minecraft:mob_projectile * 0.4",
+    "minecraft:player_attack * 0.4",
+    "minecraft:lava * 4",
+    "@minecraft:tnt * 3",
+    "@minecraft:tnt_minecart * 3",
+    "minecraft:explosion * 4",
+    "minecraft:player_explosion * 4",
+    "superbwarfare:projectile_hit * 0.8",
+    "superbwarfare:grapeshot_hit * 0.2",
+    "@#superbwarfare:aerial_bomb * 1.4",
+    "#superbwarfare:projectile * 0.16",
+    "#superbwarfare:projectile_absolute * 0.25",
+    "superbwarfare:vehicle_strike * 0.7",
+    "@superbwarfare:cannon_shell * 0.6",
+    "@superbwarfare:small_cannon_shell * 0.5",
+    "@#superbwarfare:aa_missile * 0.5",
+    "@superbwarfare:gun_grenade * 1.4",
+    "@superbwarfare:rgo_grenade * 3",
+    "@superbwarfare:c4 * 1.5",
+    "@superbwarfare:hand_grenade * 2.5",
+    "@superbwarfare:mortar_shell * 2"
+  ],
+  "HUDColor": "0x00ff66",
+  "EngineType": "Ship",
+  "EngineInfo": {
+    "Buoyancy": 0.012,
+    "EnergyCostRate": 32,
+    "MaxForwardSpeedRate": 2.0,
+    "MaxBackwardSpeedRate": 0.5,
+    "Increment": 0.004,
+    "Decrement": 0.004,
+    "SteeringSpeed": 0.03,
+    "BodyPitchRate": 0,
+    "EngineSoundVolume": 0.2
+  },
+  "EngineSound": "superbwarfare:speedboat_engine",
+  "ThirdPersonCameraPos": [
+    0.0,
+    10.0,
+    45.0
+  ],
+  "RotateOffsetHeight": 3.1,
+  "VehicleIcon": "superbwarfare:textures/vehicle_icon/speedboat_icon.png",
+  "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/water.png",
+  "VehicleContainerType": "Huge",
+  "Type": "Boat",
+  "DestroyInfo": {
+    "ExplosionDamage": 400,
+    "ExplosionRadius": 16
+  },
+  "OBB": [
+    {
+      "Part": "Collision",
+      "Size": [
+        3.05,
+        3.1,
+        30.0
+      ],
+      "Position": [
+        0.0,
+        3.1,
+        0.75
+      ]
+    },
+    {
+      "Size": [
+        3.05,
+        3.1,
+        30.0
+      ],
+      "Position": [
+        0.0,
+        3.1,
+        0.75
+      ]
+    },
+    {
+      "Size": [
+        0.5,
+        1.55,
+        2.75
+      ],
+      "Position": [
+        0.0,
+        7.65,
+        13.0
+      ]
+    },
+    {
+      "Part": "MainEngine",
+      "Size": [
+        1.5,
+        1.5,
+        3.0
+      ],
+      "Position": [
+        0.0,
+        3.1,
+        -22.5
+      ]
+    }
+  ]
+}

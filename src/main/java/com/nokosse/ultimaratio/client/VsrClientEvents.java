@@ -7,7 +7,11 @@ import com.atsuishio.superbwarfare.init.ModItems;
 import com.atsuishio.superbwarfare.init.ModKeyMappings;
 import com.atsuishio.superbwarfare.tools.EntityFindUtil;
 import com.nokosse.ultimaratio.UltimaRatio;
+import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.atsuishio.superbwarfare.data.gun.GunProp;
 import com.nokosse.ultimaratio.entity.Mq9ReaperEntity;
+import com.nokosse.ultimaratio.entity.RafaleEntity;
+import com.nokosse.ultimaratio.entity.TigreEntity;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import com.nokosse.ultimaratio.network.ModNetwork;
 import com.nokosse.ultimaratio.network.VsrMarkMessage;
@@ -53,6 +57,8 @@ public final class VsrClientEvents {
     /** Laser zoom multiplier on top of the weapon's own zoom (x6): 0.25 (x1.5 in all) to 4 (x24 in all). */
     private static final double LASER_ZOOM_MIN = 0.25;
     private static final double LASER_ZOOM_MAX = 4.0;
+    /** Wheel multiplier limit of the Rafale SCALP / Tigre missile cameras: 5 times the drones' x4. */
+    private static final double VEHICLE_ZOOM_MAX = 5 * LASER_ZOOM_MAX;
     private static final double LASER_ZOOM_STEP = 1.25;
     /** The Reaper's Hellfire starts at x1.25: zooming out past this would push the field of view toward 180 degrees and turn the picture over. */
     private static final double REAPER_ZOOM_MIN = 0.6;
@@ -128,11 +134,11 @@ public final class VsrClientEvents {
         Vsr700Entity vsr = player != null ? linkedInUse(player) : null;
         Vsr700Entity.clientPilot = vsr != null ? player : null;
         Vsr700Entity.clientPiloted = vsr;
-        if (vsr == null) {
+        if (vsr == null && !(player != null && (player.getVehicle() instanceof RafaleEntity || player.getVehicle() instanceof TigreEntity))) {
             laserZoom = laserZoomSmooth = 1.0;
         }
 
-        if (vsr instanceof Mq9ReaperEntity && mc.screen == null) {
+        if (vsr != null && mc.screen == null) {
             // The Hellfire follows the camera, whatever it shows (zoomed sensor, or the plane's own view)
             Camera camera = mc.gameRenderer.getMainCamera();
             ModNetwork.CHANNEL.sendToServer(new ReaperAimMessage(camera.getPosition(), new Vec3(camera.getLookVector())));
@@ -160,20 +166,54 @@ public final class VsrClientEvents {
         }
     }
 
-    private static boolean laserZoomActive() {
-        Vsr700Entity vsr = Vsr700Entity.clientPiloted;
+    /**
+     * The vehicle whose zoomed nacelle camera is held on a point and zoomed with the wheel: the drone flown from a GCS
+     * with its laser, or the Rafale the player sits in with the SCALP EG (same SBW nacelle camera).
+     */
+    @Nullable
+    private static Entity cameraVehicle() {
         Minecraft mc = Minecraft.getInstance();
-        return vsr != null && mc.player != null && mc.screen == null && ClientEventHandler.zoomVehicle
-                && vsr.isLaserSelected(mc.player);
+        if (mc.player == null || mc.screen != null || !ClientEventHandler.zoomVehicle) {
+            return null;
+        }
+        Vsr700Entity vsr = Vsr700Entity.clientPiloted;
+        if (vsr != null) {
+            return vsr.isLaserSelected(mc.player) ? vsr : null;
+        }
+        if (mc.player.getVehicle() instanceof RafaleEntity rafale) {
+            GunData data = rafale.getGunData(mc.player);
+            return data != null && data.get(GunProp.USE_NACELLE_CAMERA) ? rafale : null;
+        }
+        if (mc.player.getVehicle() instanceof TigreEntity tigre) {
+            GunData data = tigre.getGunData(mc.player);
+            return data != null && TIGRE_GUNNER_MISSILE.equals(data.get(GunProp.NAME)) ? tigre : null;
+        }
+        return null;
+    }
+
+    /** The Tigre gunner's wire-guided missile: a turret that follows the gunner's look, not a nacelle camera. */
+    private static final String TIGRE_GUNNER_MISSILE = "weapon.superbwarfare.9m_120_missile";
+
+    private static boolean turretCamera(@Nullable Entity vehicle) {
+        return vehicle instanceof TigreEntity;
+    }
+
+    private static boolean laserZoomActive() {
+        return cameraVehicle() != null;
     }
 
     /** Zoomed with the laser, the wheel zooms the view in and out instead of switching weapons. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         if (laserZoomActive() && !ModKeyMappings.FREE_CAMERA.isDown()) {
-            boolean reaper = Vsr700Entity.clientPiloted instanceof Mq9ReaperEntity;
+            // The Hellfire's x1.25 sensor (Reaper or VSR700) and the Reaper zoom wider than the VSR700's x6 laser
+            Vsr700Entity drone = Vsr700Entity.clientPiloted;
+            GunData data = drone != null ? drone.getGunData(Minecraft.getInstance().player) : null;
+            boolean reaper = drone instanceof Mq9ReaperEntity
+                    || (data != null && "weapon.ultimaratio.hellfire".equals(data.get(GunProp.NAME)));
+            double max = drone == null ? VEHICLE_ZOOM_MAX : reaper ? 2 * LASER_ZOOM_MAX : LASER_ZOOM_MAX;
             laserZoom = Mth.clamp(laserZoom * Math.pow(LASER_ZOOM_STEP, event.getScrollDelta()),
-                    reaper ? REAPER_ZOOM_MIN : LASER_ZOOM_MIN, reaper ? 2 * LASER_ZOOM_MAX : LASER_ZOOM_MAX);
+                    reaper ? REAPER_ZOOM_MIN : LASER_ZOOM_MIN, max);
             event.setCanceled(true); // SBW's own handler (weapon switch) never sees it
         }
     }
@@ -197,8 +237,8 @@ public final class VsrClientEvents {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         holdLaserPoint(event);
-        if (!laserZoomActive()) {
-            return;
+        if (!laserZoomActive() || turretCamera(cameraVehicle())) {
+            return; // a turret has its own pitch limits
         }
         // The free camera must not go past straight up or down (the picture would turn over); the Reaper's sensor
         // only looks from the horizon down
@@ -245,7 +285,8 @@ public final class VsrClientEvents {
             LaserTrace.cancel(LaserTrace.LOCK);
             return;
         }
-        if (Vsr700Entity.clientPiloted.isLaserDesignatorSelected(mc.player)) {
+        Entity vehicle = cameraVehicle();
+        if (vehicle instanceof Vsr700Entity vsr && vsr.isLaserDesignatorSelected(mc.player)) {
             if (click) {
                 lockWanted = !lockWanted; // a second click releases
             }
@@ -268,7 +309,7 @@ public final class VsrClientEvents {
                 float yaw = event.getYaw() * Mth.DEG_TO_RAD;
                 float pitch = event.getPitch() * Mth.DEG_TO_RAD;
                 Vec3 look = new Vec3(-Mth.sin(yaw) * Mth.cos(pitch), -Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch));
-                lockTrace = LaserTrace.trace(mc.level, from, look, Vsr700Entity.clientPiloted, LaserTrace.LOCK);
+                lockTrace = LaserTrace.trace(mc.level, from, look, vehicle, LaserTrace.LOCK);
             }
             // Held on the centre of the block hit, never on a point in the air (it would slide as the drone moves).
             // Nothing hit, or the LOD still answering: the camera stays free; a miss is not retried until the mouse moves.
@@ -285,6 +326,19 @@ public final class VsrClientEvents {
         }
         float wantedYaw = (float) Math.toDegrees(Math.atan2(-toPoint.x, toPoint.z));
         float wantedPitch = (float) Math.toDegrees(-Math.atan2(toPoint.y, Math.hypot(toPoint.x, toPoint.z)));
+        if (turretCamera(vehicle)) {
+            // The turret (and the wire-guided missile) follow the gunner's look: aim the player at the point, the
+            // picture shows it at once while the barrel catches up. SBW clamps the look to the seat's limits.
+            LocalPlayer player = mc.player;
+            float yaw = player.getYRot() + Mth.wrapDegrees(wantedYaw - player.getYRot());
+            player.setYRot(yaw);
+            player.setXRot(wantedPitch);
+            player.yRotO = yaw;
+            player.xRotO = wantedPitch;
+            event.setYaw(wantedYaw);
+            event.setPitch(wantedPitch);
+            return;
+        }
         // The drone's own angle is what is left once the offsets used by this frame are removed
         double baseYaw = event.getYaw() + usedYaw;
         double basePitch = event.getPitch() - usedPitch;
@@ -381,8 +435,11 @@ public final class VsrClientEvents {
     public static void renderHud(GuiGraphics graphics, int width, int height) {
         Vsr700Entity vsr = Vsr700Entity.clientPiloted;
         Minecraft mc = Minecraft.getInstance();
-        if (vsr == null || mc.player == null || mc.options.hideGui) {
+        if (mc.player == null || mc.options.hideGui) {
             return;
+        }
+        if (vsr == null) {
+            return; // Rafale SCALP / Tigre missile: SBW's own HUD already shows the distance
         }
         double distance = Math.sqrt(vsr.distanceToSqr(mc.player.getX(), mc.player.getY(), mc.player.getZ()));
         renderStatic(graphics, width, height, (distance - vsr.jamRange()) / (vsr.maxRange() - vsr.jamRange()));
@@ -390,7 +447,7 @@ public final class VsrClientEvents {
         String text = String.format("DIST %d / %d m", Math.round(distance), Math.round(vsr.maxRange()));
         graphics.drawCenteredString(mc.font, text, width / 2, 22, color);
         if (laserZoomActive()) {
-            renderLaserSight(graphics, mc, vsr, width / 2, height / 2);
+            renderLaserSight(graphics, mc, vsr, width / 2, height / 2, true);
         }
     }
 
@@ -419,12 +476,14 @@ public final class VsrClientEvents {
      * Plain cross at the centre of the screen and the distance to the block it points at (the laser's free camera,
      * zoomed): the held block once locked, else the latest trace. "~": measured on Distant Horizons' LOD terrain.
      */
-    private static void renderLaserSight(GuiGraphics graphics, Minecraft mc, Vsr700Entity vsr, int cx, int cy) {
+    private static void renderLaserSight(GuiGraphics graphics, Minecraft mc, Entity vsr, int cx, int cy, boolean cross) {
         int color = 0xFFFFFF;
-        graphics.fill(cx - 10, cy, cx - 3, cy + 1, 0xFF000000 | color);
-        graphics.fill(cx + 3, cy, cx + 10, cy + 1, 0xFF000000 | color);
-        graphics.fill(cx, cy - 10, cx + 1, cy - 3, 0xFF000000 | color);
-        graphics.fill(cx, cy + 3, cx + 1, cy + 10, 0xFF000000 | color);
+        if (cross) {
+            graphics.fill(cx - 10, cy, cx - 3, cy + 1, 0xFF000000 | color);
+            graphics.fill(cx + 3, cy, cx + 10, cy + 1, 0xFF000000 | color);
+            graphics.fill(cx, cy - 10, cx + 1, cy - 3, 0xFF000000 | color);
+            graphics.fill(cx, cy + 3, cx + 1, cy + 10, 0xFF000000 | color);
+        }
         Camera camera = mc.gameRenderer.getMainCamera();
         Vec3 from = camera.getPosition();
         String range;

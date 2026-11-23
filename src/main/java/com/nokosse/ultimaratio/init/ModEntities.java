@@ -4,6 +4,7 @@ import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.entity.As350Entity;
 import com.nokosse.ultimaratio.entity.CaesarEntity;
 import com.nokosse.ultimaratio.entity.HadesEntity;
+import com.nokosse.ultimaratio.entity.VlMicaEntity;
 import com.nokosse.ultimaratio.entity.KeraxEntity;
 import com.nokosse.ultimaratio.entity.LeclercAzurEntity;
 import com.nokosse.ultimaratio.entity.LeclercXlrEntity;
@@ -17,13 +18,16 @@ import com.nokosse.ultimaratio.entity.ServalEntity;
 import com.nokosse.ultimaratio.entity.ServalLadEntity;
 import com.nokosse.ultimaratio.entity.ThundartEntity;
 import com.nokosse.ultimaratio.entity.TigreEntity;
+import com.nokosse.ultimaratio.entity.TriomphantEntity;
 import com.nokosse.ultimaratio.entity.VbmrEntity;
 import com.nokosse.ultimaratio.entity.VbmrMepacEntity;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
 import com.nokosse.ultimaratio.entity.projectile.HadesMissileEntity;
+import com.nokosse.ultimaratio.entity.projectile.M51MissileEntity;
 import com.nokosse.ultimaratio.entity.projectile.MeteorEntity;
 import com.nokosse.ultimaratio.entity.projectile.MicaEntity;
+import com.nokosse.ultimaratio.entity.projectile.MicaVlEntity;
 import com.nokosse.ultimaratio.entity.projectile.ScalpEgEntity;
 import com.nokosse.ultimaratio.entity.projectile.ThundartRocketEntity;
 import net.minecraft.world.entity.Entity;
@@ -44,6 +48,7 @@ public class ModEntities {
     public static final RegistryObject<EntityType<CaesarEntity>> CAESAR = vehicle("caesar", CaesarEntity::new, 4.5F, 3.4F);
     public static final RegistryObject<EntityType<MambaEntity>> MAMBA = vehicle("mamba", MambaEntity::new, 4.5F, 3.4F);
     public static final RegistryObject<EntityType<HadesEntity>> HADES = vehicle("hades", HadesEntity::new, 4.5F, 3.4F);
+    public static final RegistryObject<EntityType<VlMicaEntity>> VL_MICA = vehicle("vl_mica", VlMicaEntity::new, 4.0F, 3.4F);
     public static final RegistryObject<EntityType<MambaRadarEntity>> MAMBA_RADAR = vehicle("mamba_radar", MambaRadarEntity::new, 4.5F, 3.4F);
     public static final RegistryObject<EntityType<SampTNgEntity>> SAMP_T_NG = vehicle("samp_t_ng", SampTNgEntity::new, 4.5F, 3.4F);
     public static final RegistryObject<EntityType<ThundartEntity>> THUNDART = vehicle("thundart", ThundartEntity::new, 4.5F, 3.4F);
@@ -60,22 +65,26 @@ public class ModEntities {
     public static final RegistryObject<EntityType<As350Entity>> AS350 = vehicle("as350", As350Entity::new, 2.1F, 3.1F);
     public static final RegistryObject<EntityType<Vsr700Entity>> VSR700 = vehicle("vsr700", Vsr700Entity::new, 2.0F, 2.4F);
     public static final RegistryObject<EntityType<Mq9ReaperEntity>> MQ9_REAPER = vehicle("mq9_reaper", Mq9ReaperEntity::new, 3.0F, 2.5F);
+    // 6 x 6: the hull amidships. Taller than TriomphantEntity.DIVED_DEPTH, or the boat could never count as dived.
+    public static final RegistryObject<EntityType<TriomphantEntity>> TRIOMPHANT = vehicle("triomphant", TriomphantEntity::new, 6.0F, 6.0F);
     public static final RegistryObject<EntityType<TigreEntity>> TIGRE = vehicle("tigre", TigreEntity::new, 3.375F, 3.0F);
 
     // --- projectiles: same tracking, plus velocity updates so they fly smoothly on clients ------------------------
 
     public static final RegistryObject<EntityType<Aster30MissileEntity>> ASTER_30_MISSILE = projectile("aster_30_missile", Aster30MissileEntity::new, 0.5F);
     public static final RegistryObject<EntityType<MicaEntity>> MICA = projectile("mica", MicaEntity::new, 0.5F);
+    public static final RegistryObject<EntityType<MicaVlEntity>> MICA_VL = projectile("mica_vl", MicaVlEntity::new, 0.5F);
     public static final RegistryObject<EntityType<MeteorEntity>> METEOR = projectile("meteor", MeteorEntity::new, 0.5F);
     public static final RegistryObject<EntityType<ThundartRocketEntity>> THUNDART_ROCKET = projectile("thundart_rocket", ThundartRocketEntity::new, 0.6F);
     public static final RegistryObject<EntityType<HadesMissileEntity>> HADES_MISSILE = projectile("hades_missile", HadesMissileEntity::new, 1.0F);
+    public static final RegistryObject<EntityType<M51MissileEntity>> M51_MISSILE = projectile("m51_missile", M51MissileEntity::new, 1.0F);
     public static final RegistryObject<EntityType<ScalpEgEntity>> SCALP_EG = projectile("scalp_eg", ScalpEgEntity::new, 1.0F);
 
-    /** Every vehicle, in the order of the creative tab (by role: artillery and air defence, land, air, drones). */
+    /** Every vehicle, in the order of the creative tab (by role: artillery and air defence, land, air, drones, sea). */
     public static final List<RegistryObject<? extends EntityType<?>>> VEHICLES = List.of(
-            CAESAR, MAMBA, HADES, MAMBA_RADAR, SAMP_T_NG, THUNDART, RENAULT_KERAX,
+            CAESAR, MAMBA, VL_MICA, HADES, MAMBA_RADAR, SAMP_T_NG, THUNDART, RENAULT_KERAX,
             VBMR, VBMR_MEPAC, VAB_P, SERVAL, SERVAL_DSA, SERVAL_LAD, LECLERC_XLR, LECLERC_AZUR,
-            RAFALE_C, TIGRE, AS350, VSR700, MQ9_REAPER
+            RAFALE_C, TIGRE, AS350, VSR700, MQ9_REAPER, TRIOMPHANT
     );
 
     private static <T extends Entity> RegistryObject<EntityType<T>> vehicle(String name, EntityType.EntityFactory<T> factory,

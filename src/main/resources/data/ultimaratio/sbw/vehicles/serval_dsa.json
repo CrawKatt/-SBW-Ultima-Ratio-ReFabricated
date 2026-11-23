@@ -204,7 +204,7 @@
         "SeekDirection": "Barrel",
         "CanGuidedByRadar": false,
         "AffectedByStealthTarget": false,
-        "SeekRange": 384,
+        "SeekRange": 1000,
         "SeekAngle": 20,
         "SeekTime": 30,
         "MinTargetHeight": 16,

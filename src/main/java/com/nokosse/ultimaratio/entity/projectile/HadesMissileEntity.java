@@ -39,9 +39,14 @@ public class HadesMissileEntity extends Ru3m14MissileEntity {
         }
     }
 
+    /** The model of this missile; subclasses with their own files name them here, the HADES ones are the fallback. */
+    protected ResourceLocation modelFile() {
+        return MODEL_FILE;
+    }
+
     @Override
     public BakedModelInstance getModelInstance() {
-        BakedBedrockModel baked = firstModel(MODEL_FILE, MODEL_ID, MODEL_SHORT);
+        BakedBedrockModel baked = firstModel(modelFile(), MODEL_FILE, MODEL_ID, MODEL_SHORT);
         if (baked == null) {
             return super.getModelInstance();
         }

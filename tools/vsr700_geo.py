@@ -43,8 +43,9 @@ def ray_hits_tri(o, d, a, b, c):  # Moeller-Trumbore, forward hits only
     v = f * dot(d, q)
     return v >= 0 and u + v <= 1 and f * dot(e2, q) > 1e-4
 
-def orient(P, polys):
-    """Returns one outward unit normal per poly."""
+def orient(P, polys, vote=True):
+    """Returns one outward unit normal per poly. vote=False: open pieces trust the exporter's winding instead of the
+    ray vote, which is fooled when rays leave through the open end (a bow cone)."""
     faces = []
     for poly in polys:
         idx = []
@@ -97,7 +98,7 @@ def orient(P, polys):
         closed = all(c == 2 for c in used.values())
         if closed:
             t = 1 if vol > 0 else -1
-        elif len(comp) <= 2:
+        elif len(comp) <= 2 or not vote:
             t = -1  # lone planes: the exporter's convention (front face = opposite of the right-hand normal)
         else:
             vote = 0
@@ -113,31 +114,32 @@ def orient(P, polys):
         print('  piece of %3d faces: %s, reversed %d' % (len(comp), 'closed' if closed else 'open', sum(1 for f in comp if flip[f] * t < 0)))
     return normals
 
-d = json.load(open(SRC))
-g = d['minecraft:geometry'][0]
-g['description']['identifier'] = 'geometry.vsr700'
-drop = {'STEVE', 'Left Leg', 'Right Leg', 'Waist', 'Head', 'Body', 'Right Arm', 'Left Arm', 'hitbox', 'hitbox2', 'hitbox3'}  # hitboxes live in the vehicle JSON
-g['bones'] = [b for b in g['bones'] if b['name'] not in drop]
-ren = {'move_tailPropeller': 'move_propeller', 'propellerBase': 'move_tailPropeller', 'radar': 'move_radar',
-       'kamera': 'move_kamera', 'cam': 'move_cam'}
-for b in g['bones']:
-    b['name'] = ren.get(b['name'], b['name'])
-    if b.get('parent') in ren:
-        b['parent'] = ren[b['parent']]
+if __name__ == '__main__':  # snle_geo.py imports orient() from here
+    d = json.load(open(SRC))
+    g = d['minecraft:geometry'][0]
+    g['description']['identifier'] = 'geometry.vsr700'
+    drop = {'STEVE', 'Left Leg', 'Right Leg', 'Waist', 'Head', 'Body', 'Right Arm', 'Left Arm', 'hitbox', 'hitbox2', 'hitbox3'}  # hitboxes live in the vehicle JSON
+    g['bones'] = [b for b in g['bones'] if b['name'] not in drop]
+    ren = {'move_tailPropeller': 'move_propeller', 'propellerBase': 'move_tailPropeller', 'radar': 'move_radar',
+           'kamera': 'move_kamera', 'cam': 'move_cam'}
+    for b in g['bones']:
+        b['name'] = ren.get(b['name'], b['name'])
+        if b.get('parent') in ren:
+            b['parent'] = ren[b['parent']]
 
-for b in g['bones']:
-    m = b.get('poly_mesh')
-    if not m:
-        continue
-    print(b['name'])
-    out = orient(m['positions'], m['polys'])
-    new = []
-    for poly, n in zip(m['polys'], out):
-        n = unit([n[0] * (1 - UP_WEIGHT), n[1] * (1 - UP_WEIGHT) + UP_WEIGHT, n[2] * (1 - UP_WEIGHT)])
-        new.append([round(x, 5) for x in n])
-        for v in poly:
-            v[1] = len(new) - 1
-    m['normals'] = new
+    for b in g['bones']:
+        m = b.get('poly_mesh')
+        if not m:
+            continue
+        print(b['name'])
+        out = orient(m['positions'], m['polys'])
+        new = []
+        for poly, n in zip(m['polys'], out):
+            n = unit([n[0] * (1 - UP_WEIGHT), n[1] * (1 - UP_WEIGHT) + UP_WEIGHT, n[2] * (1 - UP_WEIGHT)])
+            new.append([round(x, 5) for x in n])
+            for v in poly:
+                v[1] = len(new) - 1
+        m['normals'] = new
 
-json.dump(d, open(DST, 'w'), indent=1)
-print('wrote', DST, 'up weight', UP_WEIGHT)
+    json.dump(d, open(DST, 'w'), indent=1)
+    print('wrote', DST, 'up weight', UP_WEIGHT)

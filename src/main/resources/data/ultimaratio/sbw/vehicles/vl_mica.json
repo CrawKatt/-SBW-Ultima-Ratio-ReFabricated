@@ -1,0 +1,444 @@
+{
+  "MaxHealth": 220,
+  "MaxEnergy": 5000000,
+  "UpStep": 1.5,
+  "TurretPos": [
+    0,
+    1.75,
+    -4.5625
+  ],
+  "TurretTurnSpeed": [
+    0.0,
+    0.0
+  ],
+  "TurretPitchRange": [
+    0,
+    0
+  ],
+  "TurretYawRange": [
+    0,
+    0
+  ],
+  "BarrelPos": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "TurretControllerIndex": 1,
+  "Seats": [
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.625,
+        0.85,
+        1.85
+      ],
+      "IsEnclosed": true,
+      "RotateWithVehicle": true,
+      "MinPitch": -60,
+      "MaxPitch": 60,
+      "MinYaw": -95,
+      "MaxYaw": 95,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          1.9,
+          0.3,
+          1.85
+        ]
+      }
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        -0.625,
+        0.85,
+        1.85
+      ],
+      "IsEnclosed": true,
+      "RotateWithVehicle": true,
+      "MinPitch": -20,
+      "MaxPitch": 85,
+      "MinYaw": -180,
+      "MaxYaw": 180,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -1.9,
+          0.3,
+          1.85
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0,
+          6.5,
+          -1.0
+        ],
+        "ZoomPosition": [
+          0,
+          8.0,
+          -2.0
+        ],
+        "Direction": "Passenger"
+      },
+      "Sensitivity": [
+        0.42,
+        0.55,
+        0.9
+      ],
+      "Weapons": [
+        "Main"
+      ],
+      "HasThermalImaging": true
+    }
+  ],
+  "Weapons": {
+    "Main": {
+      "AmmoType": [
+        {
+          "Ammo": "superbwarfare:large_anti_air_missile",
+          "ShouldUnload": false
+        }
+      ],
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
+      "DefaultZoom": 3,
+      "DefaultFireMode": "Semi",
+      "AvailableFireModes": [
+        "Semi"
+      ],
+      "Magazine": 4,
+      "EmptyReloadTime": 900,
+      "Projectile": "ultimaratio:mica_vl",
+      "Name": "weapon.ultimaratio.mica",
+      "ProjectileLife": 1200,
+      "Damage": 600,
+      "ExplosionDamage": 250,
+      "ExplosionRadius": 9,
+      "Velocity": 3,
+      "ShootDelayTime": 2,
+      "SeekWeaponInfo": {
+        "SeekDirection": "Passenger",
+        "CanGuidedByRadar": true,
+        "AffectedByStealthTarget": true,
+        "MaxGuidedRange": 6000,
+        "SeekRange": 1500,
+        "SeekAngle": 30,
+        "SeekTime": 20,
+        "MinTargetHeight": 16,
+        "MinTargetSize": 0.1,
+        "OnlyLockEntity": true
+      },
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "ShootPositionForHud": [
+          0,
+          6.5,
+          -1.0
+        ],
+        "Positions": [
+          [
+            -0.7969,
+            5.5,
+            -5.5
+          ],
+          [
+            -0.2656,
+            5.5,
+            -5.5
+          ],
+          [
+            0.2656,
+            5.5,
+            -5.5
+          ],
+          [
+            0.7969,
+            5.5,
+            -5.5
+          ]
+        ],
+        "Directions": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "ViewDirection": "Passenger",
+        "BoundUpWithAmmoAmount": true
+      },
+      "SoundInfo": {
+        "Fire1P": "ultimaratio:vl_mica_fire",
+        "Fire3P": "ultimaratio:vl_mica_fire",
+        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReloadSoundTime": 11,
+        "Change": "superbwarfare:into_missile",
+        "Locking": "superbwarfare:javelin_locking",
+        "Locked": "superbwarfare:javelin_locked"
+      },
+      "CrosshairColor": "0x00ff66",
+      "Crosshair": "@VehicleCommonMissile",
+      "CrosshairZooming": "@VehicleCommonSeekMissile",
+      "SoundRadius": 8,
+      "RPM": 60
+    }
+  },
+  "Mass": 70,
+  "TowForceFactor": 5.0,
+  "DamageModifiers": [
+    "All - 5",
+    "minecraft:lava + 5",
+    "All * 0.4",
+    "minecraft:arrow * 0.2",
+    "minecraft:trident * 0.4",
+    "minecraft:mob_attack * 0.4",
+    "minecraft:mob_attack_no_aggro * 0.4",
+    "minecraft:mob_projectile * 0.4",
+    "minecraft:player_attack * 0.4",
+    "minecraft:lava * 4",
+    "@minecraft:tnt * 3",
+    "@minecraft:tnt_minecart * 3",
+    "minecraft:explosion * 4",
+    "minecraft:player_explosion * 4",
+    "superbwarfare:projectile_hit * 0.8",
+    "superbwarfare:grapeshot_hit * 0.2",
+    "@#superbwarfare:aerial_bomb * 1.4",
+    "#superbwarfare:projectile * 0.16",
+    "#superbwarfare:projectile_absolute * 0.25",
+    "superbwarfare:vehicle_strike * 0.7",
+    "@superbwarfare:cannon_shell * 0.6",
+    "@superbwarfare:small_cannon_shell * 0.5",
+    "@#superbwarfare:aa_missile * 0.5",
+    "@superbwarfare:gun_grenade * 1.4",
+    "@superbwarfare:rgo_grenade * 3",
+    "@superbwarfare:c4 * 1.5",
+    "@superbwarfare:hand_grenade * 2.5",
+    "@superbwarfare:mortar_shell * 2",
+    "$entity.getSourceAngle(source, 0.25) * damage"
+  ],
+  "HUDColor": "0x00ff66",
+  "EngineType": "Wheel",
+  "EngineInfo": {
+    "Buoyancy": 0,
+    "EnergyCostRate": 64,
+    "WheelRotSpeed": 0.833,
+    "WheelDifferential": 0.5,
+    "MaxForwardSpeedRate": 1.35,
+    "MaxBackwardSpeedRate": 0.75,
+    "Increment": 0.01,
+    "Decrement": 0.009,
+    "SteeringSpeed": 0.05,
+    "EngineSoundVolume": 0.6
+  },
+  "EngineSound": "superbwarfare:truck_engine",
+  "HornSound": "superbwarfare:truck_horn",
+  "ThirdPersonCameraPos": [
+    0,
+    2.8,
+    0
+  ],
+  "RotateOffsetHeight": 2.2,
+  "VehicleIcon": "superbwarfare:textures/vehicle_icon/truck_icon.png",
+  "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",
+  "VehicleContainerType": "Mini",
+  "Type": "AA",
+  "CollisionLevel": {
+    "Level": 4,
+    "PowerLimits": [
+      [
+        0,
+        0,
+        true
+      ],
+      [
+        0,
+        0,
+        true
+      ],
+      [
+        0.15,
+        0.09,
+        false
+      ],
+      [
+        1,
+        0.3,
+        false
+      ]
+    ]
+  },
+  "DestroyInfo": {
+    "ExplosionDamage": 90,
+    "ExplosionRadius": 6,
+    "SympatheticDetonation": true,
+    "SympatheticDetonationForce": 1.3,
+    "SympatheticDetonationChance": 0.3
+  },
+  "HudType": "@Land",
+  "InertiaRotateRate": 0.3,
+  "HasDecoy": true,
+  "OBB": [
+    {
+      "Part": "Collision",
+      "Size": [
+        1.2625,
+        1.59375,
+        4.59375
+      ],
+      "Position": [
+        0.0,
+        1.59375,
+        -0.03125
+      ]
+    },
+    {
+      "Size": [
+        1.1375,
+        1.15625,
+        0.96875
+      ],
+      "Position": [
+        0.0,
+        1.84375,
+        2.15625
+      ]
+    },
+    {
+      "Size": [
+        1.1375,
+        1.21875,
+        2.90625
+      ],
+      "Position": [
+        0.0,
+        1.90625,
+        -1.78125
+      ]
+    },
+    {
+      "Size": [
+        1.1375,
+        0.75,
+        0.6875
+      ],
+      "Position": [
+        0.0,
+        1.4375,
+        3.8125
+      ]
+    },
+    {
+      "Part": "WheelLeft",
+      "Size": [
+        0.24,
+        0.68,
+        0.68
+      ],
+      "Position": [
+        0.9756,
+        0.6663,
+        3.0651
+      ]
+    },
+    {
+      "Part": "WheelRight",
+      "Size": [
+        0.24,
+        0.68,
+        0.68
+      ],
+      "Position": [
+        -0.9756,
+        0.6663,
+        3.0651
+      ]
+    },
+    {
+      "Part": "WheelLeft",
+      "Size": [
+        0.24,
+        0.68,
+        0.68
+      ],
+      "Position": [
+        0.9756,
+        0.6663,
+        -1.9974
+      ]
+    },
+    {
+      "Part": "WheelRight",
+      "Size": [
+        0.24,
+        0.68,
+        0.68
+      ],
+      "Position": [
+        -0.9756,
+        0.6663,
+        -1.9974
+      ]
+    },
+    {
+      "Part": "WheelLeft",
+      "Size": [
+        0.24,
+        0.68,
+        0.68
+      ],
+      "Position": [
+        0.9756,
+        0.6663,
+        -3.4974
+      ]
+    },
+    {
+      "Part": "WheelRight",
+      "Size": [
+        0.24,
+        0.68,
+        0.68
+      ],
+      "Position": [
+        -0.9756,
+        0.6663,
+        -3.4974
+      ]
+    }
+  ],
+  "TerrainCompat": [
+    [
+      0.9756,
+      0.0,
+      3.0651
+    ],
+    [
+      -0.9756,
+      0.0,
+      3.0651
+    ],
+    [
+      0.9756,
+      0.0,
+      -1.9974
+    ],
+    [
+      -0.9756,
+      0.0,
+      -1.9974
+    ],
+    [
+      0.9756,
+      0.0,
+      -3.4974
+    ],
+    [
+      -0.9756,
+      0.0,
+      -3.4974
+    ]
+  ]
+}

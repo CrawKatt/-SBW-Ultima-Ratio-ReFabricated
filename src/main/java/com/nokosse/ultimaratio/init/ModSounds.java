@@ -27,6 +27,11 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "sampt_fire"))
     );
 
+    public static final RegistryObject<SoundEvent> VL_MICA_FIRE = REGISTRY.register(
+            "vl_mica_fire",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "vl_mica_fire"))
+    );
+
     public static final RegistryObject<SoundEvent> CAESAR_FIRE = REGISTRY.register(
             "caesar_fire",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "caesar_fire"))

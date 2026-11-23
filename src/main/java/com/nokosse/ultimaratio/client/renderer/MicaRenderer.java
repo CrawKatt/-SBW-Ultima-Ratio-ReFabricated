@@ -1,11 +1,11 @@
 package com.nokosse.ultimaratio.client.renderer;
 
 import com.atsuishio.superbwarfare.client.renderer.projectile.BasicProjectileRenderer;
-import com.nokosse.ultimaratio.entity.projectile.MicaEntity;
+import com.atsuishio.superbwarfare.entity.projectile.Ru9m100MissileEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
-public class MicaRenderer extends BasicProjectileRenderer<MicaEntity> {
+public class MicaRenderer extends BasicProjectileRenderer<Ru9m100MissileEntity> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation("ultimaratio", "textures/bedrock/projectile/mica.png");
 
@@ -14,7 +14,7 @@ public class MicaRenderer extends BasicProjectileRenderer<MicaEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(MicaEntity entity) {
+    public ResourceLocation getTextureLocation(Ru9m100MissileEntity entity) {
         return TEXTURE;
     }
 }

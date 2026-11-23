@@ -29,6 +29,7 @@ import com.atsuishio.superbwarfare.entity.projectile.MissileProjectile;
 import com.atsuishio.superbwarfare.entity.projectile.SwarmDroneEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
+import com.nokosse.ultimaratio.entity.projectile.MicaEntity;
 import com.atsuishio.superbwarfare.init.ModTags;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import org.jetbrains.annotations.Nullable;
@@ -136,6 +137,16 @@ public class MambaEntity extends SpArtilleryEntity {
         return 4.94375;
     }
 
+    /** Length of the stabilization animation (and its pack-up twin), in ticks. */
+    protected int stabTicks() {
+        return STAB_DURATION_TICKS;
+    }
+
+    /** Length of the launcher_deploy animation (and launcher_pack), in ticks. */
+    protected int deployTicks() {
+        return DEPLOY_DURATION_TICKS;
+    }
+
     /**
      * Like the CIWS: shift + right click from outside toggles ACTIVE/INACTIVE. The first user becomes the owner; the
      * owner and their team may switch it.
@@ -210,9 +221,9 @@ public class MambaEntity extends SpArtilleryEntity {
             return true;
         }
         boolean allies = this.level().getGameRules().getBoolean(ModGameRules.SAMPT_TARGET_ALLIES);
-        // SBW missiles only (no bullets, no swarm drones, never our own ASTER-30), not fired by an ally (unless the game rule says so)
+        // SBW missiles only (no bullets, no swarm drones, never our own ASTER-30 or MICA), not fired by an ally (unless the game rule says so)
         if (e instanceof MissileProjectile m) {
-            if (m instanceof SwarmDroneEntity || m instanceof Aster30MissileEntity) {
+            if (m instanceof SwarmDroneEntity || m instanceof Aster30MissileEntity || m instanceof MicaEntity) {
                 return false;
             }
             // no shooter (e.g. /summon) counts as hostile
@@ -299,7 +310,7 @@ public class MambaEntity extends SpArtilleryEntity {
         if (phase == PHASE_IDLE) {
             if (gunner != null && this.isImmobile()) {
                 this.setPhase(PHASE_STAB);
-                this.setPhaseTicks(STAB_DURATION_TICKS);
+                this.setPhaseTicks(this.stabTicks());
             }
             return;
         }
@@ -310,7 +321,7 @@ public class MambaEntity extends SpArtilleryEntity {
         if (phase == PHASE_STAB) {
             if (ticks <= 0) {
                 this.setPhase(PHASE_DEPLOY);
-                this.setPhaseTicks(DEPLOY_DURATION_TICKS);
+                this.setPhaseTicks(this.deployTicks());
             }
             return;
         }
@@ -330,7 +341,7 @@ public class MambaEntity extends SpArtilleryEntity {
         if (phase == PHASE_PACK_DEPLOY) {
             if (ticks <= 0) {
                 this.setPhase(PHASE_PACK_STAB);
-                this.setPhaseTicks(STAB_DURATION_TICKS);
+                this.setPhaseTicks(this.stabTicks());
             }
             return;
         }
@@ -357,11 +368,11 @@ public class MambaEntity extends SpArtilleryEntity {
         this.setLockTurret(true);
         if (phase == PHASE_STAB) {
             this.setPhase(PHASE_PACK_STAB);
-            this.setPhaseTicks(STAB_DURATION_TICKS);
+            this.setPhaseTicks(this.stabTicks());
             return;
         }
         this.setPhase(PHASE_PACK_DEPLOY);
-        this.setPhaseTicks(DEPLOY_DURATION_TICKS);
+        this.setPhaseTicks(this.deployTicks());
     }
 
     private void finishPackUp() {
