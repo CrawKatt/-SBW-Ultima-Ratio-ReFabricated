@@ -54,8 +54,8 @@ public class MambaEntity extends SpArtilleryEntity {
     private static final double MISSILE_RANGE = 1000.0;
     private static final int AUTO_COOLDOWN_TICKS = 60;
     private static final int AUTO_RETARGET_TICKS = 200;
-    /** The idle search (a wide entity query) runs every other tick. */
-    private static final int AUTO_SEARCH_INTERVAL = 2;
+    /** The idle search queries a 2 km box: twice a second is enough for a missile battery and spares the server. */
+    private static final int AUTO_SEARCH_INTERVAL = 10;
 
     private UUID owner;
     private UUID lastAutoTarget;
@@ -147,7 +147,7 @@ public class MambaEntity extends SpArtilleryEntity {
     }
 
     /**
-     * Like the CIWS: shift + right click from outside toggles ACTIVE/INACTIVE. The first user becomes the owner; the
+     * Like the CIWS: shift + right click from outside toggles ACTIVE/INACTIVE. The first driver (else the first user) becomes the owner; the
      * owner and their team may switch it.
      */
     @Override
@@ -227,7 +227,9 @@ public class MambaEntity extends SpArtilleryEntity {
             }
             // no shooter (e.g. /summon) counts as hostile
             Entity shooter = m.getOwner();
-            return shooter == null || (shooter != ownerPlayer && (allies || ownerPlayer == null || !shooter.isAlliedTo(ownerPlayer)));
+            // owner offline: their scoreboard team still tells friend from foe
+            return shooter == null || (shooter != ownerPlayer && (allies || !(ownerPlayer != null
+                    ? shooter.isAlliedTo(ownerPlayer) : OwnerTeam.canControl(this.level(), this.owner, shooter))));
         }
         // enemy vehicle: crewed and not friendly to the owner (unless the game rule says so)
         return e instanceof VehicleEntity v && v != this && !v.getPassengers().isEmpty()
@@ -290,6 +292,7 @@ public class MambaEntity extends SpArtilleryEntity {
         super.baseTick();
         this.tickDeploy();
         if (!this.level().isClientSide) {
+            this.owner = OwnerTeam.firstDriver(this.owner, this);
             this.tickAutoFire();
         }
         if (this.level().isClientSide) {
