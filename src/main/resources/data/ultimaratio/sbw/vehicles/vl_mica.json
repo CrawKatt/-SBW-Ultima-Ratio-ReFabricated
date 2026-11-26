@@ -99,7 +99,7 @@
     "Main": {
       "AmmoType": [
         {
-          "Ammo": "superbwarfare:large_anti_air_missile",
+          "Ammo": "superbwarfare:medium_anti_air_missile",
           "ShouldUnload": false
         }
       ],

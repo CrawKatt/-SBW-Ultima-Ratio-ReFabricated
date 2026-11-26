@@ -26,11 +26,11 @@
   "entity.ultimaratio.triomphant": "Le Triomphant (SSBN)",
   "info.ultimaratio.triomphant": "WORK IN PROGRESS, DO NOT INTEGRATE IN YOUR SERVER",
 
-  "entity.ultimaratio.mamba_radar": "SAMP/T ARABEL",
-  "info.ultimaratio.mamba_radar": "The ARABEL is the acquisition and fire-control radar of the SAMP/T battery, on a Renault Kerax. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 1000 blocks by default (configurable).",
+  "entity.ultimaratio.mamba_radar": "Kerax with Arabel",
+  "info.ultimaratio.mamba_radar": "A Renault Kerax carrying the ARABEL, the acquisition and fire-control radar of the SAMP/T family. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 1000 blocks by default (configurable).",
 
-  "entity.ultimaratio.samp_t_ng": "SAMP/T NG",
-  "info.ultimaratio.samp_t_ng": "The SAMP/T NG carries the Ground Fire 300 radar of the new-generation battery on a Renault Kerax 8x8. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 2000 blocks by default (configurable).",
+  "entity.ultimaratio.samp_t_ng": "Kerax with GF300",
+  "info.ultimaratio.samp_t_ng": "A Renault Kerax 8x8 carrying the Ground Fire 300, the radar of the new-generation SAMP/T NG battery, from the SAMP/T family. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 2000 blocks by default (configurable).",
 
   "entity.ultimaratio.thundart": "THUNDART",
   "info.ultimaratio.thundart": "The THUNDART is a French rocket launcher of the HIMARS class: an 8-round pod of unguided precision rockets on a truck. Designate a target with an Artillery Indicator and the launcher lays itself on the firing solution. The pod stows over the cab while driving and lays again on the current fire mission when you stop. Elevation 0-67°; reload of a full pod: 60 s.",
@@ -130,5 +130,10 @@
   "subtitles.ultimaratio.caesar_fire": "CAESAR fires",
   "subtitles.ultimaratio.sampt_fire": "ASTER-30 launches",
   "subtitles.ultimaratio.mortar_fire": "Mortar fires",
-  "subtitles.ultimaratio.rafale_30mm_fire": "Rafale cannon fires"
+  "subtitles.ultimaratio.rafale_30mm_fire": "Rafale cannon fires",
+
+  "weapon.ultimaratio.caesar_short_ap": "AP SHELL (SHORT) %1$s",
+  "weapon.ultimaratio.caesar_short_he": "HE SHELL (SHORT) %1$s",
+  "weapon.ultimaratio.caesar_short_cm": "CM SHELL (SHORT) %1$s",
+  "weapon.ultimaratio.caesar_short_wp": "WP SHELL (SHORT) %1$s"
 }

@@ -1,13 +1,13 @@
 package com.nokosse.ultimaratio.entity;
 
 import com.atsuishio.superbwarfare.entity.projectile.SwarmDroneEntity;
-import com.atsuishio.superbwarfare.entity.vehicle.DroneEntity;
 import com.atsuishio.superbwarfare.event.GunEventHandler;
 import com.atsuishio.superbwarfare.init.ModTags;
 import com.atsuishio.superbwarfare.tools.RangeTool;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.atsuishio.superbwarfare.tools.VectorTool;
 import net.minecraft.ChatFormatting;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -178,9 +178,9 @@ public class ServalLadEntity extends ServalEntity {
         boolean hostile;
         if (e instanceof Phantom) {
             hostile = true;
-        } else if (e instanceof DroneEntity drone) {
+        } else if (SBW_DRONE.equals(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(e.getType()))) {
             // an uncontrolled drone that is not flying is not a threat
-            hostile = !drone.onGround() && !this.isFriendly(ownerPlayer, drone.getController(), drone);
+            hostile = !e.onGround() && !this.isFriendly(ownerPlayer, droneController(e), e);
         } else if (e instanceof SwarmDroneEntity swarm) {
             Entity shooter = swarm.getOwner();
             hostile = shooter == null || !this.isFriendly(ownerPlayer, shooter, swarm);
@@ -189,6 +189,18 @@ public class ServalLadEntity extends ServalEntity {
         }
         return hostile && this.level().clip(new ClipContext(muzzle, e.getBoundingBox().getCenter(),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.BLOCK;
+    }
+
+    // SBW 0.8.10 removed DroneEntity: matched by id + reflection so UR still loads on both 0.8.9.x and 0.8.10
+    private static final ResourceLocation SBW_DRONE = new ResourceLocation("superbwarfare", "drone");
+
+    @Nullable
+    private static Entity droneController(Entity drone) {
+        try {
+            return drone.getClass().getMethod("getController").invoke(drone) instanceof Entity c ? c : null;
+        } catch (ReflectiveOperationException ex) {
+            return null;
+        }
     }
 
     private boolean isFriendly(@Nullable Player ownerPlayer, @Nullable Entity controller, Entity target) {

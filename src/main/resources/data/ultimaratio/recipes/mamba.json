@@ -4,7 +4,7 @@
   "inputs": [
     "12 #forge:storage_blocks/steel",
     "8 superbwarfare:large_anti_air_missile",
-    "superbwarfare:heavy_armament_module",
+    "2 superbwarfare:heavy_armament_module",
     "superbwarfare:medium_battery_pack",
     "8 superbwarfare:wheel",
     "superbwarfare:large_motor"

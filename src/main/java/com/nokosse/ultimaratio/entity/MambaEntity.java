@@ -26,7 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import com.atsuishio.superbwarfare.entity.projectile.MissileProjectile;
-import com.atsuishio.superbwarfare.entity.projectile.Ru9m100MissileEntity;
+import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
 import com.atsuishio.superbwarfare.entity.projectile.SwarmDroneEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.init.ModTags;
@@ -220,13 +220,15 @@ public class MambaEntity extends SpArtilleryEntity {
             return true;
         }
         boolean allies = this.level().getGameRules().getBoolean(ModGameRules.SAMPT_TARGET_ALLIES);
-        // SBW missiles only (no bullets, no swarm drones, never our own ASTER-30, MICA or 9M100), not fired by an ally (unless the game rule says so)
+        // every seeking missile (MissileProjectile: Javelin, 9M100, 9M120, Kalibr, SCALP-EG, MICA... not unguided rockets),
+        // no swarm drones, never this battery's own ASTER-30, not fired by an ally (unless the game rule says so)
         if (e instanceof MissileProjectile m) {
-            if (m instanceof SwarmDroneEntity || m instanceof Ru9m100MissileEntity) {
+            Entity shooter = m.getOwner();
+            // an ASTER-30 with no shooter is ours, auto-fired while the owner was offline
+            if (m instanceof SwarmDroneEntity || shooter == this || shooter == null && m instanceof Aster30MissileEntity) {
                 return false;
             }
             // no shooter (e.g. /summon) counts as hostile
-            Entity shooter = m.getOwner();
             // owner offline: their scoreboard team still tells friend from foe
             return shooter == null || (shooter != ownerPlayer && (allies || !(ownerPlayer != null
                     ? shooter.isAlliedTo(ownerPlayer) : OwnerTeam.canControl(this.level(), this.owner, shooter))));

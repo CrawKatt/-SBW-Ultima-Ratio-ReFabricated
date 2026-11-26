@@ -3,7 +3,7 @@
   "category": "land",
   "inputs": [
     "8 #forge:storage_blocks/steel",
-    "4 superbwarfare:large_anti_air_missile",
+    "4 superbwarfare:medium_anti_air_missile",
     "2 superbwarfare:medium_armament_module",
     "superbwarfare:medium_battery_pack",
     "6 superbwarfare:wheel",
