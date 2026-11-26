@@ -4,6 +4,7 @@ import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
 import com.atsuishio.superbwarfare.client.renderer.entity.GeoVehicleRenderer;
 import com.atsuishio.superbwarfare.data.gun.GunData;
 import com.atsuishio.superbwarfare.entity.projectile.FastThrowableProjectile;
+import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.data.vehicle_skin.SkinInfo;
 import com.atsuishio.superbwarfare.data.vehicle_skin.VehicleSkin;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
@@ -76,7 +77,8 @@ public class TigreRenderer extends GeoVehicleRenderer<TigreEntity> {
         renderKh39Dummy(entity, instance, poseStack, entityYaw, partialTicks, buffer, packedLight);
 
         BoneState glass = instance.getBone(GLASS_BONE);
-        if (glass == null) {
+        // Thermal paints every quad white, so the canopy would hide the crew: skip it like a real IR view through glass.
+        if (glass == null || ClientEventHandler.activeThermalImaging) {
             return;
         }
         glass.visible = true;

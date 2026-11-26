@@ -109,9 +109,12 @@ public final class VsrRemote {
     }
 
     private static boolean atGcs(ServerPlayer player, BlockPos pos) {
-        return player.level().getBlockState(pos).getBlock() instanceof GcsBlock
-                && player.level().getBlockState(pos).getValue(GcsBlock.POWERED)
-                && player.distanceToSqr(Vec3.atCenterOf(pos)) <= GCS_REACH * GCS_REACH;
+        // pos comes from the client: distance and loaded first, or getBlockState would load/generate any chunk it names
+        if (player.distanceToSqr(Vec3.atCenterOf(pos)) > GCS_REACH * GCS_REACH || !player.level().isLoaded(pos)) {
+            return false;
+        }
+        BlockState state = player.level().getBlockState(pos);
+        return state.getBlock() instanceof GcsBlock && state.getValue(GcsBlock.POWERED);
     }
 
     /** Right click on a GCS: send the player the drones they can fly from it. */

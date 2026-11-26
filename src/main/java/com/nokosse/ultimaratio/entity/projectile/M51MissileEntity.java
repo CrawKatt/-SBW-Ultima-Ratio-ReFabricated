@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * M51: the submarine-launched ballistic missile. It reuses the HADES model and flight; only the launch differs. Fired
  * from under water it is ejected cold, at a steady speed and with its motor off, up through the water; it keeps coasting
  * a few blocks into the air and only then ignites (the base missile's ignition, from its tick 8 on). Fired from the
- * surface it flies like a HADES. Its warhead is ten times the Kalibr's, with a crater and a mushroom cloud.
+ * surface it flies like a HADES. Its warhead is the Kalibr's explosion (the base class's); SBW 0.8.10's nuke will replace it once released.
  */
 public class M51MissileEntity extends HadesMissileEntity {
     public static final ResourceLocation MODEL_FILE =
@@ -51,18 +51,6 @@ public class M51MissileEntity extends HadesMissileEntity {
     @Override
     protected ResourceLocation modelFile() {
         return MODEL_FILE;
-    }
-
-    /** The M51 warhead (see M51Blast): the numbers are the weapon's own, in triomphant.json. */
-    @Override
-    public void causeExplode(Vec3 vec3) {
-        if (!this.getExploded() && this.level() instanceof ServerLevel level) {
-            this.setExploded(true);
-            M51Blast.detonate(level, vec3, this, this.getOwner(), this.getExplosionDamageValue(), this.getExplosionRadiusValue());
-        }
-        if (this.discardAfterExplode()) {
-            this.discard();
-        }
     }
 
     /** While ejecting, water is no wall: the base ray would hit the surface and blow the missile up on the boat. */

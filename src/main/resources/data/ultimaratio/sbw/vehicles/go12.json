@@ -1,0 +1,11 @@
+{
+  "MaxHealth": 30,
+  "MaxEnergy": 100000,
+  "KeepChunkLoaded": false,
+  "EngineType": "Fixed",
+  "Mass": 0.05,
+  "HasLowHealthWarning": false,
+  "SelfHurtPercent": 0,
+  "VehicleContainerType": "One",
+  "SendHitParticles": false
+}

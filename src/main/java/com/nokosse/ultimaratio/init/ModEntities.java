@@ -22,12 +22,12 @@ import com.nokosse.ultimaratio.entity.TriomphantEntity;
 import com.nokosse.ultimaratio.entity.VbmrEntity;
 import com.nokosse.ultimaratio.entity.VbmrMepacEntity;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
+import com.nokosse.ultimaratio.entity.Go12Entity;
 import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
 import com.nokosse.ultimaratio.entity.projectile.HadesMissileEntity;
 import com.nokosse.ultimaratio.entity.projectile.M51MissileEntity;
 import com.nokosse.ultimaratio.entity.projectile.MeteorEntity;
 import com.nokosse.ultimaratio.entity.projectile.MicaEntity;
-import com.nokosse.ultimaratio.entity.projectile.MicaVlEntity;
 import com.nokosse.ultimaratio.entity.projectile.ScalpEgEntity;
 import com.nokosse.ultimaratio.entity.projectile.ThundartRocketEntity;
 import net.minecraft.world.entity.Entity;
@@ -64,6 +64,8 @@ public class ModEntities {
     public static final RegistryObject<EntityType<RafaleEntity>> RAFALE_C = vehicle("rafale_c", RafaleEntity::new, 3.375F, 2.625F);
     public static final RegistryObject<EntityType<As350Entity>> AS350 = vehicle("as350", As350Entity::new, 2.1F, 3.1F);
     public static final RegistryObject<EntityType<Vsr700Entity>> VSR700 = vehicle("vsr700", Vsr700Entity::new, 2.0F, 2.4F);
+    /** Set down from Go12Item like SBW's mortar, so not in VEHICLES (no container crate). */
+    public static final RegistryObject<EntityType<Go12Entity>> GO12 = vehicle("go12", Go12Entity::new, 0.8F, 1.7F);
     public static final RegistryObject<EntityType<Mq9ReaperEntity>> MQ9_REAPER = vehicle("mq9_reaper", Mq9ReaperEntity::new, 3.0F, 2.5F);
     // 6 x 6: the hull amidships. Taller than TriomphantEntity.DIVED_DEPTH, or the boat could never count as dived.
     public static final RegistryObject<EntityType<TriomphantEntity>> TRIOMPHANT = vehicle("triomphant", TriomphantEntity::new, 6.0F, 6.0F);
@@ -73,7 +75,6 @@ public class ModEntities {
 
     public static final RegistryObject<EntityType<Aster30MissileEntity>> ASTER_30_MISSILE = projectile("aster_30_missile", Aster30MissileEntity::new, 0.5F);
     public static final RegistryObject<EntityType<MicaEntity>> MICA = projectile("mica", MicaEntity::new, 0.5F);
-    public static final RegistryObject<EntityType<MicaVlEntity>> MICA_VL = projectile("mica_vl", MicaVlEntity::new, 0.5F);
     public static final RegistryObject<EntityType<MeteorEntity>> METEOR = projectile("meteor", MeteorEntity::new, 0.5F);
     public static final RegistryObject<EntityType<ThundartRocketEntity>> THUNDART_ROCKET = projectile("thundart_rocket", ThundartRocketEntity::new, 0.6F);
     public static final RegistryObject<EntityType<HadesMissileEntity>> HADES_MISSILE = projectile("hades_missile", HadesMissileEntity::new, 1.0F);

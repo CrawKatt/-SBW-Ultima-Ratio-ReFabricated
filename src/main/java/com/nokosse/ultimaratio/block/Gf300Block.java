@@ -3,7 +3,7 @@ package com.nokosse.ultimaratio.block;
 import com.atsuishio.superbwarfare.block.FuMO25Block;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.nokosse.ultimaratio.block.entity.Gf300BlockEntity;
-import com.nokosse.ultimaratio.init.ModBlocks;
+import com.nokosse.ultimaratio.entity.RealisticRadar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -35,12 +35,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
- * Thales GF300: a 3 (wide) x 3 (high) x 6 (long) multiblock radar that works like the FuMO-25.
- * Every cell is this block; CX/CY/CZ give its place in the template, the controller is at (1, 0, 3).
- * The model looks NORTH (the model's -z) when FACING = NORTH.
+ * A multiblock radar that works like the FuMO-25: the GF300 (3 wide x 3 high x 6 long), and the GM400 and Giraffe 1X
+ * with their own size, hitbox and radar figures (see ModBlocks). Every cell is this block; CX/CY/CZ give its place in
+ * the template (the model's origin is at the middle of the template's footprint). The model looks NORTH (the model's
+ * -z) when FACING = NORTH.
  */
 public class Gf300Block extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -49,23 +50,50 @@ public class Gf300Block extends BaseEntityBlock {
     public static final IntegerProperty CY = IntegerProperty.create("cy", 0, 2);
     public static final IntegerProperty CZ = IntegerProperty.create("cz", 0, 5);
 
-    public static final int SIZE_X = 3, SIZE_Y = 3, SIZE_Z = 6;
-    private static final int CTRL_X = 1, CTRL_Y = 0, CTRL_Z = 3;
+    // the cx/cy/cz ranges above cap the template at 3 x 3 x 6
+    public final int sizeX, sizeY, sizeZ, ctrlX, ctrlY, ctrlZ;
 
     /** The "hitbox" bone of gf300.geo.json (1/16 block; model origin = between the 3rd and 4th cell of the length). */
-    private static final double[][] HITBOX = {
+    public static final double[][] GF300_HITBOX = {
             {-21, 0, -48.125, 21, 35, 49.875},
             {-6, 5, -52.125, 6, 20, -48.125},
     };
 
-    private static final VoxelShape[] COLLISIONS = new VoxelShape[SIZE_X * SIZE_Y * SIZE_Z * 4];
-    private static final VoxelShape[] OUTLINES = new VoxelShape[SIZE_X * SIZE_Y * SIZE_Z * 4];
+    private final double[][] hitbox;
+    private final Supplier<BlockEntityType<Gf300BlockEntity>> beType;
+    /** Radar figures read by Gf300BlockEntity: ticks per turn, FE/t in the default mode, vehicle range, living range multiplier. */
+    public final int cycleTicks;
+    /** Turn time multiplier in the wider mode (Giraffe 1X: 2, its long-range mode turns slower). */
+    public final int wideSlowdown;
+    public final int energyCost;
+    public final Supplier<Double> range;
+    public final double livingMult;
+    /** What it sees with realisticRadar on. */
+    public final RealisticRadar kind;
 
-    public Gf300Block() {
+    private final VoxelShape[] collisions;
+    private final VoxelShape[] outlines;
+
+    /** size / ctrl = {x, y, z}: the template in cells and the controller cell in it. */
+    public Gf300Block(int[] size, int[] ctrl, double[][] hitbox, Supplier<BlockEntityType<Gf300BlockEntity>> beType,
+                      int cycleTicks, int wideSlowdown, int energyCost, Supplier<Double> range, double livingMult,
+                      RealisticRadar kind) {
         super(Properties.of().sound(SoundType.METAL).strength(3.0F).noOcclusion().pushReaction(PushReaction.BLOCK)
                 .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false));
+        this.sizeX = size[0]; this.sizeY = size[1]; this.sizeZ = size[2];
+        this.ctrlX = ctrl[0]; this.ctrlY = ctrl[1]; this.ctrlZ = ctrl[2];
+        this.collisions = new VoxelShape[sizeX * sizeY * sizeZ * 4];
+        this.outlines = new VoxelShape[sizeX * sizeY * sizeZ * 4];
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false)
-                .setValue(CX, CTRL_X).setValue(CY, CTRL_Y).setValue(CZ, CTRL_Z));
+                .setValue(CX, ctrlX).setValue(CY, ctrlY).setValue(CZ, ctrlZ));
+        this.hitbox = hitbox;
+        this.beType = beType;
+        this.cycleTicks = cycleTicks;
+        this.wideSlowdown = wideSlowdown;
+        this.energyCost = energyCost;
+        this.range = range;
+        this.livingMult = livingMult;
+        this.kind = kind;
     }
 
     // --- template ----------------------------------------------------------------------------------------------
@@ -94,13 +122,14 @@ public class Gf300Block extends BaseEntityBlock {
     }
 
     public static boolean isController(BlockState state) {
-        return state.getBlock() instanceof Gf300Block && state.getValue(CX) == CTRL_X && state.getValue(CY) == CTRL_Y
-                && state.getValue(CZ) == CTRL_Z;
+        return state.getBlock() instanceof Gf300Block b && state.getValue(CX) == b.ctrlX && state.getValue(CY) == b.ctrlY
+                && state.getValue(CZ) == b.ctrlZ;
     }
 
     public static BlockPos controllerPos(BlockPos pos, BlockState state) {
-        return shift(pos, state.getValue(FACING), CTRL_X - state.getValue(CX), CTRL_Y - state.getValue(CY),
-                CTRL_Z - state.getValue(CZ));
+        Gf300Block b = (Gf300Block) state.getBlock();
+        return shift(pos, state.getValue(FACING), b.ctrlX - state.getValue(CX), b.ctrlY - state.getValue(CY),
+                b.ctrlZ - state.getValue(CZ));
     }
 
     private interface CellVisitor {
@@ -109,10 +138,10 @@ public class Gf300Block extends BaseEntityBlock {
 
     private void forEachCell(BlockPos ctrl, BlockState any, CellVisitor visitor) {
         Direction f = any.getValue(FACING);
-        for (int cx = 0; cx < SIZE_X; cx++) {
-            for (int cy = 0; cy < SIZE_Y; cy++) {
-                for (int cz = 0; cz < SIZE_Z; cz++) {
-                    BlockPos p = shift(ctrl, f, cx - CTRL_X, cy - CTRL_Y, cz - CTRL_Z);
+        for (int cx = 0; cx < sizeX; cx++) {
+            for (int cy = 0; cy < sizeY; cy++) {
+                for (int cz = 0; cz < sizeZ; cz++) {
+                    BlockPos p = shift(ctrl, f, cx - ctrlX, cy - ctrlY, cz - ctrlZ);
                     visitor.visit(p, any.setValue(CX, cx).setValue(CY, cy).setValue(CZ, cz));
                 }
             }
@@ -180,13 +209,14 @@ public class Gf300Block extends BaseEntityBlock {
     // --- shapes: the "hitbox" bone's; collision cut per cell, outline = the whole hitbox -----------------------
 
     /** Union of the hitbox cuboids seen from the cell, turned to the world; clamp = cut to the cell. */
-    private static VoxelShape hitboxShape(Direction f, int cx, int cy, int cz, boolean clamp) {
+    private VoxelShape hitboxShape(Direction f, int cx, int cy, int cz, boolean clamp) {
         VoxelShape shape = Shapes.empty();
-        for (double[] b : HITBOX) {
+        for (double[] b : hitbox) {
             // local coordinates from the cell's min corner, in blocks
-            double x0 = b[0] / 16 - (cx - 1.5), x1 = b[3] / 16 - (cx - 1.5);
+            double ox = cx - sizeX / 2.0, oz = cz - sizeZ / 2.0;
+            double x0 = b[0] / 16 - ox, x1 = b[3] / 16 - ox;
             double y0 = b[1] / 16 - cy, y1 = b[4] / 16 - cy;
-            double z0 = b[2] / 16 - (cz - 3), z1 = b[5] / 16 - (cz - 3);
+            double z0 = b[2] / 16 - oz, z1 = b[5] / 16 - oz;
             if (clamp) {
                 x0 = Math.max(x0, 0); y0 = Math.max(y0, 0); z0 = Math.max(z0, 0);
                 x1 = Math.min(x1, 1); y1 = Math.min(y1, 1); z1 = Math.min(z1, 1);
@@ -201,22 +231,24 @@ public class Gf300Block extends BaseEntityBlock {
         return shape;
     }
 
-    private static VoxelShape cached(VoxelShape[] cache, BlockState state, boolean clamp) {
+    private VoxelShape cached(VoxelShape[] cache, BlockState state, boolean clamp) {
         Direction f = state.getValue(FACING);
         int cx = state.getValue(CX), cy = state.getValue(CY), cz = state.getValue(CZ);
-        int i = ((f.get2DDataValue() * SIZE_X + cx) * SIZE_Y + cy) * SIZE_Z + cz;
+        // the state table holds cells past a smaller template (Giraffe 1X): they are never placed
+        if (cx >= sizeX || cy >= sizeY || cz >= sizeZ) return Shapes.empty();
+        int i = ((f.get2DDataValue() * sizeX + cx) * sizeY + cy) * sizeZ + cz;
         if (cache[i] == null) cache[i] = hitboxShape(f, cx, cy, cz, clamp);
         return cache[i];
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return cached(COLLISIONS, state, true);
+        return cached(collisions, state, true);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return cached(OUTLINES, state, false);
+        return cached(outlines, state, false);
     }
 
     @Override
@@ -229,14 +261,14 @@ public class Gf300Block extends BaseEntityBlock {
     /** Block entities on the ground layer: the whole footprint takes energy and hands it to the controller. */
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(CY) == 0 ? new Gf300BlockEntity(pos, state) : null;
+        return state.getValue(CY) == 0 ? beType.get().create(pos, state) : null;
     }
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                          BlockEntityType<T> type) {
         if (level.isClientSide || !isController(state)) return null;
-        return createTickerHelper(type, ModBlocks.GF300_BE.get(), Gf300BlockEntity::serverTick);
+        return createTickerHelper(type, beType.get(), Gf300BlockEntity::serverTick);
     }
 
     @Override

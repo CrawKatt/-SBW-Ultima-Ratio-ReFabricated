@@ -22,6 +22,7 @@ import com.nokosse.ultimaratio.client.renderer.ThundartRenderer;
 import com.nokosse.ultimaratio.client.renderer.ThundartRocketRenderer;
 import com.nokosse.ultimaratio.client.renderer.As350Renderer;
 import com.nokosse.ultimaratio.client.renderer.Vsr700Renderer;
+import com.nokosse.ultimaratio.client.renderer.Go12Renderer;
 import com.nokosse.ultimaratio.client.renderer.TigreRenderer;
 import com.nokosse.ultimaratio.client.renderer.VabPRenderer;
 import com.nokosse.ultimaratio.client.renderer.VbmrMepacRenderer;
@@ -68,17 +69,19 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.TIGRE.get(), TigreRenderer::new);
         event.registerEntityRenderer(ModEntities.AS350.get(), As350Renderer::new);
         event.registerEntityRenderer(ModEntities.VSR700.get(), Vsr700Renderer::new);
+        event.registerEntityRenderer(ModEntities.GO12.get(), Go12Renderer::new);
         event.registerEntityRenderer(ModEntities.MQ9_REAPER.get(), Mq9ReaperRenderer::new);
         event.registerEntityRenderer(ModEntities.TRIOMPHANT.get(), TriomphantRenderer::new);
         event.registerEntityRenderer(ModEntities.ASTER_30_MISSILE.get(), Aster30MissileRenderer::new);
         event.registerEntityRenderer(ModEntities.MICA.get(), MicaRenderer::new);
-        event.registerEntityRenderer(ModEntities.MICA_VL.get(), MicaRenderer::new);
         event.registerEntityRenderer(ModEntities.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(ModEntities.SCALP_EG.get(), ScalpEgRenderer::new);
         event.registerEntityRenderer(ModEntities.THUNDART_ROCKET.get(), ThundartRocketRenderer::new);
         event.registerEntityRenderer(ModEntities.HADES_MISSILE.get(), HadesMissileRenderer::new);
         event.registerEntityRenderer(ModEntities.M51_MISSILE.get(), HadesMissileRenderer::new); // same assets as the HADES for now
-        event.registerBlockEntityRenderer(ModBlocks.GF300_BE.get(), ctx -> new Gf300BlockEntityRenderer());
+        event.registerBlockEntityRenderer(ModBlocks.GF300_BE.get(), ctx -> new Gf300BlockEntityRenderer("gf300"));
+        event.registerBlockEntityRenderer(ModBlocks.GM400_BE.get(), ctx -> new Gf300BlockEntityRenderer("gm400"));
+        event.registerBlockEntityRenderer(ModBlocks.GIRAFFE_1X_BE.get(), ctx -> new Gf300BlockEntityRenderer("giraffe_1x"));
         event.registerBlockEntityRenderer(ModBlocks.GCS_BE.get(), ctx -> new GcsBlockEntityRenderer());
     }
 
@@ -91,6 +94,7 @@ public class ModEntityRenderers {
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> MenuScreens.register(ModMenus.VSR700.get(), Vsr700Screen<Vsr700Menu>::new));
         event.enqueueWork(() -> MenuScreens.register(ModMenus.MQ9.get(), Vsr700Screen<Mq9Menu>::new));
+        event.enqueueWork(() -> MenuScreens.register(ModMenus.GO12.get(), com.nokosse.ultimaratio.client.screen.Go12Screen::new));
         // the arm pose is a new enum constant: it must exist before the first player is drawn, or HumanoidModel's switch
         // table (sized when it first runs) is one entry short and the game crashes the first time the pose is used
         event.enqueueWork(com.nokosse.ultimaratio.client.M51ItemClient::registerArmPose);

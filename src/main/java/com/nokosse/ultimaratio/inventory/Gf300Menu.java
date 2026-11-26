@@ -2,7 +2,7 @@ package com.nokosse.ultimaratio.inventory;
 
 import com.atsuishio.superbwarfare.inventory.menu.FuMO25Menu;
 import com.atsuishio.superbwarfare.network.dataslot.ContainerEnergyData;
-import com.nokosse.ultimaratio.init.ModBlocks;
+import com.nokosse.ultimaratio.block.Gf300Block;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -16,7 +16,7 @@ public class Gf300Menu extends FuMO25Menu {
     @Override
     public boolean stillValid(Player player) {
         // 12 blocks: the radar is 6 long, so the controller cell can be far from the player
-        return this.getAccess().evaluate((level, pos) -> level.getBlockState(pos).is(ModBlocks.GF300.get())
+        return this.getAccess().evaluate((level, pos) -> level.getBlockState(pos).getBlock() instanceof Gf300Block
                 && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 144, true);
     }
 }

@@ -1,0 +1,8 @@
+{
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/go12.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/go12.png"
+    }
+  ]
+}
