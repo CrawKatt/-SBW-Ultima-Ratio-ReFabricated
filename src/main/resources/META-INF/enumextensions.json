@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "ULTIMARATIO_M51",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/nokosse/ultimaratio/client/M51ItemClient",
+        "field": "CARRY"
+      }
+    }
+  ]
+}

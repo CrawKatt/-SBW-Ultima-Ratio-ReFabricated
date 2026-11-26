@@ -67,6 +67,9 @@ public class Vsr700Entity extends VehicleEntity {
     /** Operator the drone is linked to (saved). */
     @Nullable
     private UUID controller;
+    /** First operator who linked it (saved): kept when the link is cut, so a teamless drone cannot be taken by someone else. */
+    @Nullable
+    private UUID owner;
     /** Name of the last operator's team (saved): an unlinked or offline-operated drone keeps its side. */
     @Nullable
     private String lastTeam;
@@ -76,8 +79,27 @@ public class Vsr700Entity extends VehicleEntity {
     @Nullable
     private ServerPlayer operator;
 
+    /** The operator's camera (ReaperAimMessage), server side: the Hellfire rides it (Agm65Mixin). */
+    @Nullable
+    private Vec3 aimFrom;
+    @Nullable
+    private Vec3 aimDir;
+    private long aimTime;
+
     public Vsr700Entity(EntityType<? extends Vsr700Entity> type, Level level) {
         super(type, level);
+    }
+
+    public void setAim(Vec3 from, Vec3 dir) {
+        aimFrom = from;
+        aimDir = dir;
+        aimTime = level().getGameTime();
+    }
+
+    /** Where the operator's camera is and looks, null once they stopped sending it (left the controls). */
+    @Nullable
+    public Vec3[] aim() {
+        return aimDir == null || level().getGameTime() - aimTime > 10 ? null : new Vec3[]{aimFrom, aimDir};
     }
 
     @Nullable
@@ -172,6 +194,9 @@ public class Vsr700Entity extends VehicleEntity {
     /** Taken over from a GCS (VsrRemote). */
     public void setController(UUID controller) {
         this.controller = controller;
+        if (owner == null) {
+            owner = controller;
+        }
     }
 
     /** Cuts the operator's link (crash, signal lost, out of range): the controller is cleared and told why. */
@@ -261,8 +286,8 @@ public class Vsr700Entity extends VehicleEntity {
 
     /**
      * Flying a drone is reserved to its operator and to the operator's scoreboard team. A drone with no known team
-     * belongs to its controller alone (servers whose sides are not scoreboard teams), and is free to take only while
-     * nobody controls it (never flown, or its link was cut).
+     * belongs to its controller alone (servers whose sides are not scoreboard teams), then to its owner once the link
+     * is cut; only a never-flown drone is free to take.
      */
     public boolean canBeOperatedBy(Player player) {
         if (player.getUUID().equals(controller)) {
@@ -270,7 +295,7 @@ public class Vsr700Entity extends VehicleEntity {
         }
         PlayerTeam side = getTeam();
         if (side == null) {
-            return controller == null;
+            return controller == null && (owner == null || owner.equals(player.getUUID()));
         }
         return side.isAlliedTo(player.getTeam());
     }
@@ -318,6 +343,9 @@ public class Vsr700Entity extends VehicleEntity {
         if (controller != null) {
             compound.putUUID("VsrController", controller);
         }
+        if (owner != null) {
+            compound.putUUID("VsrOwner", owner);
+        }
         if (lastTeam != null) {
             compound.putString("VsrTeam", lastTeam);
         }
@@ -327,6 +355,7 @@ public class Vsr700Entity extends VehicleEntity {
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         controller = compound.hasUUID("VsrController") ? compound.getUUID("VsrController") : null;
+        owner = compound.hasUUID("VsrOwner") ? compound.getUUID("VsrOwner") : controller;
         lastTeam = compound.contains("VsrTeam") ? compound.getString("VsrTeam") : null;
     }
 }

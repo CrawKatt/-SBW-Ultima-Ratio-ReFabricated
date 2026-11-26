@@ -27,6 +27,11 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "sampt_fire"))
     );
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> VL_MICA_FIRE = REGISTRY.register(
+            "vl_mica_fire",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "vl_mica_fire"))
+    );
+
     public static final DeferredHolder<SoundEvent, SoundEvent> CAESAR_FIRE = REGISTRY.register(
             "caesar_fire",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "caesar_fire"))

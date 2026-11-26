@@ -1,0 +1,15 @@
+{
+  "type": "superbwarfare:vehicle_assembling",
+  "category": "water",
+  "inputs": [
+    "64 #c:storage_blocks/steel",
+    "16 superbwarfare:extra_large_anti_ground_missile",
+    "3 superbwarfare:heavy_armament_module",
+    "2 superbwarfare:large_battery_pack",
+    "superbwarfare:large_propeller",
+    "2 superbwarfare:large_motor"
+  ],
+  "result": {
+    "entity": "ultimaratio:triomphant"
+  }
+}

@@ -4,6 +4,8 @@ import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationContext;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance;
 import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.atsuishio.superbwarfare.data.gun.value.ReloadState;
+import com.atsuishio.superbwarfare.event.GunEventHandler;
 import com.atsuishio.superbwarfare.entity.vehicle.base.SpArtilleryEntity;
 import com.atsuishio.superbwarfare.tools.VectorTool;
 import net.minecraft.nbt.CompoundTag;
@@ -39,6 +41,11 @@ public class CaesarEntity extends SpArtilleryEntity {
     private boolean wasStabilized;
     private boolean wasPacking;
     private boolean wasReloading;
+    private static final String MAIN = "Main";
+    private static final String SHORT = "Short";
+    /** Short's ammo and the shared ammo type after the last sync; -1 until the first tick. */
+    private int linkedAmmo = -1;
+    private int linkedType = -1;
 
     public CaesarEntity(EntityType<? extends CaesarEntity> type, Level level) {
         super(type, level);
@@ -138,6 +145,9 @@ public class CaesarEntity extends SpArtilleryEntity {
     public void baseTick() {
         super.baseTick();
         this.tickStabilization();
+        if (!this.level().isClientSide) {
+            this.tickLinkedBreech();
+        }
         if (this.level().isClientSide) {
             this.tickStabilizationAnimation();
             this.tickReloadAnimation();
@@ -263,6 +273,54 @@ public class CaesarEntity extends SpArtilleryEntity {
         this.wasPacking = packing;
         this.wasStabilizing = stabilizing;
         this.wasStabilized = stabilized;
+    }
+
+    /**
+     * Main (long range) and Short (short range) are the same gun: one shell in one breech.
+     * Short mirrors Main's loaded round and ammo type, firing either empties both, and a reload
+     * asked on Short is handed to Main, so a reload consumes one shell and loads both.
+     */
+    private void tickLinkedBreech() {
+        GunData main = this.getGunData(MAIN);
+        GunData shortGun = this.getGunData(SHORT);
+        if (main == null || shortGun == null) {
+            return;
+        }
+
+        int shortAmmo = shortGun.ammo.get();
+        int mainAmmo = main.ammo.get();
+        boolean shortReloading = shortGun.reloading();
+        boolean mainReloading = main.reloading();
+        int mainType = main.selectedAmmoType.get();
+        int shortType = shortGun.selectedAmmoType.get();
+        if (this.linkedAmmo >= 0) {
+            if (shortType != this.linkedType) {
+                // gunner switched type on Short: SBW already returned the loaded shell from Short
+                main.selectedAmmoType.set(shortType);
+                main.ammo.set(0);
+            } else if (mainType != this.linkedType) {
+                shortGun.selectedAmmoType.set(mainType);
+            }
+            if (shortAmmo < this.linkedAmmo) {
+                main.ammo.set(0); // fired with Short: that was Main's shell
+            }
+        }
+        if (shortReloading) {
+            shortGun.reload.setState(ReloadState.NOT_RELOADING);
+            shortGun.reload.setTime(0);
+            GunEventHandler.INSTANCE.tryStartReload(this.getAmmoSupplier(), main, true);
+        }
+        shortGun.selectedAmmoType.set(main.selectedAmmoType.get());
+        shortGun.ammo.set(main.ammo.get());
+
+        this.linkedType = main.selectedAmmoType.get();
+        this.linkedAmmo = shortGun.ammo.get();
+        if (main.ammo.get() != mainAmmo || main.selectedAmmoType.get() != mainType || main.reloading() != mainReloading) {
+            this.modifyGunData(MAIN, data -> { }); // saves and syncs the edits made above
+        }
+        if (shortGun.ammo.get() != shortAmmo || shortGun.selectedAmmoType.get() != shortType || shortReloading) {
+            this.modifyGunData(SHORT, data -> { });
+        }
     }
 
     private void tickReloadAnimation() {

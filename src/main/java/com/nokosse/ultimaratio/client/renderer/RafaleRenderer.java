@@ -2,6 +2,7 @@ package com.nokosse.ultimaratio.client.renderer;
 
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
 import com.atsuishio.superbwarfare.client.renderer.entity.GeoVehicleRenderer;
+import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.resource.model.VehicleModelReloadListener;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.BedrockModelRenderTypes;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedBedrockModel;
@@ -224,7 +225,8 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
 
     private void glass(BakedModelInstance instance, ResourceLocation texture, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         BoneState bone = instance.getBone(GLASS_BONE);
-        if (bone == null) {
+        // Thermal paints every quad white, so glass would hide what is behind it: skip it, like a real IR view.
+        if (bone == null || ClientEventHandler.activeThermalImaging) {
             return;
         }
         bone.visible = true;

@@ -13,7 +13,7 @@
   ],
   "TurretPitchRange": [
     10,
-    65
+    85
   ],
   "TurretYawRange": [
     -17,
@@ -75,14 +75,15 @@
         "Direction": "Barrel"
       },
       "MinPitch": 0,
-      "MaxPitch": 55,
+      "MaxPitch": 75,
       "Sensitivity": [
         0.42,
         0.55,
         0.9
       ],
       "Weapons": [
-        "Main"
+        "Main",
+        "Short"
       ],
       "DismountInfo": {
         "Transform": "Vehicle",
@@ -154,7 +155,7 @@
       "Magazine": 1,
       "EmptyReloadTime": 143,
       "DefaultZoom": 3,
-      "Velocity": 12.25,
+      "Velocity": 18,
       "Gravity": 0.06,
       "ApDurability": 200,
       "Damage": 1050,
@@ -222,6 +223,99 @@
             "ExplosionDamage": 40,
             "ExplosionRadius": 11,
             "Name": "weapon.superbwarfare.cannon_wp"
+          }
+        }
+      ],
+      "ShootPos": {
+        "Transform": "Barrel",
+        "Positions": [
+          [
+            0.0,
+            0.025,
+            11.4
+          ]
+        ],
+        "Directions": [
+          "Barrel"
+        ]
+      }
+    },
+    "Short": {
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ap_shell.png",
+      "DefaultFireMode": "Semi",
+      "AvailableFireModes": "Semi",
+      "Projectile": "superbwarfare:cannon_shell",
+      "Magazine": 1,
+      "EmptyReloadTime": 143,
+      "DefaultZoom": 3,
+      "Velocity": 7.5,
+      "Gravity": 0.06,
+      "ApDurability": 200,
+      "Damage": 1050,
+      "ExplosionDamage": 140,
+      "ExplosionRadius": 5,
+      "RecoilTime": 42,
+      "RecoilForce": 1.1,
+      "ShootShake": [
+        12,
+        14,
+        80
+      ],
+      "Spread": 0.06,
+      "ProjectileLife": 1000,
+      "ShootAnimationTime": 40,
+      "Crosshair": "@VehicleRuApc",
+      "CrosshairColor": "0x00ff66",
+      "Name": "weapon.ultimaratio.caesar_short_ap",
+      "SoundInfo": {
+        "Fire1P": "ultimaratio:caesar_fire",
+        "Fire3P": "ultimaratio:caesar_fire",
+        "Fire3PFar": "superbwarfare:plz_05_far",
+        "Fire3PVeryFar": "superbwarfare:plz_05_veryfar",
+        "VehicleReload3p": "superbwarfare:bl_132_reload",
+        "VehicleReloadSoundTime": 43,
+        "CancellableSounds": [
+          "superbwarfare:plz_05_reload"
+        ]
+      },
+      "SoundRadius": 32,
+      "AmmoType": [
+        "superbwarfare:large_shell_ap",
+        {
+          "Ammo": "superbwarfare:large_shell_he",
+          "Override": {
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/he_shell.png",
+            "ShellType": "HE",
+            "Damage": 450,
+            "ExplosionDamage": 260,
+            "ExplosionRadius": 14,
+            "Name": "weapon.ultimaratio.caesar_short_he"
+          }
+        },
+        {
+          "Ammo": "superbwarfare:large_shell_cm",
+          "Override": {
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cm_shell.png",
+            "ShellType": "CM",
+            "SpreadAmount": 22,
+            "SpreadAngle": 8,
+            "Damage": 600,
+            "ExplosionDamage": 240,
+            "ExplosionRadius": 7,
+            "Name": "weapon.ultimaratio.caesar_short_cm"
+          }
+        },
+        {
+          "Ammo": "superbwarfare:large_shell_wp",
+          "Override": {
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/wp_shell.png",
+            "ShellType": "WP",
+            "SpreadAmount": 128,
+            "SpreadAngle": 16,
+            "Damage": 300,
+            "ExplosionDamage": 40,
+            "ExplosionRadius": 11,
+            "Name": "weapon.ultimaratio.caesar_short_wp"
           }
         }
       ],

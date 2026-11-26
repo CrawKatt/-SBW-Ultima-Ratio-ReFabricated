@@ -26,9 +26,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import com.atsuishio.superbwarfare.entity.projectile.MissileProjectile;
+import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
 import com.atsuishio.superbwarfare.entity.projectile.SwarmDroneEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
-import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
 import com.atsuishio.superbwarfare.init.ModTags;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import org.jetbrains.annotations.Nullable;
@@ -54,8 +54,8 @@ public class MambaEntity extends SpArtilleryEntity {
     private static final double MISSILE_RANGE = 1000.0;
     private static final int AUTO_COOLDOWN_TICKS = 60;
     private static final int AUTO_RETARGET_TICKS = 200;
-    /** The idle search (a wide entity query) runs every other tick. */
-    private static final int AUTO_SEARCH_INTERVAL = 2;
+    /** The idle search queries a 2 km box: twice a second is enough for a missile battery and spares the server. */
+    private static final int AUTO_SEARCH_INTERVAL = 10;
 
     private UUID owner;
     private UUID lastAutoTarget;
@@ -136,8 +136,18 @@ public class MambaEntity extends SpArtilleryEntity {
         return 4.94375;
     }
 
+    /** Length of the stabilization animation (and its pack-up twin), in ticks. */
+    protected int stabTicks() {
+        return STAB_DURATION_TICKS;
+    }
+
+    /** Length of the launcher_deploy animation (and launcher_pack), in ticks. */
+    protected int deployTicks() {
+        return DEPLOY_DURATION_TICKS;
+    }
+
     /**
-     * Like the CIWS: shift + right click from outside toggles ACTIVE/INACTIVE. The first user becomes the owner; the
+     * Like the CIWS: shift + right click from outside toggles ACTIVE/INACTIVE. The first driver (else the first user) becomes the owner; the
      * owner and their team may switch it.
      */
     @Override
@@ -210,14 +220,18 @@ public class MambaEntity extends SpArtilleryEntity {
             return true;
         }
         boolean allies = this.level().getGameRules().getBoolean(ModGameRules.SAMPT_TARGET_ALLIES);
-        // SBW missiles only (no bullets, no swarm drones, never our own ASTER-30), not fired by an ally (unless the game rule says so)
+        // every seeking missile (MissileProjectile: Javelin, 9M100, 9M120, Kalibr, SCALP-EG, MICA... not unguided rockets),
+        // no swarm drones, never this battery's own ASTER-30, not fired by an ally (unless the game rule says so)
         if (e instanceof MissileProjectile m) {
-            if (m instanceof SwarmDroneEntity || m instanceof Aster30MissileEntity) {
+            Entity shooter = m.getOwner();
+            // an ASTER-30 with no shooter is ours, auto-fired while the owner was offline
+            if (m instanceof SwarmDroneEntity || shooter == this || shooter == null && m instanceof Aster30MissileEntity) {
                 return false;
             }
             // no shooter (e.g. /summon) counts as hostile
-            Entity shooter = m.getOwner();
-            return shooter == null || (shooter != ownerPlayer && (allies || ownerPlayer == null || !shooter.isAlliedTo(ownerPlayer)));
+            // owner offline: their scoreboard team still tells friend from foe
+            return shooter == null || (shooter != ownerPlayer && (allies || !(ownerPlayer != null
+                    ? shooter.isAlliedTo(ownerPlayer) : OwnerTeam.canControl(this.level(), this.owner, shooter))));
         }
         // enemy vehicle: crewed and not friendly to the owner (unless the game rule says so)
         return e instanceof VehicleEntity v && v != this && !v.getPassengers().isEmpty()
@@ -280,6 +294,7 @@ public class MambaEntity extends SpArtilleryEntity {
         super.baseTick();
         this.tickDeploy();
         if (!this.level().isClientSide) {
+            this.owner = OwnerTeam.firstDriver(this.owner, this);
             this.tickAutoFire();
         }
         if (this.level().isClientSide) {
@@ -299,7 +314,7 @@ public class MambaEntity extends SpArtilleryEntity {
         if (phase == PHASE_IDLE) {
             if (gunner != null && this.isImmobile()) {
                 this.setPhase(PHASE_STAB);
-                this.setPhaseTicks(STAB_DURATION_TICKS);
+                this.setPhaseTicks(this.stabTicks());
             }
             return;
         }
@@ -310,7 +325,7 @@ public class MambaEntity extends SpArtilleryEntity {
         if (phase == PHASE_STAB) {
             if (ticks <= 0) {
                 this.setPhase(PHASE_DEPLOY);
-                this.setPhaseTicks(DEPLOY_DURATION_TICKS);
+                this.setPhaseTicks(this.deployTicks());
             }
             return;
         }
@@ -330,7 +345,7 @@ public class MambaEntity extends SpArtilleryEntity {
         if (phase == PHASE_PACK_DEPLOY) {
             if (ticks <= 0) {
                 this.setPhase(PHASE_PACK_STAB);
-                this.setPhaseTicks(STAB_DURATION_TICKS);
+                this.setPhaseTicks(this.stabTicks());
             }
             return;
         }
@@ -357,11 +372,11 @@ public class MambaEntity extends SpArtilleryEntity {
         this.setLockTurret(true);
         if (phase == PHASE_STAB) {
             this.setPhase(PHASE_PACK_STAB);
-            this.setPhaseTicks(STAB_DURATION_TICKS);
+            this.setPhaseTicks(this.stabTicks());
             return;
         }
         this.setPhase(PHASE_PACK_DEPLOY);
-        this.setPhaseTicks(DEPLOY_DURATION_TICKS);
+        this.setPhaseTicks(this.deployTicks());
     }
 
     private void finishPackUp() {

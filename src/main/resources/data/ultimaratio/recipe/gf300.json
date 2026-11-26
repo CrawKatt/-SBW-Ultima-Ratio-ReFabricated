@@ -1,13 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["aba", "cdc", "eee"],
+  "pattern": [
+    "aba",
+    "cpc",
+    "eee"
+  ],
   "key": {
     "a": { "item": "minecraft:iron_bars" },
     "b": { "item": "minecraft:observer" },
     "c": { "item": "superbwarfare:motor" },
-    "d": { "item": "superbwarfare:cell" },
-    "e": { "tag": "c:storage_blocks/steel" }
+    "e": { "tag": "c:storage_blocks/steel" },
+    "p": { "item": "superbwarfare:epic_material_pack" }
   },
   "result": { "id": "ultimaratio:gf300" }
 }

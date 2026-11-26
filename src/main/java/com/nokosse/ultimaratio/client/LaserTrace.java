@@ -17,15 +17,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Where the VSR700/Reaper laser lands: a block of the chunks the client holds, else, with Distant Horizons installed,
- * a block of its LOD terrain up to LOD_RANGE (client side only: what the operator sees, nothing the server uses).
- * seen() reads the distance DH drew at the centre of the screen (instant); trace() walks DH's terrain data (seconds
- * for a section never read), kept for when DH's picture cannot be read.
+ * Where the VSR700/Reaper laser lands: a block of the chunks the client holds, else a block of the LOD terrain up to
+ * LOD_RANGE: Distant Horizons' with DH installed, or Voxy's with Voxy and Superb Voxy (client side only: what the
+ * operator sees, nothing the server uses).
+ * With DH, seen() reads the distance DH drew at the centre of the screen (instant); trace() walks the LOD terrain data
+ * (seconds for a DH section never read, a few milliseconds with Voxy), kept for when no picture can be read.
  */
 public final class LaserTrace {
-    /** Covers the Hellfire's 12 km guided range with margin; DH answers nothing beyond its own LOD distance anyway. */
+    /** Covers the Hellfire's 12 km guided range with margin; the LOD answers nothing beyond its own distance anyway. */
     private static final int LOD_RANGE = 16000;
     private static final boolean DH = ModList.get().isLoaded("distanthorizons");
+    /** Voxy through Superb Voxy; Distant Horizons wins if both were ever installed. */
+    private static final boolean VOXY = !DH && VoxyFar.AVAILABLE;
     /** One thread per lane: the lock must not queue behind a slow readout trace. */
     private static final ExecutorService[] WORKERS = {worker("range"), worker("lock")};
 
@@ -66,8 +69,11 @@ public final class LaserTrace {
     public static Hit seen(Level level, Vec3 from, Vec3 look, Entity except) {
         Vec3 dir = look.normalize();
         Hit loaded = loaded(level, from, dir, except);
-        if (loaded != null || !DH) {
+        if (loaded != null || !(DH || VOXY)) {
             return loaded;
+        }
+        if (VOXY) {
+            return UNKNOWN; // Voxy has no picture to read: trace() answers, off the render thread
         }
         double distance = DhDepth.centreDistance();
         if (Double.isNaN(distance)) {
@@ -88,11 +94,19 @@ public final class LaserTrace {
     public static CompletableFuture<Hit> trace(Level level, Vec3 from, Vec3 look, Entity except, int lane) {
         Vec3 dir = look.normalize();
         Hit loaded = loaded(level, from, dir, except);
-        if (loaded != null || !DH) {
+        if (loaded != null || !(DH || VOXY)) {
             return CompletableFuture.completedFuture(loaded);
         }
         int epoch = EPOCH.incrementAndGet(lane);
         return CompletableFuture.supplyAsync(() -> {
+            if (VOXY) {
+                if (EPOCH.get(lane) != epoch) {
+                    return null; // a newer trace of this lane replaced it before it started
+                }
+                Vec3 point = VoxyFar.raycast(level, from, dir, LOD_RANGE);
+                // The point is on the LOD surface: the block is the one just behind it (as for DH's depth in seen())
+                return point == null ? null : new Hit(point, BlockPos.containing(point.add(dir.scale(0.1))), true);
+            }
             DhLaser.Hit lod = DhLaser.raycast(from, dir, LOD_RANGE, () -> EPOCH.get(lane) != epoch);
             return lod == null ? null : new Hit(lod.location(), lod.block(), true);
         }, WORKERS[lane]).exceptionally(e -> null); // e.g. a DH version without this API: the laser just stays within loaded chunks

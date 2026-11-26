@@ -1,6 +1,6 @@
 package com.nokosse.ultimaratio.network;
 
-import com.nokosse.ultimaratio.entity.Mq9ReaperEntity;
+import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import com.nokosse.ultimaratio.event.VsrRemote;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 
-/** Every tick while flying an MQ-9: where the operator's camera is and looks, for the Hellfire to ride (Agm65Mixin). */
+/** Every tick while flying a drone (VSR700, MQ-9): where the operator's camera is and looks, for the Hellfire to ride (Agm65Mixin). */
 public record ReaperAimMessage(Vec3 from, Vec3 dir) implements CustomPacketPayload {
     public static final Type<ReaperAimMessage> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "reaper_aim"));
@@ -42,7 +42,8 @@ public record ReaperAimMessage(Vec3 from, Vec3 dir) implements CustomPacketPaylo
 
     public static void handle(ReaperAimMessage message, IPayloadContext ctx) {
         ServerPlayer player = (ServerPlayer) ctx.player();
-        if (player == null || !(VsrRemote.flying(player) instanceof Mq9ReaperEntity reaper)) {
+        Vsr700Entity reaper = player == null ? null : VsrRemote.flying(player);
+        if (reaper == null) {
             return;
         }
         Vec3 from = message.from;
