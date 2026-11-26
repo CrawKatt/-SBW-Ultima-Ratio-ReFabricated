@@ -26,11 +26,11 @@
   "entity.ultimaratio.triomphant": "Le Triomphant (SNLE)",
   "info.ultimaratio.triomphant": "WORK IN PROGRESS, DO NOT INTEGRATE IN YOUR SERVER",
 
-  "entity.ultimaratio.mamba_radar": "SAMP/T ARABEL",
-  "info.ultimaratio.mamba_radar": "L'ARABEL est le radar d'acquisition et de conduite de tir de la batterie SAMP/T, monté sur Renault Kerax. Il n'a pas d'armement. Shift + clic droit pour dresser le radar (actif) ou le replier (inactif). Il lui faut de l'énergie : sans elle il ne se déploie pas, il consomme deux fois plus qu'un FuMO-25 une fois dressé et se replie seul quand elle est épuisée. Ce qu'il voit s'affiche sur la carte tactique de votre camp, et le MAMBA en mode automatique engage les missiles ennemis qu'il suit. Portée : 1000 blocs par défaut (configurable).",
+  "entity.ultimaratio.mamba_radar": "Kerax with Arabel",
+  "info.ultimaratio.mamba_radar": "Un Renault Kerax qui porte l'ARABEL, le radar d'acquisition et de conduite de tir de la famille SAMP/T. Il n'a pas d'armement. Shift + clic droit pour dresser le radar (actif) ou le replier (inactif). Il lui faut de l'énergie : sans elle il ne se déploie pas, il consomme deux fois plus qu'un FuMO-25 une fois dressé et se replie seul quand elle est épuisée. Ce qu'il voit s'affiche sur la carte tactique de votre camp, et le MAMBA en mode automatique engage les missiles ennemis qu'il suit. Portée : 1000 blocs par défaut (configurable).",
 
-  "entity.ultimaratio.samp_t_ng": "SAMP/T NG",
-  "info.ultimaratio.samp_t_ng": "Le SAMP/T NG porte le radar Ground Fire 300 de la batterie nouvelle génération sur un Renault Kerax 8x8. Il n'a pas d'armement. Shift + clic droit pour dresser le radar (actif) ou le replier (inactif). Il lui faut de l'énergie : sans elle il ne se déploie pas, il consomme deux fois plus qu'un FuMO-25 une fois dressé et se replie seul quand elle est épuisée. Ce qu'il voit s'affiche sur la carte tactique de votre camp, et le MAMBA en mode automatique engage les missiles ennemis qu'il suit. Portée : 2000 blocs par défaut (configurable).",
+  "entity.ultimaratio.samp_t_ng": "Kerax with GF300",
+  "info.ultimaratio.samp_t_ng": "Un Renault Kerax 8x8 qui porte le Ground Fire 300, le radar de la batterie SAMP/T NG nouvelle génération. Il n'a pas d'armement. Shift + clic droit pour dresser le radar (actif) ou le replier (inactif). Il lui faut de l'énergie : sans elle il ne se déploie pas, il consomme deux fois plus qu'un FuMO-25 une fois dressé et se replie seul quand elle est épuisée. Ce qu'il voit s'affiche sur la carte tactique de votre camp, et le MAMBA en mode automatique engage les missiles ennemis qu'il suit. Portée : 2000 blocs par défaut (configurable).",
 
   "entity.ultimaratio.thundart": "THUNDART",
   "info.ultimaratio.thundart": "Le THUNDART est un lance-roquettes français de la classe du HIMARS : un pod de 8 roquettes non guidées de précision sur camion. Désignez une cible avec un indicateur d'artillerie et le lanceur se pointe seul sur la solution de tir. Le pod se range au-dessus de la cabine en roulant et se repointe sur la mission en cours à l'arrêt. Site 0-67° ; rechargement d'un pod complet : 60 s.",
@@ -130,5 +130,10 @@
   "subtitles.ultimaratio.caesar_fire": "Tir du CAESAR",
   "subtitles.ultimaratio.sampt_fire": "Départ d'un ASTER-30",
   "subtitles.ultimaratio.mortar_fire": "Tir de mortier",
-  "subtitles.ultimaratio.rafale_30mm_fire": "Tir du canon du Rafale"
+  "subtitles.ultimaratio.rafale_30mm_fire": "Tir du canon du Rafale",
+
+  "weapon.ultimaratio.caesar_short_ap": "OBUS AP (COURT) %1$s",
+  "weapon.ultimaratio.caesar_short_he": "OBUS HE (COURT) %1$s",
+  "weapon.ultimaratio.caesar_short_cm": "OBUS CM (COURT) %1$s",
+  "weapon.ultimaratio.caesar_short_wp": "OBUS WP (COURT) %1$s"
 }
