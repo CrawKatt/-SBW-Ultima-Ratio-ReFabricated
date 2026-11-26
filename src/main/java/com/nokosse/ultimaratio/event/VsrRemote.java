@@ -53,6 +53,10 @@ public final class VsrRemote {
     private static final Map<UUID, Integer> MAP_SELECTED = new HashMap<>();
     /** Server thread only: the GCS each player flies from and the drone. */
     private static final Map<UUID, GcsLink> GCS_LINKS = new HashMap<>();
+    /** Server thread only: game time of each player's last GCS refresh, so a modified client cannot spam the entity scan. */
+    private static final Map<UUID, Long> LAST_REFRESH = new HashMap<>();
+    /** The GCS screen refreshes once a second: anything faster than half that is dropped. */
+    private static final long REFRESH_COOLDOWN = 10;
     /** How far the operator may stand from the GCS before the link drops (knockback, walking off). */
     private static final double GCS_REACH = 6.0;
 
@@ -109,9 +113,12 @@ public final class VsrRemote {
     }
 
     private static boolean atGcs(ServerPlayer player, BlockPos pos) {
-        return player.level().getBlockState(pos).getBlock() instanceof GcsBlock
-                && player.level().getBlockState(pos).getValue(GcsBlock.POWERED)
-                && player.distanceToSqr(Vec3.atCenterOf(pos)) <= GCS_REACH * GCS_REACH;
+        // pos comes from the client: distance and loaded first, or getBlockState would load/generate any chunk it names
+        if (player.distanceToSqr(Vec3.atCenterOf(pos)) > GCS_REACH * GCS_REACH || !player.level().isLoaded(pos)) {
+            return false;
+        }
+        BlockState state = player.level().getBlockState(pos);
+        return state.getBlock() instanceof GcsBlock && state.getValue(GcsBlock.POWERED);
     }
 
     /** Right click on a GCS: send the player the drones they can fly from it. */
@@ -133,6 +140,12 @@ public final class VsrRemote {
 
     /** The open list asks for fresh distances: same list, no message if the desk lost power meanwhile. */
     public static void refreshGcs(ServerPlayer player, BlockPos pos) {
+        long now = player.level().getGameTime();
+        Long last = LAST_REFRESH.get(player.getUUID());
+        if (last != null && now - last >= 0 && now - last < REFRESH_COOLDOWN) {
+            return;
+        }
+        LAST_REFRESH.put(player.getUUID(), now);
         if (atGcs(player, pos)) {
             openGcs(player, pos);
         }
@@ -281,6 +294,7 @@ public final class VsrRemote {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             MAP_SELECTED.remove(player.getUUID());
+            LAST_REFRESH.remove(player.getUUID());
             dropGcsLink(player);
             Vsr700Entity vsr = PILOTS.remove(player.getUUID());
             if (vsr != null) {

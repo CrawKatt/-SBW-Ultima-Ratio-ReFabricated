@@ -28,6 +28,16 @@
       }
     ]
   },
+  "vl_mica_fire": {
+    "subtitle": "subtitles.ultimaratio.vl_mica_fire",
+    "sounds": [
+      {
+        "name": "ultimaratio:vl_mica_fire",
+        "attenuation_distance": 512,
+        "stream": false
+      }
+    ]
+  },
   "caesar_fire": {
     "subtitle": "subtitles.ultimaratio.caesar_fire",
     "sounds": [

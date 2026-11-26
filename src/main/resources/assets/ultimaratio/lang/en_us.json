@@ -10,16 +10,27 @@
   "weapon.ultimaratio.aster_30": "ASTER-30",
   "entity.ultimaratio.aster_30_missile": "ASTER-30",
 
+  "entity.ultimaratio.vl_mica": "VL MICA",
+  "info.ultimaratio.vl_mica": "SAMP/T little brother",
+  "subtitles.ultimaratio.vl_mica_fire": "MICA launches",
   "entity.ultimaratio.hades": "HADES prototype (2026)",
   "info.ultimaratio.hades": "A what-if: the HADES tactical ballistic missile, withdrawn from French service in 1997, brought back on today's Renault Kerax 8x8. Like the MAMBA it steadies itself and raises its launcher before firing. The gunner locks a target block and the missile flies to it. Two missiles, a 36-block blast each; reload: 20 s.",
   "entity.ultimaratio.hades_missile": "HADES",
   "weapon.ultimaratio.hades": "HADES",
+  "entity.ultimaratio.m51_missile": "M51 Nuclear missile",
+  "item.ultimaratio.m51_missile": "M51 Nuclear missile",
+  "des.ultimaratio.m51_missile.1": "TOUT VITRIFIER",
+  "death.attack.ultimaratio.m51": "%1$s has been vitrified",
+  "weapon.ultimaratio.m51": "M51 Nuclear missile",
 
-  "entity.ultimaratio.mamba_radar": "SAMP/T ARABEL",
-  "info.ultimaratio.mamba_radar": "The ARABEL is the acquisition and fire-control radar of the SAMP/T battery, on a Renault Kerax. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 1000 blocks by default (configurable).",
+  "entity.ultimaratio.triomphant": "Le Triomphant (SSBN)",
+  "info.ultimaratio.triomphant": "WORK IN PROGRESS, DO NOT INTEGRATE IN YOUR SERVER",
 
-  "entity.ultimaratio.samp_t_ng": "SAMP/T NG",
-  "info.ultimaratio.samp_t_ng": "The SAMP/T NG carries the Ground Fire 300 radar of the new-generation battery on a Renault Kerax 8x8. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 2000 blocks by default (configurable).",
+  "entity.ultimaratio.mamba_radar": "Kerax with Arabel",
+  "info.ultimaratio.mamba_radar": "A Renault Kerax carrying the ARABEL, the acquisition and fire-control radar of the SAMP/T family. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 1000 blocks by default (configurable).",
+
+  "entity.ultimaratio.samp_t_ng": "Kerax with GF300",
+  "info.ultimaratio.samp_t_ng": "A Renault Kerax 8x8 carrying the Ground Fire 300, the radar of the new-generation SAMP/T NG battery, from the SAMP/T family. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 2000 blocks by default (configurable).",
 
   "entity.ultimaratio.thundart": "THUNDART",
   "info.ultimaratio.thundart": "The THUNDART is a French rocket launcher of the HIMARS class: an 8-round pod of unguided precision rockets on a truck. Designate a target with an Artillery Indicator and the launcher lays itself on the firing solution. The pod stows over the cab while driving and lays again on the current fire mission when you stop. Elevation 0-67°; reload of a full pod: 60 s.",
@@ -96,9 +107,18 @@
   "tips.ultimaratio.gcs.no_power": "No power: the GCS needs FE",
 
   "block.ultimaratio.gf300": "Thales GF300",
-  "des.ultimaratio.gf300.1": "A 3 x 3 x 6 surveillance radar that works like the FuMO-25,",
-  "des.ultimaratio.gf300.2": "with a longer range and a wider sector.",
-  "des.ultimaratio.gf300.3": "Feed it FE; right click it to choose its mode.",
+  "block.ultimaratio.gm400": "Thales Ground Master 400",
+  "block.ultimaratio.giraffe_1x": "Saab Giraffe 1X",
+  "entity.ultimaratio.go12": "Thales GO12",
+  "item.ultimaratio.go12": "Thales GO12",
+  "des.ultimaratio.go12.energy": "Stored: %s FE",
+  "des.ultimaratio.go12.use": "Use on the ground to set it up; shift + crowbar to pick it up.",
+  "gui.ultimaratio.go12.on": "ON",
+  "gui.ultimaratio.go12.off": "OFF",
+  "des.ultimaratio.radar.size": "Size: %s x %s x %s (W x H x L)",
+  "des.ultimaratio.radar.range": "Base range: %s blocks",
+  "des.ultimaratio.radar.drain": "Drain: %s FE/t",
+  "des.ultimaratio.radar.rpm": "Rotation: %s RPM",
 
   "tips.ultimaratio.auto.other_team": "Only its owner's team can switch this",
   "tips.ultimaratio.radar.no_energy": "Not enough energy to deploy the radar",
@@ -110,5 +130,10 @@
   "subtitles.ultimaratio.caesar_fire": "CAESAR fires",
   "subtitles.ultimaratio.sampt_fire": "ASTER-30 launches",
   "subtitles.ultimaratio.mortar_fire": "Mortar fires",
-  "subtitles.ultimaratio.rafale_30mm_fire": "Rafale cannon fires"
+  "subtitles.ultimaratio.rafale_30mm_fire": "Rafale cannon fires",
+
+  "weapon.ultimaratio.caesar_short_ap": "AP SHELL (SHORT) %1$s",
+  "weapon.ultimaratio.caesar_short_he": "HE SHELL (SHORT) %1$s",
+  "weapon.ultimaratio.caesar_short_cm": "CM SHELL (SHORT) %1$s",
+  "weapon.ultimaratio.caesar_short_wp": "WP SHELL (SHORT) %1$s"
 }

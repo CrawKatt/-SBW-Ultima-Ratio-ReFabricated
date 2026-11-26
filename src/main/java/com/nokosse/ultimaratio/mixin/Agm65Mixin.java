@@ -1,7 +1,7 @@
 package com.nokosse.ultimaratio.mixin;
 
 import com.atsuishio.superbwarfare.entity.projectile.Agm65Entity;
-import com.nokosse.ultimaratio.entity.Mq9ReaperEntity;
+import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import com.nokosse.ultimaratio.event.VsrRemote;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The MQ-9's Hellfire has no lock (mq9_reaper.json): once its motor lights it rides the operator's camera, zoomed or
- * not (ReaperAimMessage), like the VSR700's Mistral rides the drone's nose (IglaMissileMixin).
+ * The Hellfire of the MQ-9 and the VSR700 has no lock (mq9_reaper.json, vsr700.json): once its motor lights it rides the operator's camera, zoomed or
+ * not (ReaperAimMessage).
  */
 @Mixin(value = Agm65Entity.class, remap = false)
 public abstract class Agm65Mixin {
@@ -25,7 +25,11 @@ public abstract class Agm65Mixin {
     private void ultimaratio$rideCamera(CallbackInfo info) {
         Agm65Entity missile = (Agm65Entity) (Object) this;
         if (missile.level().isClientSide || missile.tickCount <= MOTOR_TICK || !(missile.getOwner() instanceof ServerPlayer player)
-                || !(VsrRemote.flying(player) instanceof Mq9ReaperEntity reaper) || !missile.getTargetUUID().equals("none")) {
+                || !missile.getTargetUUID().equals("none")) {
+            return;
+        }
+        Vsr700Entity reaper = VsrRemote.flying(player);
+        if (reaper == null) {
             return;
         }
         Vec3[] aim = reaper.aim();

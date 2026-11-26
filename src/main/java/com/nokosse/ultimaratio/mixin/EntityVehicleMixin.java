@@ -17,12 +17,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Entity.class)
 public abstract class EntityVehicleMixin {
-    /** A drone operator draws every entity out to the render distance, not just the 64 blocks per size unit vanilla allows. */
+    /**
+     * A drone operator draws every entity out to the render distance, not just the 64 blocks per size unit vanilla
+     * allows. Past it the decision is left to vanilla and other mods (superb_voxy draws SBW vehicles much farther).
+     */
     @Inject(method = "shouldRenderAtSqrDistance", at = @At("HEAD"), cancellable = true)
     private void ultimaratio$farRender(double distanceSqr, CallbackInfoReturnable<Boolean> cir) {
         if (Vsr700Entity.clientPiloted != null) {
             double range = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
-            cir.setReturnValue(distanceSqr < range * range);
+            if (distanceSqr < range * range) cir.setReturnValue(true);
         }
     }
 

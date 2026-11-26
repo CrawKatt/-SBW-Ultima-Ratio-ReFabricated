@@ -10,6 +10,7 @@ import com.nokosse.ultimaratio.client.renderer.Gf300BlockEntityRenderer;
 import com.nokosse.ultimaratio.client.renderer.GcsBlockEntityRenderer;
 import com.nokosse.ultimaratio.client.renderer.HadesMissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.HadesRenderer;
+import com.nokosse.ultimaratio.client.renderer.TriomphantRenderer;
 import com.nokosse.ultimaratio.client.renderer.KeraxRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercAzurRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercXlrRenderer;
@@ -21,6 +22,7 @@ import com.nokosse.ultimaratio.client.renderer.ThundartRenderer;
 import com.nokosse.ultimaratio.client.renderer.ThundartRocketRenderer;
 import com.nokosse.ultimaratio.client.renderer.As350Renderer;
 import com.nokosse.ultimaratio.client.renderer.Vsr700Renderer;
+import com.nokosse.ultimaratio.client.renderer.Go12Renderer;
 import com.nokosse.ultimaratio.client.renderer.TigreRenderer;
 import com.nokosse.ultimaratio.client.renderer.VabPRenderer;
 import com.nokosse.ultimaratio.client.renderer.VbmrMepacRenderer;
@@ -51,6 +53,7 @@ public class ModEntityRenderers {
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CAESAR.get(), CaesarRenderer::new);
         event.registerEntityRenderer(ModEntities.MAMBA.get(), MambaRenderer::new);
+        event.registerEntityRenderer(ModEntities.VL_MICA.get(), c -> new MambaRenderer(c, 1F, 1F));
         event.registerEntityRenderer(ModEntities.HADES.get(), HadesRenderer::new);
         event.registerEntityRenderer(ModEntities.MAMBA_RADAR.get(), RadarTruckRenderer::arabel);
         event.registerEntityRenderer(ModEntities.SAMP_T_NG.get(), RadarTruckRenderer::groundFire);
@@ -68,14 +71,19 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.TIGRE.get(), TigreRenderer::new);
         event.registerEntityRenderer(ModEntities.AS350.get(), As350Renderer::new);
         event.registerEntityRenderer(ModEntities.VSR700.get(), Vsr700Renderer::new);
+        event.registerEntityRenderer(ModEntities.GO12.get(), Go12Renderer::new);
         event.registerEntityRenderer(ModEntities.MQ9_REAPER.get(), Mq9ReaperRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRIOMPHANT.get(), TriomphantRenderer::new);
         event.registerEntityRenderer(ModEntities.ASTER_30_MISSILE.get(), Aster30MissileRenderer::new);
         event.registerEntityRenderer(ModEntities.MICA.get(), MicaRenderer::new);
         event.registerEntityRenderer(ModEntities.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(ModEntities.SCALP_EG.get(), ScalpEgRenderer::new);
         event.registerEntityRenderer(ModEntities.THUNDART_ROCKET.get(), ThundartRocketRenderer::new);
         event.registerEntityRenderer(ModEntities.HADES_MISSILE.get(), HadesMissileRenderer::new);
-        event.registerBlockEntityRenderer(ModBlocks.GF300_BE.get(), ctx -> new Gf300BlockEntityRenderer());
+        event.registerEntityRenderer(ModEntities.M51_MISSILE.get(), HadesMissileRenderer::new); // same assets as the HADES for now
+        event.registerBlockEntityRenderer(ModBlocks.GF300_BE.get(), ctx -> new Gf300BlockEntityRenderer("gf300"));
+        event.registerBlockEntityRenderer(ModBlocks.GM400_BE.get(), ctx -> new Gf300BlockEntityRenderer("gm400"));
+        event.registerBlockEntityRenderer(ModBlocks.GIRAFFE_1X_BE.get(), ctx -> new Gf300BlockEntityRenderer("giraffe_1x"));
         event.registerBlockEntityRenderer(ModBlocks.GCS_BE.get(), ctx -> new GcsBlockEntityRenderer());
     }
 
@@ -86,9 +94,15 @@ public class ModEntityRenderers {
     }
 
     @SubscribeEvent
+    public static void registerItemClients(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        com.nokosse.ultimaratio.client.M51ItemClient.registerItems(event);
+    }
+
+    @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.VSR700.get(), Vsr700Screen<Vsr700Menu>::new);
         event.register(ModMenus.MQ9.get(), Vsr700Screen<Mq9Menu>::new);
+        event.register(ModMenus.GO12.get(), com.nokosse.ultimaratio.client.screen.Go12Screen::new);
     }
 
     @SubscribeEvent

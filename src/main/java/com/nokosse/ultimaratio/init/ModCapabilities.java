@@ -12,6 +12,10 @@ public class ModCapabilities {
     public static void register(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlocks.GF300_BE.get(),
                 (be, side) -> be.getEnergyCapability());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlocks.GM400_BE.get(),
+                (be, side) -> be.getEnergyCapability());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlocks.GIRAFFE_1X_BE.get(),
+                (be, side) -> be.getEnergyCapability());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlocks.GCS_BE.get(),
                 (be, side) -> be.getEnergyCapability());
     }

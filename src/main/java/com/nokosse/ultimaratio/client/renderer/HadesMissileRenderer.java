@@ -4,11 +4,9 @@ import com.atsuishio.superbwarfare.client.renderer.projectile.BasicProjectileRen
 import com.nokosse.ultimaratio.entity.projectile.HadesMissileEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class HadesMissileRenderer extends BasicProjectileRenderer<HadesMissileEntity> {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("ultimaratio", "textures/bedrock/projectile/hades_missile.png");
-
     public HadesMissileRenderer(EntityRendererProvider.Context context) {
         super(context);
         HadesMissileEntity.ensureClientAssets();
@@ -16,6 +14,7 @@ public class HadesMissileRenderer extends BasicProjectileRenderer<HadesMissileEn
 
     @Override
     public ResourceLocation getTextureLocation(HadesMissileEntity entity) {
-        return TEXTURE;
+        // textures/bedrock/projectile/<entity name>.png: the M51 has its own copy of the HADES one
+        return ResourceLocation.fromNamespaceAndPath("ultimaratio", "textures/bedrock/projectile/" + BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath() + ".png");
     }
 }

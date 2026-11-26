@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "dpd",
+    "eee"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:iron_bars"
+    },
+    "b": {
+      "item": "minecraft:observer"
+    },
+    "d": {
+      "item": "superbwarfare:cell"
+    },
+    "e": {
+      "tag": "c:storage_blocks/steel"
+    },
+    "p": {
+      "item": "superbwarfare:legendary_material_pack"
+    }
+  },
+  "result": {
+    "id": "ultimaratio:gm400"
+  }
+}

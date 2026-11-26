@@ -1,0 +1,9 @@
+{
+  "Animation": "ultimaratio:animations/bedrock/vehicle/triomphant.animation.json",
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/triomphant.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/triomphant.png"
+    }
+  ]
+}

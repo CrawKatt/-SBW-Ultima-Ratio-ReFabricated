@@ -14,15 +14,25 @@ public class MambaRenderer extends TruckRenderer<MambaEntity> {
     private static final float SILO_DUMMY_MID_Y = 42F;
     private static final float SILO_DUMMY_Z = -5F;
 
+    private final float spinSign;
+    private final float volantSign;
+
     public MambaRenderer(EntityRendererProvider.Context context) {
+        this(context, -1F, -1F);
+    }
+
+    /** The VL MICA's Zetros model rolls and steers the other way round from the Kerax. */
+    public MambaRenderer(EntityRendererProvider.Context context, float spinSign, float volantSign) {
         super(context);
+        this.spinSign = spinSign;
+        this.volantSign = volantSign;
     }
 
     @Override
     public void transformCustomModelPart(MambaEntity entity, VehicleModelInstance instance, PoseStack poseStack,
                                          float entityYaw, float partialTicks) {
         super.transformCustomModelPart(entity, instance, poseStack, entityYaw, partialTicks);
-        this.driveTruck(entity, instance, partialTicks, -1F, -1F);
+        this.driveTruck(entity, instance, partialTicks, this.spinSign, this.volantSign);
 
         // OFF = original bone, ON = green twin (fullbright).
         this.setVisible(instance, "move_auto_indicator", !entity.isAuto());

@@ -16,7 +16,9 @@
     "SbwPilotMessagesMixin",
     "SbwStopRidingMixin",
     "VehicleEntityMixin",
-    "RadarScannerMixin"
+    "RadarScannerMixin",
+    "VssServerViewMixin",
+    "DistantPlayersViewMixin"
   ],
   "client": [
     "ClientLevelMixin",
@@ -30,7 +32,8 @@
     "EngineSoundMixin",
     "TacticalMapScreenMixin",
     "MapEntityRendererMixin",
-    "ContainerBlockItemRendererMixin"
+    "ContainerBlockItemRendererMixin",
+    "VssClientViewMixin"
   ],
   "injectors": {
     "defaultRequire": 1

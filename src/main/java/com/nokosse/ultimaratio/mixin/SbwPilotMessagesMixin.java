@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class SbwPilotMessagesMixin {
     @Redirect(
             method = "handler",
+            require = 0, // SBW hotfix builds changed some handlers; a message without getVehicle() must not crash loading
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getVehicle()Lnet/minecraft/world/entity/Entity;", remap = true)
     )
     private Entity ultimaratio$vehicle(ServerPlayer player) {
