@@ -16,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * Chunk loading, chunk sending and spawning follow a player's "view entity" instead of the player:
  * the VSR700 they fly, or themselves (see VsrRemote.viewEntity).
  */
-@Mixin(ChunkMap.class)
+// priority > 1000: applies after Radium/Lithium @Overwrite of move(), which Mixin requires to inject into it
+@Mixin(value = ChunkMap.class, priority = 1100)
 public abstract class ChunkMapMixin {
     @WrapOperation(
             method = {"move(Lnet/minecraft/server/level/ServerPlayer;)V", "updatePlayerStatus(Lnet/minecraft/server/level/ServerPlayer;Z)V"},

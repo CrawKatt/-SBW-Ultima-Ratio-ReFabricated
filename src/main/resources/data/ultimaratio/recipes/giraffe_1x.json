@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " b ",
+    "apa",
+    "ece"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:iron_bars"
+    },
+    "b": {
+      "item": "minecraft:observer"
+    },
+    "c": {
+      "item": "superbwarfare:cell"
+    },
+    "e": {
+      "tag": "forge:ingots/steel"
+    },
+    "p": {
+      "item": "superbwarfare:common_material_pack"
+    }
+  },
+  "result": {
+    "item": "ultimaratio:giraffe_1x"
+  }
+}

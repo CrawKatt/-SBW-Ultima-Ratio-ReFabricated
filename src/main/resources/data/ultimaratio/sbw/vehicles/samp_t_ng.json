@@ -1,5 +1,5 @@
 {
-  "MaxHealth": 300,
+  "MaxHealth": 150,
   "MaxEnergy": 10000000,
   "UpStep": 1.5,
   "Seats": [

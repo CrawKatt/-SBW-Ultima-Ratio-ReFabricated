@@ -7,9 +7,7 @@ import com.atsuishio.superbwarfare.network.dataslot.ContainerEnergyData;
 import com.atsuishio.superbwarfare.tools.RadarScanner;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
-import com.nokosse.ultimaratio.UltimaRatioConfig;
 import com.nokosse.ultimaratio.block.Gf300Block;
-import com.nokosse.ultimaratio.init.ModBlocks;
 import com.nokosse.ultimaratio.inventory.Gf300Menu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +28,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -48,10 +47,7 @@ import java.util.UUID;
  * holds the state; the other ground cells only pass energy on to it.
  */
 public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
-    // GF300: vehicle range from the gf300Range config (1.25 x the FuMO-25 by default), 150 degree sector, one turn every 5 s
-    public static final int CYCLE_TICKS = 100;
-    public static final float DEGREES_PER_TICK = 360f / CYCLE_TICKS;
-    private static final double RANGE_MULT = 1.25;
+    // turn time, cost, range: Gf300Block's figures (GF300: 5 s a turn, gf300Range); 150 degree sector for both
     private static final double SWEEP_ANGLE = 150.0;
 
     private final EnergyStorage energy = new EnergyStorage(FuMO25BlockEntity.MAX_ENERGY);
@@ -64,8 +60,6 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
 
     // client render state
     public @Nullable BakedModelInstance modelInstance;
-    public float deployTime = -1;
-    public float lastRenderTime;
 
     private final ContainerEnergyData dataAccess = new ContainerEnergyData() {
         @Override
@@ -97,8 +91,20 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         }
     };
 
-    public Gf300BlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlocks.GF300_BE.get(), pos, state);
+    public Gf300BlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    private Gf300Block radar() {
+        return (Gf300Block) this.getBlockState().getBlock();
+    }
+
+    public int cycleTicks() {
+        return radar().cycleTicks * (funcType == FuncType.WIDER ? radar().wideSlowdown : 1);
+    }
+
+    public float degreesPerTick() {
+        return 360f / cycleTicks();
     }
 
     public @Nullable UUID getOwnerUUID() {
@@ -125,8 +131,10 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
             be.sync();
         }
 
-        int cost = be.funcType == FuncType.WIDER ? FuMO25BlockEntity.MAX_ENERGY_COST
-                : FuMO25BlockEntity.DEFAULT_ENERGY_COST;
+        int cycle = be.cycleTicks();
+        // the wider mode costs what it costs the FuMO-25: 4 x the default
+        int cost = be.radar().energyCost * (be.funcType == FuncType.WIDER
+                ? FuMO25BlockEntity.MAX_ENERGY_COST / FuMO25BlockEntity.DEFAULT_ENERGY_COST : 1);
 
         if (stored < cost) {
             if (on) {
@@ -144,7 +152,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
             }
         } else {
             be.energy.extractEnergy(cost, false);
-            if (be.tick == CYCLE_TICKS) {
+            if (be.tick == cycle) {
                 level.playSound(null, pos, ModSounds.RADAR_SEARCH_IDLE.get(), SoundSource.BLOCKS, 1f, 1f);
             }
             if (be.tick % 100 == 0) be.setGlowEffect();
@@ -155,8 +163,8 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
             }
         }
 
-        while (be.tick > CYCLE_TICKS) be.tick -= CYCLE_TICKS;
-        while (be.tick <= 0) be.tick += CYCLE_TICKS;
+        while (be.tick > cycle) be.tick -= cycle;
+        while (be.tick <= 0) be.tick += cycle;
     }
 
     private void setGlowEffect() {
@@ -170,17 +178,20 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
 
     private static void scanEntities(ServerLevel level, BlockPos pos, Gf300BlockEntity be, Player player) {
         boolean wider = be.funcType == FuncType.WIDER;
-        Vec3 center = new Vec3(pos.getX() + 0.5, pos.getY() + 3.5, pos.getZ() + 0.5);
+        Gf300Block radar = be.radar();
+        // half a block above the template's top
+        Vec3 center = new Vec3(pos.getX() + 0.5, pos.getY() + radar.sizeY + 0.5, pos.getZ() + 0.5);
+        float azimuth = be.tick * be.degreesPerTick();
         String sourceId = "block_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ();
 
-        var vehicles = new RadarScanner.RadarConfig(player, center, (wider ? 2 : 1) * UltimaRatioConfig.GF300_RANGE.get(), SWEEP_ANGLE, be.tick * DEGREES_PER_TICK, 0.0,
+        var vehicles = new RadarScanner.RadarConfig(player, center, (wider ? 2 : 1) * radar.range.get(), SWEEP_ANGLE, azimuth, 0.0,
                 RadarScanner.SearchType.VEHICLES, null, null, true, true, sourceId, true);
         RadarScanner.INSTANCE.sendRadarConfig(vehicles, level);
-        RadarScanner.INSTANCE.scan(level, vehicles).sendToClients(player, level, vehicles.getShareWithTeammates());
+        radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, vehicles)).sendToClients(player, level, vehicles.getShareWithTeammates());
 
-        var living = new RadarScanner.RadarConfig(player, center, (wider ? 96 : 128) * RANGE_MULT, SWEEP_ANGLE, be.tick * DEGREES_PER_TICK, 0.0,
+        var living = new RadarScanner.RadarConfig(player, center, (wider ? 96 : 128) * radar.livingMult, SWEEP_ANGLE, azimuth, 0.0,
                 RadarScanner.SearchType.LIVING, null, null, true, true, sourceId, true);
-        RadarScanner.INSTANCE.scan(level, living).sendToClients(player, level, living.getShareWithTeammates());
+        radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, living)).sendToClients(player, level, living.getShareWithTeammates());
     }
 
     public void sync() {

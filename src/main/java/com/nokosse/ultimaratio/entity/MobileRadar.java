@@ -63,17 +63,30 @@ final class MobileRadar {
 
     private void scan(VehicleEntity vehicle, ServerLevel level, Player player) {
         double range = this.range.get();
-        Vec3 center = vehicle.position().add(0, 3.5, 0);
         double yRot = (vehicle.tickCount % CYCLE_TICKS) * (360.0 / CYCLE_TICKS);
-        String sourceId = "vehicle_" + vehicle.getId();
+        scan(level, player, vehicle.position().add(0, 3.5, 0), range, Math.min(128.0, range), yRot, "vehicle_" + vehicle.getId());
+    }
 
+    /** One sweep step of SBW's radar scan (150 degree sector) for {@code player}, vehicles then living things. */
+    static void scan(ServerLevel level, Player player, Vec3 center, double range, double livingRange, double yRot,
+                     String sourceId) {
+        scan(level, player, center, range, livingRange, yRot, sourceId, null);
+    }
+
+    /** {@code kind} null: no realisticRadar filter (truck radars). */
+    static void scan(ServerLevel level, Player player, Vec3 center, double range, double livingRange, double yRot,
+                     String sourceId, RealisticRadar kind) {
         var vehicles = new RadarScanner.RadarConfig(player, center, range, SWEEP_ANGLE, yRot, 0.0,
                 RadarScanner.SearchType.VEHICLES, null, null, true, true, sourceId, true);
         RadarScanner.INSTANCE.sendRadarConfig(vehicles, level);
-        RadarScanner.INSTANCE.scan(level, vehicles).sendToClients(player, level, vehicles.getShareWithTeammates());
+        filter(kind, level, RadarScanner.INSTANCE.scan(level, vehicles)).sendToClients(player, level, vehicles.getShareWithTeammates());
 
-        var living = new RadarScanner.RadarConfig(player, center, Math.min(128.0, range), SWEEP_ANGLE, yRot, 0.0,
+        var living = new RadarScanner.RadarConfig(player, center, livingRange, SWEEP_ANGLE, yRot, 0.0,
                 RadarScanner.SearchType.LIVING, null, null, true, true, sourceId, true);
-        RadarScanner.INSTANCE.scan(level, living).sendToClients(player, level, living.getShareWithTeammates());
+        filter(kind, level, RadarScanner.INSTANCE.scan(level, living)).sendToClients(player, level, living.getShareWithTeammates());
+    }
+
+    private static RadarScanner.ScanResult filter(RealisticRadar kind, ServerLevel level, RadarScanner.ScanResult r) {
+        return kind == null ? r : kind.filter(level, r);
     }
 }

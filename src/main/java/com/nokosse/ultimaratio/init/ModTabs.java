@@ -22,6 +22,9 @@ public class ModTabs {
                         ModEntities.VEHICLES.forEach(vehicle -> output.accept(ContainerBlockItem.createInstance(vehicle.get())));
                         output.accept(ModBlocks.GCS_ITEM.get());
                         output.accept(ModBlocks.GF300_ITEM.get());
+                        output.accept(ModBlocks.GM400_ITEM.get());
+                        output.accept(ModBlocks.GIRAFFE_1X_ITEM.get());
+                        output.accept(ModBlocks.GO12_ITEM.get());
                         output.accept(ModBlocks.M51_ITEM.get());
                     })
                     .build()

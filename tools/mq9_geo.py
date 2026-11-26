@@ -4,6 +4,7 @@ The dummies_* bones become SBW's dummy_* ones (weapon index shifted by one), the
 bone name with a space is fixed. Everything else is copied as exported: the gear clips are played by name from
 Mq9ReaperEntity, the other bones are folded into BODY by the baker."""
 import json, re, shutil
+from PIL import Image
 
 SRC = 'C:/Users/Administrator/Downloads/'
 RES = 'src/main/resources/assets/ultimaratio/'
@@ -13,6 +14,14 @@ def rename(name):
     # dummies_<seat>_<weapon, 1-based>_<n> -> SBW's dummy_<seat>_<weapon, 0-based>_<n> (missile shown under the wing)
     m = re.fullmatch(r'dummies_(\d+)_(\d+)_(\d+)', name)
     return 'dummy_%s_%d_%s' % (m[1], int(m[2]) - 1, m[3]) if m else RENAME.get(name, name)
+
+TEXTURE = Image.open(SRC + 'MQ-9-france.png').convert('RGBA')
+
+def visible(face):
+    """True if any texel the face maps to is not fully transparent."""
+    (u, v), (w, h) = face['uv'], face['uv_size']
+    box = (int(min(u, u + w)), int(min(v, v + h)), int(max(u, u + w)), int(max(v, v + h)))
+    return box[2] > box[0] and box[3] > box[1] and TEXTURE.crop(box).getchannel('A').getextrema()[1] > 0
 
 geo = json.load(open(SRC + 'mq-9-reaper.geo.json'))
 for bone in geo['minecraft:geometry'][0]['bones']:
@@ -30,6 +39,17 @@ for bone in geo['minecraft:geometry'][0]['bones']:
             axis = flat[0]
             cube['origin'][axis] -= PROUD
             cube['size'][axis] += 2 * PROUD
+            # Blockbench draws back faces, Minecraft culls them: the text was painted (u-mirrored) on the inner side face,
+            # so the outer one is empty and shows the fuselage. The empty side face gets the other's UV, u flipped back.
+            faces = cube.get('uv', {})
+            # the edges had no area in Blockbench; thickened, their opaque texels draw a dark frame round the marking
+            for edge in {0: ('north', 'south', 'up', 'down'), 1: ('north', 'south', 'east', 'west'), 2: ('east', 'west', 'up', 'down')}[axis]:
+                faces.pop(edge, None)
+            if axis == 0 and 'east' in faces and 'west' in faces:
+                for empty, full in (('east', 'west'), ('west', 'east')):
+                    if not visible(faces[empty]) and visible(faces[full]):
+                        (u, v), (w, h) = faces[full]['uv'], faces[full]['uv_size']
+                        faces[empty] = {'uv': [u + w, v], 'uv_size': [-w, h]}
 
 json.dump(geo, open(RES + 'models/bedrock/vehicle/mq9_reaper.geo.json', 'w'), indent=2)
 

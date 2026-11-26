@@ -1,5 +1,5 @@
 {
-  "MaxHealth": 220,
+  "MaxHealth": 110,
   "MaxEnergy": 5000000,
   "UpStep": 1.5,
   "TurretPos": [
@@ -111,7 +111,7 @@
       ],
       "Magazine": 4,
       "EmptyReloadTime": 900,
-      "Projectile": "ultimaratio:mica_vl",
+      "Projectile": "superbwarfare:ru_9m100_missile",
       "Name": "weapon.ultimaratio.mica",
       "ProjectileLife": 1200,
       "Damage": 600,

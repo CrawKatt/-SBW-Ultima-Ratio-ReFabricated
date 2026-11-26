@@ -110,8 +110,8 @@
       "Name": "weapon.ultimaratio.m51",
       "ProjectileLife": 48000,
       "Damage": 3000,
-      "ExplosionDamage": 14000,
-      "ExplosionRadius": 360,
+      "ExplosionDamage": 1400,
+      "ExplosionRadius": 36,
       "Velocity": 2.3,
       "ShootDelayTime": 10,
       "SeekWeaponInfo": {
