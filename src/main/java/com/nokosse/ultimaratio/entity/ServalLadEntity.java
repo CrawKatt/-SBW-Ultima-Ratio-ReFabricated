@@ -84,7 +84,7 @@ public class ServalLadEntity extends ServalEntity {
     }
 
     /**
-     * Like the CIWS: shift + right click toggles the automatic turret. The first user becomes the owner; the owner and
+     * Like the CIWS: shift + right click toggles the automatic turret. The first driver (else the first user) becomes the owner; the owner and
      * their team may switch it.
      */
     @Override
@@ -118,6 +118,9 @@ public class ServalLadEntity extends ServalEntity {
     @Override
     public void baseTick() {
         super.baseTick();
+        if (!this.level().isClientSide) {
+            this.owner = OwnerTeam.firstDriver(this.owner, this);
+        }
         this.tickAutoTurret();
     }
 
@@ -190,7 +193,8 @@ public class ServalLadEntity extends ServalEntity {
 
     private boolean isFriendly(@Nullable Player ownerPlayer, @Nullable Entity controller, Entity target) {
         if (ownerPlayer == null) {
-            return false;
+            // owner offline: their scoreboard team still tells friend from foe
+            return controller != null && OwnerTeam.canControl(this.level(), this.owner, controller);
         }
         return controller == ownerPlayer
                 || (controller != null && (SeekTool.IN_SAME_TEAM.test(ownerPlayer, controller) || controller.isAlliedTo(ownerPlayer)))
