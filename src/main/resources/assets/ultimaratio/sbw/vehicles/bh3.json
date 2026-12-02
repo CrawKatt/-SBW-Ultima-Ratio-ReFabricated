@@ -1,0 +1,8 @@
+{
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/bh3.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/bh3.png"
+    }
+  ]
+}

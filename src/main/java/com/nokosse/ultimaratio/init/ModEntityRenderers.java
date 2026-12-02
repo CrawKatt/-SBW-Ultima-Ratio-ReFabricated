@@ -70,6 +70,7 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.AS350.get(), As350Renderer::new);
         event.registerEntityRenderer(ModEntities.VSR700.get(), Vsr700Renderer::new);
         event.registerEntityRenderer(ModEntities.GO12.get(), Go12Renderer::new);
+        event.registerEntityRenderer(ModEntities.BH3.get(), com.nokosse.ultimaratio.client.renderer.Bh3Renderer::new);
         event.registerEntityRenderer(ModEntities.MQ9_REAPER.get(), Mq9ReaperRenderer::new);
         event.registerEntityRenderer(ModEntities.TRIOMPHANT.get(), TriomphantRenderer::new);
         event.registerEntityRenderer(ModEntities.ASTER_30_MISSILE.get(), Aster30MissileRenderer::new);
