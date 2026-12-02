@@ -25,6 +25,7 @@ public class ModTabs {
                         output.accept(ModBlocks.GM400_ITEM.get());
                         output.accept(ModBlocks.GIRAFFE_1X_ITEM.get());
                         output.accept(ModBlocks.GO12_ITEM.get());
+                        output.accept(ModBlocks.BH3_ITEM.get());
                         output.accept(ModBlocks.M51_ITEM.get());
                     })
                     .build()

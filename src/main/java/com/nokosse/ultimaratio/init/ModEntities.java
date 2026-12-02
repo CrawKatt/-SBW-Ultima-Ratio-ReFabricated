@@ -66,6 +66,8 @@ public class ModEntities {
     public static final RegistryObject<EntityType<Vsr700Entity>> VSR700 = vehicle("vsr700", Vsr700Entity::new, 2.0F, 2.4F);
     /** Set down from Go12Item like SBW's mortar, so not in VEHICLES (no container crate). */
     public static final RegistryObject<EntityType<Go12Entity>> GO12 = vehicle("go12", Go12Entity::new, 0.8F, 1.7F);
+    /** Set down from Bh3Item like SBW's drone, so not in VEHICLES. ~17 cm long. */
+    public static final RegistryObject<EntityType<com.nokosse.ultimaratio.entity.Bh3Entity>> BH3 = vehicle("bh3", com.nokosse.ultimaratio.entity.Bh3Entity::new, 0.3F, 0.15F);
     public static final RegistryObject<EntityType<Mq9ReaperEntity>> MQ9_REAPER = vehicle("mq9_reaper", Mq9ReaperEntity::new, 3.0F, 2.5F);
     // 6 x 6: the hull amidships. Taller than TriomphantEntity.DIVED_DEPTH, or the boat could never count as dived.
     public static final RegistryObject<EntityType<TriomphantEntity>> TRIOMPHANT = vehicle("triomphant", TriomphantEntity::new, 6.0F, 6.0F);

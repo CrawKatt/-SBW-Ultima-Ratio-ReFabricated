@@ -135,5 +135,7 @@
   "weapon.ultimaratio.caesar_short_ap": "OBUS AP (COURT) %1$s",
   "weapon.ultimaratio.caesar_short_he": "OBUS HE (COURT) %1$s",
   "weapon.ultimaratio.caesar_short_cm": "OBUS CM (COURT) %1$s",
-  "weapon.ultimaratio.caesar_short_wp": "OBUS WP (COURT) %1$s"
+  "weapon.ultimaratio.caesar_short_wp": "OBUS WP (COURT) %1$s",
+  "entity.ultimaratio.bh3": "Nanodrone Black Hornet 3",
+  "item.ultimaratio.bh3": "Nanodrone Black Hornet 3"
 }

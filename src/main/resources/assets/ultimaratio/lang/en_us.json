@@ -135,5 +135,7 @@
   "weapon.ultimaratio.caesar_short_ap": "AP SHELL (SHORT) %1$s",
   "weapon.ultimaratio.caesar_short_he": "HE SHELL (SHORT) %1$s",
   "weapon.ultimaratio.caesar_short_cm": "CM SHELL (SHORT) %1$s",
-  "weapon.ultimaratio.caesar_short_wp": "WP SHELL (SHORT) %1$s"
+  "weapon.ultimaratio.caesar_short_wp": "WP SHELL (SHORT) %1$s",
+  "entity.ultimaratio.bh3": "Black Hornet 3 nano drone",
+  "item.ultimaratio.bh3": "Black Hornet 3 nano drone"
 }
