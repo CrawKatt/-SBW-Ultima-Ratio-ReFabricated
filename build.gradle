@@ -21,6 +21,11 @@ repositories {
         url = 'https://thedarkcolour.github.io/KotlinForForge/'
         content { includeGroup 'thedarkcolour' }
     }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 neoForge {
@@ -52,15 +57,16 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
     implementation "thedarkcolour:kotlinforforge-neoforge:5.10.0"
-    implementation name: 'superbwarfare-0.8.9.2-mc1.21.1'
+    implementation 'maven.modrinth:superb-warfare:bl7W8fjU' // 0.8.9.2
+    // Not on Modrinth: kept in libs/ like mae
     implementation name: 'SimpleBedrockModel-2.5.1.1-neoforge-mc1.21.1'
-    implementation name: 'geckolib-neoforge-1.21.1-4.7.5'
-    implementation name: 'curios-neoforge-9.2.0+1.21.1'
+    implementation 'maven.modrinth:geckolib:TSeTaM0B' // 4.7.5
+    implementation 'maven.modrinth:curios:DWBpfpw1' // 9.2.0+1.21.1
     implementation name: 'mae-1.1.4'
     // Optional at runtime: the code is guarded by ModList.isLoaded("distanthorizons")
-    implementation name: 'DistantHorizons-3.3.3-1.21.1-fabric-neoforge'
+    implementation 'maven.modrinth:distanthorizons:9w34y8ai' // 3.3.3-1.21.1
     // Dev client only: reproduces the Sodium rewrite of LevelRenderer.setupRender (see UltimaRatioMixinPlugin)
-    runtimeOnly name: 'sodium-neoforge-0.8.13+mc1.21.1'
+    runtimeOnly 'maven.modrinth:sodium:uMOpc5uV' // mc1.21.1-0.8.13-neoforge
 }
 
 tasks.withType(ProcessResources).configureEach {
