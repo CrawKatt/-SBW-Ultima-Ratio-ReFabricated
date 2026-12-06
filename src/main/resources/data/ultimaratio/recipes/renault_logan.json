@@ -1,0 +1,13 @@
+{
+  "type": "superbwarfare:vehicle_assembling",
+  "category": "civilian",
+  "inputs": [
+    "4 #forge:storage_blocks/steel",
+    "superbwarfare:small_battery_pack",
+    "4 superbwarfare:wheel",
+    "superbwarfare:motor"
+  ],
+  "result": {
+    "entity": "ultimaratio:renault_logan"
+  }
+}

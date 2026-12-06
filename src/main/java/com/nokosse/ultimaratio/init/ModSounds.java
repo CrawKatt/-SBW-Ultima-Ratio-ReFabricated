@@ -36,4 +36,9 @@ public class ModSounds {
             "caesar_fire",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "caesar_fire"))
     );
+
+    public static final RegistryObject<SoundEvent> A400M_HATCH = REGISTRY.register(
+            "a400m_hatch",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "a400m_hatch"))
+    );
 }

@@ -12,11 +12,13 @@ import com.nokosse.ultimaratio.client.renderer.HadesMissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.HadesRenderer;
 import com.nokosse.ultimaratio.client.renderer.TriomphantRenderer;
 import com.nokosse.ultimaratio.client.renderer.KeraxRenderer;
+import com.nokosse.ultimaratio.client.renderer.LoganRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercAzurRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercXlrRenderer;
 import com.nokosse.ultimaratio.client.renderer.MambaRenderer;
 import com.nokosse.ultimaratio.client.renderer.Mq9ReaperRenderer;
 import com.nokosse.ultimaratio.client.renderer.RafaleRenderer;
+import com.nokosse.ultimaratio.client.renderer.A400mRenderer;
 import com.nokosse.ultimaratio.client.renderer.RadarTruckRenderer;
 import com.nokosse.ultimaratio.client.renderer.ThundartRenderer;
 import com.nokosse.ultimaratio.client.renderer.ThundartRocketRenderer;
@@ -57,6 +59,7 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.SAMP_T_NG.get(), RadarTruckRenderer::groundFire);
         event.registerEntityRenderer(ModEntities.THUNDART.get(), ThundartRenderer::new);
         event.registerEntityRenderer(ModEntities.RENAULT_KERAX.get(), KeraxRenderer::new);
+        event.registerEntityRenderer(ModEntities.RENAULT_LOGAN.get(), LoganRenderer::new);
         event.registerEntityRenderer(ModEntities.VBMR.get(), VbmrRenderer::new);
         event.registerEntityRenderer(ModEntities.VAB_P.get(), VabPRenderer::new);
         event.registerEntityRenderer(ModEntities.SERVAL.get(), VbmrRenderer::new);
@@ -66,6 +69,9 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.LECLERC_XLR.get(), LeclercXlrRenderer::new);
         event.registerEntityRenderer(ModEntities.LECLERC_AZUR.get(), LeclercAzurRenderer::new);
         event.registerEntityRenderer(ModEntities.RAFALE_C.get(), RafaleRenderer::new);
+        event.registerEntityRenderer(ModEntities.A400M.get(), A400mRenderer::new);
+        event.registerEntityRenderer(ModEntities.AIRDROP_CRATE.get(), com.nokosse.ultimaratio.client.renderer.AirdropCrateRenderer::new);
+        event.registerEntityRenderer(ModEntities.VEHICLE_CHUTE.get(), com.nokosse.ultimaratio.client.renderer.VehicleChuteRenderer::new);
         event.registerEntityRenderer(ModEntities.TIGRE.get(), TigreRenderer::new);
         event.registerEntityRenderer(ModEntities.AS350.get(), As350Renderer::new);
         event.registerEntityRenderer(ModEntities.VSR700.get(), Vsr700Renderer::new);
@@ -92,9 +98,15 @@ public class ModEntityRenderers {
     }
 
     @SubscribeEvent
+    public static void registerKeys(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
+        event.register(com.nokosse.ultimaratio.client.A400mClientEvents.CARGO_RAMP);
+    }
+
+    @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> MenuScreens.register(ModMenus.VSR700.get(), Vsr700Screen<Vsr700Menu>::new));
         event.enqueueWork(() -> MenuScreens.register(ModMenus.MQ9.get(), Vsr700Screen<Mq9Menu>::new));
+        event.enqueueWork(() -> MenuScreens.register(ModMenus.A400M.get(), com.nokosse.ultimaratio.client.screen.A400mScreen::new));
         event.enqueueWork(() -> MenuScreens.register(ModMenus.GO12.get(), com.nokosse.ultimaratio.client.screen.Go12Screen::new));
         // the arm pose is a new enum constant: it must exist before the first player is drawn, or HumanoidModel's switch
         // table (sized when it first runs) is one entry short and the game crashes the first time the pose is used

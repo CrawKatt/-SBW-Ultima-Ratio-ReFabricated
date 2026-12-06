@@ -19,7 +19,12 @@
     "VehicleEntityMixin",
     "RadarScannerMixin",
     "VssServerViewMixin",
-    "DistantPlayersViewMixin"
+    "DistantPlayersViewMixin",
+    "VehicleMenuStillValidMixin",
+    "EntityPassengersAccessor",
+    "HoldPassengersPacketMixin",
+    "CarriedVehicleMixin",
+    "DroppedVehicleSupportMixin"
   ],
   "client": [
     "ClientLevelMixin",
@@ -33,7 +38,10 @@
     "EngineSoundMixin",
     "TacticalMapScreenMixin",
     "ContainerBlockItemRendererMixin",
-    "VssClientViewMixin"
+    "VssClientViewMixin",
+    "HoldRotorsMixin",
+    "SkinScreenPagingMixin",
+    "SkinDefaultNameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

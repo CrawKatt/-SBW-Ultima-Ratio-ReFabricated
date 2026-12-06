@@ -1,0 +1,25 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.renault_logan": {
+			"animation_length": 0.05,
+			"bones": {
+				"volant": {
+					"rotation": {
+						"0.0": [0, 0, 0]
+					}
+				},
+				"wheelL0Turn": {
+					"rotation": {
+						"0.0": [0, 0, 0]
+					}
+				},
+				"wheelR0Turn": {
+					"rotation": {
+						"0.0": [0, 0, 0]
+					}
+				}
+			}
+		}
+	}
+}
