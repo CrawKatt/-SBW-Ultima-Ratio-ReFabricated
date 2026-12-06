@@ -1,6 +1,7 @@
 package com.nokosse.ultimaratio.init;
 
 import com.nokosse.ultimaratio.UltimaRatio;
+import com.nokosse.ultimaratio.entity.A400mEntity;
 import com.nokosse.ultimaratio.entity.As350Entity;
 import com.nokosse.ultimaratio.entity.CaesarEntity;
 import com.nokosse.ultimaratio.entity.HadesEntity;
@@ -50,6 +51,8 @@ public class ModEntities {
     public static final EntityType<SampTNgEntity> SAMP_T_NG = vehicle("samp_t_ng", SampTNgEntity::new, 4.5F, 3.4F);
     public static final EntityType<ThundartEntity> THUNDART = vehicle("thundart", ThundartEntity::new, 4.5F, 3.4F);
     public static final EntityType<KeraxEntity> RENAULT_KERAX = vehicle("renault_kerax", KeraxEntity::new, 4.5F, 3.4F);
+    /** Plain wheeled car: same entity as the Kerax, its own renderer (LoganRenderer). */
+    public static final EntityType<KeraxEntity> RENAULT_LOGAN = vehicle("renault_logan", KeraxEntity::new, 2.2F, 1.9F);
     public static final EntityType<VbmrEntity> VBMR = vehicle("vbmr", VbmrEntity::new, 4.0F, 3.2F);
     public static final EntityType<VbmrEntity> VAB_P = vehicle("vab_p", VbmrEntity::new, 4.2F, 3.5F);
     public static final EntityType<ServalEntity> SERVAL = vehicle("serval", ServalEntity::new, 3.6F, 3.0F);
@@ -59,6 +62,8 @@ public class ModEntities {
     public static final EntityType<LeclercXlrEntity> LECLERC_XLR = vehicle("leclerc_xlr", LeclercXlrEntity::new, 5.2F, 3.5F);
     public static final EntityType<LeclercAzurEntity> LECLERC_AZUR = vehicle("leclerc_azur", LeclercAzurEntity::new, 5.6F, 3.5F);
     public static final EntityType<RafaleEntity> RAFALE_C = vehicle("rafale_c", RafaleEntity::new, 3.375F, 2.625F);
+    // same box as SBW's AC-130H
+    public static final EntityType<A400mEntity> A400M = vehicle("a400m", A400mEntity::new, 12.5F, 7.5F);
     public static final EntityType<As350Entity> AS350 = vehicle("as350", As350Entity::new, 2.1F, 3.1F);
     public static final EntityType<Vsr700Entity> VSR700 = vehicle("vsr700", Vsr700Entity::new, 2.0F, 2.4F);
     /** Set down from Go12Item like SBW's mortar, so not in VEHICLES (no container crate). */
@@ -78,13 +83,17 @@ public class ModEntities {
     public static final EntityType<ThundartRocketEntity> THUNDART_ROCKET = projectile("thundart_rocket", ThundartRocketEntity::new, 0.6F);
     public static final EntityType<HadesMissileEntity> HADES_MISSILE = projectile("hades_missile", HadesMissileEntity::new, 1.0F);
     public static final EntityType<M51MissileEntity> M51_MISSILE = projectile("m51_missile", M51MissileEntity::new, 1.0F);
+    public static final EntityType<com.nokosse.ultimaratio.entity.AirdropCrateEntity> AIRDROP_CRATE =
+            projectile("airdrop_crate", com.nokosse.ultimaratio.entity.AirdropCrateEntity::new, 0.9F);
+    public static final EntityType<com.nokosse.ultimaratio.entity.VehicleChuteEntity> VEHICLE_CHUTE =
+            projectile("vehicle_chute", com.nokosse.ultimaratio.entity.VehicleChuteEntity::new, 0.5F);
     public static final EntityType<ScalpEgEntity> SCALP_EG = projectile("scalp_eg", ScalpEgEntity::new, 1.0F);
 
     /** Every vehicle, in the order of the creative tab (by role: artillery and air defence, land, air, drones, sea). */
     public static final List<EntityType<?>> VEHICLES = List.of(
-            CAESAR, MAMBA, VL_MICA, HADES, MAMBA_RADAR, SAMP_T_NG, THUNDART, RENAULT_KERAX,
+            CAESAR, MAMBA, VL_MICA, HADES, MAMBA_RADAR, SAMP_T_NG, THUNDART, RENAULT_KERAX, RENAULT_LOGAN,
             VBMR, VBMR_MEPAC, VAB_P, SERVAL, SERVAL_DSA, SERVAL_LAD, LECLERC_XLR, LECLERC_AZUR,
-            RAFALE_C, TIGRE, AS350, VSR700, MQ9_REAPER, TRIOMPHANT
+            RAFALE_C, A400M, TIGRE, AS350, VSR700, MQ9_REAPER, TRIOMPHANT
     );
 
     private static <T extends Entity> EntityType<T> vehicle(String name, EntityType.EntityFactory<T> factory,

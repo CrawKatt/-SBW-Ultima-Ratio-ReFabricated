@@ -1,0 +1,9 @@
+{
+  "Animation": "ultimaratio:animations/bedrock/vehicle/renault_logan.animation.json",
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/renault_logan.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/renault_logan_grey.png"
+    }
+  ]
+}

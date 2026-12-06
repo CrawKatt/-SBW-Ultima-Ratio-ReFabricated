@@ -12,11 +12,13 @@ import com.nokosse.ultimaratio.client.renderer.HadesMissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.HadesRenderer;
 import com.nokosse.ultimaratio.client.renderer.TriomphantRenderer;
 import com.nokosse.ultimaratio.client.renderer.KeraxRenderer;
+import com.nokosse.ultimaratio.client.renderer.LoganRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercAzurRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercXlrRenderer;
 import com.nokosse.ultimaratio.client.renderer.MambaRenderer;
 import com.nokosse.ultimaratio.client.renderer.Mq9ReaperRenderer;
 import com.nokosse.ultimaratio.client.renderer.RafaleRenderer;
+import com.nokosse.ultimaratio.client.renderer.A400mRenderer;
 import com.nokosse.ultimaratio.client.renderer.RadarTruckRenderer;
 import com.nokosse.ultimaratio.client.renderer.ThundartRenderer;
 import com.nokosse.ultimaratio.client.renderer.ThundartRocketRenderer;
@@ -60,6 +62,7 @@ public class ModEntityRenderers {
         EntityRendererRegistry.register(ModEntities.SAMP_T_NG, RadarTruckRenderer::groundFire);
         EntityRendererRegistry.register(ModEntities.THUNDART, ThundartRenderer::new);
         EntityRendererRegistry.register(ModEntities.RENAULT_KERAX, KeraxRenderer::new);
+        EntityRendererRegistry.register(ModEntities.RENAULT_LOGAN, LoganRenderer::new);
         EntityRendererRegistry.register(ModEntities.VBMR, VbmrRenderer::new);
         EntityRendererRegistry.register(ModEntities.VAB_P, VabPRenderer::new);
         EntityRendererRegistry.register(ModEntities.SERVAL, VbmrRenderer::new);
@@ -69,6 +72,9 @@ public class ModEntityRenderers {
         EntityRendererRegistry.register(ModEntities.LECLERC_XLR, LeclercXlrRenderer::new);
         EntityRendererRegistry.register(ModEntities.LECLERC_AZUR, LeclercAzurRenderer::new);
         EntityRendererRegistry.register(ModEntities.RAFALE_C, RafaleRenderer::new);
+        EntityRendererRegistry.register(ModEntities.A400M, A400mRenderer::new);
+        EntityRendererRegistry.register(ModEntities.AIRDROP_CRATE, com.nokosse.ultimaratio.client.renderer.AirdropCrateRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VEHICLE_CHUTE, com.nokosse.ultimaratio.client.renderer.VehicleChuteRenderer::new);
         EntityRendererRegistry.register(ModEntities.TIGRE, TigreRenderer::new);
         EntityRendererRegistry.register(ModEntities.AS350, As350Renderer::new);
         EntityRendererRegistry.register(ModEntities.VSR700, Vsr700Renderer::new);
@@ -92,6 +98,7 @@ public class ModEntityRenderers {
     private static void registerScreens() {
         MenuScreens.register(ModMenus.VSR700, Vsr700Screen<Vsr700Menu>::new);
         MenuScreens.register(ModMenus.MQ9, Vsr700Screen<Mq9Menu>::new);
+        MenuScreens.register(ModMenus.A400M, com.nokosse.ultimaratio.client.screen.A400mScreen::new);
         MenuScreens.register(ModMenus.GO12, com.nokosse.ultimaratio.client.screen.Go12Screen::new);
     }
 

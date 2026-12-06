@@ -18,6 +18,8 @@ public class ModSounds {
 
     public static final SoundEvent CAESAR_FIRE = register("caesar_fire");
 
+    public static final SoundEvent A400M_HATCH = register("a400m_hatch");
+
     private static SoundEvent register(String name) {
         ResourceLocation id = new ResourceLocation(UltimaRatio.MODID, name);
         return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));

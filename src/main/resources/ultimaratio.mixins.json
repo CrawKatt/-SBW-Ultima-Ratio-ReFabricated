@@ -19,7 +19,13 @@
     "RadarScannerMixin",
     "VssServerViewMixin",
     "DistantPlayersViewMixin",
-    "PlayerTickMixin"
+    "PlayerTickMixin",
+    "VehicleMenuStillValidMixin",
+    "EntityPassengersAccessor",
+    "HoldPassengersPacketMixin",
+    "CarriedVehicleMixin",
+    "DroppedVehicleSupportMixin",
+    "EntityDismountMixin"
   ],
   "client": [
     "ClientLevelMixin",
@@ -40,7 +46,10 @@
     "MinecraftInteractionKeyMixin",
     "GuiHudElementMixin",
     "GuiGraphicsDecorationMixin",
-    "ClientVehicleFireMixin"
+    "ClientVehicleFireMixin",
+    "HoldRotorsMixin",
+    "SkinScreenPagingMixin",
+    "SkinDefaultNameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

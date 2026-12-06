@@ -18,5 +18,6 @@ public class UltimaRatioClient implements ClientModInitializer {
         VbmrClientEvents.register();
         VsrClientEvents.register();
         UrContainerIcon.register();
+        A400mClientEvents.register();
     }
 }

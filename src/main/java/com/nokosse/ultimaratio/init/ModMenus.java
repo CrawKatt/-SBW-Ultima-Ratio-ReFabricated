@@ -1,6 +1,7 @@
 package com.nokosse.ultimaratio.init;
 
 import com.nokosse.ultimaratio.UltimaRatio;
+import com.nokosse.ultimaratio.inventory.A400mMenu;
 import com.nokosse.ultimaratio.inventory.Go12Menu;
 import com.nokosse.ultimaratio.inventory.Mq9Menu;
 import com.nokosse.ultimaratio.inventory.Vsr700Menu;
@@ -20,6 +21,9 @@ public class ModMenus {
 
     public static final MenuType<Go12Menu> GO12 = register("go12",
             new ExtendedScreenHandlerType<>((id, inventory, buf) -> new Go12Menu(id, inventory, buf.readInt())));
+
+    public static final MenuType<A400mMenu> A400M = register("a400m",
+            new ExtendedScreenHandlerType<>((id, inventory, buf) -> new A400mMenu(id, inventory, buf.readInt())));
 
     private static <T extends AbstractContainerMenu> MenuType<T> register(String name, MenuType<T> type) {
         return Registry.register(BuiltInRegistries.MENU, new ResourceLocation(UltimaRatio.MODID, name), type);

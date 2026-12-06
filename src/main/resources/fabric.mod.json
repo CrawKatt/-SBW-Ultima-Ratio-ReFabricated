@@ -11,6 +11,7 @@
     "Per-vehicle credits are shown on each vehicle crate. Built on Superb Warfare by Atsuishio, Roki27, Light_Quanta and contributors."
   ],
   "license": "${mod_license}",
+  "icon": "logo.png",
   "environment": "*",
   "entrypoints": {
     "main": [
