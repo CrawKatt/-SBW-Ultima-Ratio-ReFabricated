@@ -643,7 +643,7 @@
     5,
     18
   ],
-  "VehicleIcon": "ultimaratio:textures/vehicle_icon/a400m_icon.png",
+  "VehicleIcon": "superbwarfare:textures/vehicle_icon/ac_130h_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/aircraft.png",
   "VehicleContainerType": "Huge",
   "Type": "Airplane",
