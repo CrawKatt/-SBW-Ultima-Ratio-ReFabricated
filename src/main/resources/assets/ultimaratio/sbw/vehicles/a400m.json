@@ -1,0 +1,9 @@
+{
+  "Animation": "ultimaratio:animations/bedrock/vehicle/a400m.animation.json",
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/a400m.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/a400m.png"
+    }
+  ]
+}

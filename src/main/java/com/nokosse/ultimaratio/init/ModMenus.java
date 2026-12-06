@@ -1,6 +1,7 @@
 package com.nokosse.ultimaratio.init;
 
 import com.nokosse.ultimaratio.UltimaRatio;
+import com.nokosse.ultimaratio.inventory.A400mMenu;
 import com.nokosse.ultimaratio.inventory.Go12Menu;
 import com.nokosse.ultimaratio.inventory.Mq9Menu;
 import com.nokosse.ultimaratio.inventory.Vsr700Menu;
@@ -23,6 +24,9 @@ public class ModMenus {
 
     public static final RegistryObject<MenuType<Go12Menu>> GO12 = MENUS.register("go12",
             () -> IForgeMenuType.create((id, inventory, buf) -> new Go12Menu(id, inventory, buf.readInt())));
+
+    public static final RegistryObject<MenuType<A400mMenu>> A400M = MENUS.register("a400m",
+            () -> IForgeMenuType.create((id, inventory, buf) -> new A400mMenu(id, inventory, buf.readInt())));
 
     public static void register(IEventBus bus) {
         MENUS.register(bus);

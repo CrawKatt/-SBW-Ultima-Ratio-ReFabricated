@@ -47,5 +47,15 @@
         "stream": false
       }
     ]
+  },
+  "a400m_hatch": {
+    "subtitle": "subtitles.ultimaratio.a400m_hatch",
+    "sounds": [
+      {
+        "name": "ultimaratio:a400m_hatch",
+        "attenuation_distance": 48,
+        "stream": false
+      }
+    ]
   }
 }

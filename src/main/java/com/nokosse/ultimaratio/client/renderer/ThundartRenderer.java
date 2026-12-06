@@ -11,17 +11,22 @@ import org.joml.Vector3f;
 public class ThundartRenderer extends TruckRenderer<VehicleEntity> {
 
     /** Absolute Blockbench pivots (geo Y/Z). Rods extend along local -Z. */
-    private static final float BARREL_Y = 34.2F;
-    private static final float BARREL_Z = 59.1F;
-    private static final float ROD_Y = 29.2F;
-    private static final float ROD_Z = 34.4F;
-    private static final float CYL_Y = 31.83397F;
-    private static final float CYL_Z = 1.76603F;
+    private static final float BARREL_Y = 35.625F;
+    private static final float BARREL_Z = 85.01289F;
+    private static final float ROD_Y = 30.375F;
+    private static final float ROD_Z = 59.07789F;
+    private static final float CYL_Y = 33.14067F;
+    private static final float CYL_Z = 24.81222F;
     private static final float REL_Y = CYL_Y - BARREL_Y;
     private static final float REL_Z = CYL_Z - BARREL_Z;
 
     public ThundartRenderer(EntityRendererProvider.Context context) {
         super(context);
+    }
+
+    @Override
+    protected String volantBone() {
+        return "RUL";
     }
 
     @Override
@@ -33,7 +38,7 @@ public class ThundartRenderer extends TruckRenderer<VehicleEntity> {
             float partialTicks
     ) {
         super.transformCustomModelPart(entity, instance, poseStack, entityYaw, partialTicks);
-        hideBones(instance, "hitboxes", "hitbox_collision", "hitbox_damage");
+        hideBones(instance, "hitbox", "colision");
         this.driveTruck(entity, instance, partialTicks, 1F, 1F);
 
         float pitch = Mth.clamp(
@@ -53,7 +58,7 @@ public class ThundartRenderer extends TruckRenderer<VehicleEntity> {
 
     /**
      * FH77 / Caesar 2D look-at in the pitch plane between {@code verine_turret}
-     * and {@code verrine_barrel}. Bones must be listed in {@code animation.rams}.
+     * and {@code verrine_barrel2}. Bones must be listed in {@code animation.rams}.
      */
     private void aimCannonRams(VehicleModelInstance instance, float pitch) {
         float cos = Mth.cos(pitch);
@@ -63,7 +68,7 @@ public class ThundartRenderer extends TruckRenderer<VehicleEntity> {
         float angle = (float) Math.atan2(dY, -dZ);
 
         this.setRamX(instance, "verine_turret", angle);
-        this.setRamX(instance, "verrine_barrel", angle - pitch);
+        this.setRamX(instance, "verrine_barrel2", angle - pitch);
     }
 
     private void setRamX(VehicleModelInstance instance, String boneName, float xRad) {

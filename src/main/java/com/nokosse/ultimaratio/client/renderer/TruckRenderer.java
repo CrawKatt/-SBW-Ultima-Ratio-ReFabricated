@@ -48,11 +48,16 @@ public abstract class TruckRenderer<T extends VehicleEntity> extends GeoVehicleR
         steerFront(instance.getBone("wheelL0Turn"), lock, leftSpin);
         steerFront(instance.getBone("wheelR0Turn"), lock, rightSpin);
 
-        BoneState volant = instance.getBone("volant");
+        BoneState volant = instance.getBone(this.volantBone());
         if (volant != null && volant.rotation != null) {
             volant.rotation.set(volant.definition().bindRotation());
             volant.rotation.rotateZ(volantSign * VOLANT_TURNS * steer);
         }
+    }
+
+    /** Steering wheel bone name in the geo. */
+    protected String volantBone() {
+        return "volant";
     }
 
     private static void steerFront(BoneState bone, float steer, float spin) {

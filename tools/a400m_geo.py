@@ -1,103 +1,143 @@
-"""Converts Downloads/a400m.obj (Blender export, metres, nose +Z, y up) into Downloads/a400m.geo.json: one poly_mesh bone
-per OBJ object, 1 m = 16 px, wheels' lowest point lifted to y = 0, flat outward normal per face (like vsr700_geo.py).
-Usage: python tools/a400m_geo.py [--no-interior]   (drops the *_Interior_* objects: cockpit buttons alone are 7.5k faces)"""
-import json, math, re, sys
-S = 16
-SRC = 'C:/Users/Administrator/Downloads/a400m.'
-objs, V, VT, cur = {}, [], [], None
-for line in open(SRC + 'obj'):
-    t = line.split()
-    if not t: continue
-    if t[0] == 'o': cur = objs.setdefault(t[1], [])
-    elif t[0] == 'v': V.append([float(x) for x in t[1:4]])
-    elif t[0] == 'vt': VT.append([float(x) for x in t[1:3]])
-    elif t[0] == 'f': cur.append([[int(i) - 1 if i else -1 for i in (v.split('/') + ['', ''])[:2]] for v in t[1:]])
-objs.pop('Cube', None)  # Blender's default cube
-if '--no-interior' in sys.argv:
-    objs = {k: v for k, v in objs.items() if 'Interior' not in k}
-LITE = '--lite' in sys.argv
-if LITE:  # minecraft-like: no cabin/cockpit/glass, wheels and blades as cuboids, big shells welded on a grid
-    objs = {k: v for k, v in objs.items() if not re.search(r'Interior|Glass|HUD|ScreensBack|Bulkhead', k)}
-GRID = {'Body': .5, 'Engine': .3, 'Tail': .4, 'RefuelingPod': .3, 'Drogue': .25, 'Propeller': .2, 'Nose': .3, 'Wing': .35,
-        'Flaps': .25, 'Door': .2, 'Cargo': .2, 'Gear': .15, 'Hatch': .2}  # metres
-lift = -min(V[v[0]][1] for f in objs.values() for p in f for v in p)
+"""Imports the user's Blockbench A400M (Downloads/a400m.geo.json, a400m.animation.json, A400M.png) into the mod;
+the texture is the user's own, copied as is (French livery); the four other air forces swap the `livery` decals (end of script).
+Rerun it after every Blockbench export. (The old OBJ converter that used to live here overwrote Downloads/a400m.geo.json.)
 
-def P(i):
-    x, y, z = V[i]
-    return [round(x * S, 4), round((y + lift) * S, 4), round(z * S, 4)]
+- Ailerons LFLAP1/RFLAP1 and flaps LFLAP2/RFLAP2 become move_aileronL/R, move_flapL/R so SBW's baker keeps them (A400mRenderer moves them); the bone tree
+  otherwise follows SBW's AC-130H (move_prop1..4, move_tailWingHL/HR/V), the gear and cargo bones stay because the
+  animation file names them.
+- The `hitbox` bone is dropped from the runtime geo and written as the OBB list of data/.../a400m.json
+  (Size = half extents, Position = centre, vehicle = (x/16, y/16, -z/16)); the four nacelles get engine parts."""
+import json
+import math, shutil
+from vsr700_geo import orient
 
-def normal(pts):  # Newell
-    n = [0, 0, 0]
-    for i, a in enumerate(pts):
-        c = pts[(i + 1) % len(pts)]
-        n[0] += (a[1] - c[1]) * (a[2] + c[2]); n[1] += (a[2] - c[2]) * (a[0] + c[0]); n[2] += (a[0] - c[0]) * (a[1] + c[1])
-    l = math.sqrt(sum(x * x for x in n)) or 1
-    return [round(x / l, 5) for x in n]
+SRC = 'C:/Users/Administrator/Downloads/'
+RES = 'src/main/resources/'
+RENAME = {'LFLAP1': 'move_aileronL', 'RFLAP1': 'move_aileronR', 'LFLAP2': 'move_flapL', 'RFLAP2': 'move_flapR'}
+NACELLE = [44, 42, 89]
 
-def weld(faces, cell):  # vertex clustering; shortcut: a grid snap, thin shells can pinch, lower the cell if so
-    cl, out, seen = {}, [], set()
-    for f in faces:
-        poly = []
-        for vi, ti in f:
-            k = tuple(int(math.floor(c / cell)) for c in V[vi])
-            if k not in cl: cl[k] = [len(cl), [], ti]
-            cl[k][1].append(V[vi]); poly.append(cl[k])
-        ids = [c[0] for c in poly]
-        if len(set(ids)) == len(ids) and tuple(sorted(ids)) not in seen:
-            seen.add(tuple(sorted(ids))); out.append(poly)
-    base = len(V)
-    V.extend([[sum(p[i] for p in c[1]) / len(c[1]) for i in range(3)] for c in sorted(cl.values())])
-    return [[(base + c[0], c[2]) for c in poly] for poly in out]
+geo = json.load(open(SRC + 'a400m.geo.json'))
+g = geo['minecraft:geometry'][0]
+hitbox = next(b for b in g['bones'] if b['name'] == 'hitbox')
+# hitbox children: soute1_hitbox turns with the ramp (A400mEntity "Ramp" transform, about the soute1 hinge)
+ramp_box = next((b for b in g['bones'] if b['name'] == 'soute1_hitbox'), None)
+assert all(b.get('parent') != 'hitbox' or b is ramp_box for b in g['bones']), 'unknown hitbox child bone'
+g['bones'] = [b for b in g['bones'] if b is not hitbox and b is not ramp_box]
+for b in g['bones']:
+    b['name'] = RENAME.get(b['name'], b['name'])
+    if 'parent' in b:
+        b['parent'] = RENAME.get(b['parent'], b['parent'])
+g['description']['identifier'] = 'geometry.a400m'
+# one flat outward normal per face, like every UR mesh (vsr700_geo.py): the exporter's normals shade wrongly
+for b in g['bones']:
+    mesh = b.get('poly_mesh')
+    if mesh:
+        mesh['normals'] = [[round(x, 5) for x in n] for n in orient(mesh['positions'], mesh['polys'], vote=False)]
+        for i, poly in enumerate(mesh['polys']):
+            for v in poly:
+                v[1] = i
+json.dump(geo, open(RES + 'assets/ultimaratio/models/bedrock/vehicle/a400m.geo.json', 'w'), separators=(',', ':'))
 
-def cuboid(name, faces):
-    import numpy as np
-    pts = np.array([[V[v[0]][0], V[v[0]][1] + lift, V[v[0]][2]] for f in faces for v in f]) * S
-    c = pts.mean(0)
-    if name.startswith('Blade'):  # PCA box; rotation convention (Rz Ry Rx) not checked in Blockbench yet
-        ax = np.linalg.eigh(np.cov((pts - c).T))[1][:, ::-1]
-        if np.linalg.det(ax) < 0: ax[:, 2] *= -1
-    else:
-        ax = np.eye(3)
-    q = (pts - c) @ ax; lo, hi = q.min(0), q.max(0)
-    ctr = c + ax @ ((lo + hi) / 2); size = hi - lo
-    rot = [math.degrees(math.atan2(ax[2][1], ax[2][2])), math.degrees(math.asin(-ax[2][0])), math.degrees(math.atan2(ax[1][0], ax[0][0]))]
-    t = [VT[v[1]] for f in faces for v in f if v[1] >= 0]  # whole object's UV rect on every face: rough colour until painted
-    u0, v0 = min(a[0] for a in t) * 2048, (1 - max(a[1] for a in t)) * 2048
-    face = {'uv': [round(u0), round(v0)], 'uv_size': [max(1, round(max(a[0] for a in t) * 2048 - u0)), max(1, round((1 - min(a[1] for a in t)) * 2048 - v0))]}
-    cube = {'origin': [round(x, 3) for x in ctr - size / 2], 'size': [round(x, 3) for x in size],
-            'uv': {d: face for d in ('north', 'south', 'east', 'west', 'up', 'down')}}
-    if name.startswith('Blade'):
-        cube['pivot'] = [round(x, 3) for x in ctr]; cube['rotation'] = [round(x, 3) for x in rot]
-    return cube, [round(x, 3) for x in ctr]
 
-bones, nverts, nfaces, ncubes = [], 0, 0, 0
-for name, faces in objs.items():
-    if LITE and re.match(r'Wheel|Blade', name):
-        cube, ctr = cuboid(name, faces)
-        bones.append({'name': re.sub(r'_(A400M|VehiclesWheels)_0$', '', name), 'pivot': ctr, 'cubes': [cube]}); ncubes += 1
-        continue
-    cell = next((g for k, g in GRID.items() if LITE and name.startswith(k)), 0)
-    if cell: faces = weld(faces, cell)
-    pos, pmap, uvs, umap, nor, polys = [], {}, [], {}, [], []
-    for f in faces:
-        poly = []
-        for vi, ti in f:
-            if vi not in pmap: pmap[vi] = len(pos); pos.append(P(vi))
-            u = [round(VT[ti][0], 5), round(1 - VT[ti][1], 5)] if ti >= 0 else [0, 0]
-            k = tuple(u)
-            if k not in umap: umap[k] = len(uvs); uvs.append(u)
-            poly.append([pmap[vi], len(nor), umap[k]])
-        nor.append(normal([pos[p[0]] for p in poly]))
-        polys.append(poly)
-    if not polys: continue
-    lo = [min(p[k] for p in pos) for k in range(3)]; hi = [max(p[k] for p in pos) for k in range(3)]
-    short = re.sub(r'_(A400M|VehiclesWheels|TranspGlass)(_Interior)?_0$', r'\2', name)
-    bones.append({'name': short, 'pivot': [round((a + b) / 2, 3) for a, b in zip(lo, hi)],
-                  'poly_mesh': {'normalized_uvs': True, 'positions': pos, 'normals': nor, 'uvs': uvs, 'polys': polys}})
-    nverts += len(pos); nfaces += len(polys)
 
-geo = {'format_version': '1.12.0', 'minecraft:geometry': [{'description': {
-    'identifier': 'geometry.a400m', 'texture_width': 2048, 'texture_height': 2048,
-    'visible_bounds_width': 60, 'visible_bounds_height': 20, 'visible_bounds_offset': [0, 5, 0]}, 'bones': bones}]}
-json.dump(geo, open(SRC + ('lite.geo.json' if LITE else 'geo.json'), 'w'), separators=(',', ':'))
-print(ncubes, 'cuboids', len(bones), 'bones', nverts, 'verts', nfaces, 'faces, lift', round(lift, 3), 'm')
+def rx(t):
+    c, s = math.cos(t), math.sin(t)
+    return [[1, 0, 0], [0, c, -s], [0, s, c]]
+
+
+def ry(t):
+    c, s = math.cos(t), math.sin(t)
+    return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+
+def rz(t):
+    c, s = math.cos(t), math.sin(t)
+    return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+
+
+def mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def apply(m, v):
+    return [sum(m[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+
+def to_sbw(rot):
+    """Bedrock cube rotation -> SBW CustomRotate (deg). Blockbench turns a cube Z, then Y, then X with the x and z angles
+    negated in the geo's frame (its own frame mirrors x); the vehicle frame flips z, so there the matrix is
+    Rz(-rz) Ry(-ry) Rx(rx). SBW builds Ry(a) Rx(b) Rz(c) (VehicleEntity OBB update): solve for a, b, c."""
+    r = [math.radians(v) for v in rot]
+    m = mul(mul(rz(-r[2]), ry(-r[1])), rx(r[0]))
+    b = math.asin(max(-1, min(1, -m[1][2])))
+    a = math.atan2(m[0][2], m[2][2])
+    c = math.atan2(m[1][0], m[1][1])
+    back = mul(mul(ry(a), rx(b)), rz(c))
+    assert all(abs(back[i][j] - m[i][j]) < 1e-6 for i in range(3) for j in range(3)), rot
+    return m, [round(math.degrees(v), 3) for v in (b, a, c)]  # CustomRotate is [x, y, z]
+
+
+def ramp_hinge():
+    """soute1's hinge in the vehicle frame (blocks); A400mEntity.RAMP_HINGE must match. Its -3 deg rest tilt is added there."""
+    pv = ramp_box['pivot']
+    soute1 = next(b for b in g['bones'] if b['name'] == 'soute1')
+    assert pv == soute1['pivot'] and ramp_box.get('rotation') == soute1.get('rotation') == [-3, 0, 0], 'ramp hitbox must share soute1 pivot and rest tilt'
+    return [pv[0] / 16, pv[1] / 16, -pv[2] / 16]
+
+
+obb = []
+for c in hitbox['cubes'] + (ramp_box['cubes'] if ramp_box else []):
+    o, s = c['origin'], c['size']
+    centre = [o[0] + s[0] / 2, o[1] + s[1] / 2, o[2] + s[2] / 2]
+    box = {'Size': [round(v / 32, 4) for v in s]}
+    if any(c.get('rotation', [0, 0, 0])):
+        # the centre turns about the cube's pivot; work in the vehicle frame (z flipped)
+        m, custom = to_sbw(c['rotation'])
+        pv = [c['pivot'][0], c['pivot'][1], -c['pivot'][2]]
+        d = apply(m, [centre[0] - pv[0], centre[1] - pv[1], -centre[2] - pv[2]])
+        centre = [pv[0] + d[0], pv[1] + d[1], -(pv[2] + d[2])]
+        box['CustomRotate'] = custom
+    box['Position'] = [round(centre[0] / 16, 4), round(centre[1] / 16, 4), round(-centre[2] / 16, 4)]
+    if ramp_box and c in ramp_box['cubes']:
+        # relative to the hinge, in the ramp's unturned frame: the entity turns it by the rest tilt plus the animation
+        h = ramp_hinge()
+        box['Position'] = [round(box['Position'][i] - h[i], 4) for i in range(3)]
+        box = {'Transform': 'Ramp', 'Rotation': 'Ramp', **box}
+    if s == NACELLE:  # SBW convention (AC-130H): left wing engines = MainEngine, right = SubEngine
+        box = {'Part': 'MainEngine' if box['Position'][0] > 0 else 'SubEngine', **box}
+    obb.append(box)
+assert sum('Part' in b for b in obb) == 4, 'expected 4 nacelle hitboxes'
+data_path = RES + 'data/ultimaratio/sbw/vehicles/a400m.json'
+data = json.load(open(data_path, encoding='utf-8'))
+data['OBB'] = obb
+json.dump(data, open(data_path, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+
+shutil.copy(SRC + 'a400m.animation.json', RES + 'assets/ultimaratio/animations/bedrock/vehicle/a400m.animation.json')
+shutil.copy(SRC + 'A400M.png', RES + 'assets/ultimaratio/textures/bedrock/vehicle/a400m.png')
+
+# Liveries: the `livery` bone maps its faces on the French decals of the user's sheet (fin flag, fuselage name,
+# roundels). Each air force copies its own decals over those slots. Sheet order differs per row.
+from PIL import Image
+FLAG, NAME, ROUNDEL = (2, 1979, 23, 14, 24), (2, 1994, 54, 6, 7), (1, 2029, 18, 18, 19)  # slot x, y, w, h, step
+LIVERY = {  # id: (skin name, flag column, name row, roundel column)
+    'vanilla': ('Armée de l\'Air', 0, 4, 0),
+    'raf': ('Royal Air Force', 1, 2, 2),
+    'luftwaffe': ('Luftwaffe', 2, 3, 1),
+    'ejercito_del_aire': ('Ejército del Aire', 3, 1, 3),
+    'belgian_air_force': ('Belgian Air Force', 4, 0, 4),
+}
+sheet = Image.open(SRC + 'A400M.png').convert('RGBA')
+skins = []
+for prio, (sid, (name, *picks)) in enumerate(LIVERY.items(), 1):
+    tex = sheet.copy()
+    for (x, y, w, h, step), k, slot in zip((FLAG, NAME, ROUNDEL), picks, (0, 4, 0)):
+        horiz = step != NAME[4]  # flags and roundels sit side by side, names one under the other
+        src = (x + step * k, y, x + step * k + w, y + h) if horiz else (x, y + step * k, x + w, y + step * k + h)
+        dst = (x, y) if horiz else (x, y + step * slot)
+        tex.paste(sheet.crop(src), dst)
+    file = 'a400m.png' if sid == 'vanilla' else f'a400m_{sid}.png'
+    tex.save(RES + 'assets/ultimaratio/textures/bedrock/vehicle/' + file)
+    skins.append({'Id': sid, 'Name': name, 'Texture': 'ultimaratio:textures/bedrock/vehicle/' + file, 'Priority': prio})
+assert sheet.tobytes() == Image.open(RES + 'assets/ultimaratio/textures/bedrock/vehicle/a400m.png').convert('RGBA').tobytes(), 'French skin must be the sheet as is'
+json.dump({'Skins': skins}, open(RES + 'data/ultimaratio/sbw/vehicle_skins/a400m.json', 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+print(len(g['bones']), 'bones,', len(obb), 'OBBs', '; ramp hinge', ramp_hinge() if ramp_box else None)

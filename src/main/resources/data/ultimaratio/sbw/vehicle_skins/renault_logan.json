@@ -1,0 +1,28 @@
+{
+  "Skins": [
+    {
+      "Id": "vanilla",
+      "Name": "Gris Platine",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/renault_logan_grey.png",
+      "Priority": 1
+    },
+    {
+      "Id": "red",
+      "Name": "Rouge",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/renault_logan_red.png",
+      "Priority": 2
+    },
+    {
+      "Id": "blue",
+      "Name": "Bleu",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/renault_logan_blue.png",
+      "Priority": 3
+    },
+    {
+      "Id": "black",
+      "Name": "Noir",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/renault_logan_black.png",
+      "Priority": 4
+    }
+  ]
+}
