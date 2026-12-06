@@ -30,15 +30,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
+import team.reborn.energy.api.base.SimpleEnergyStorage;
 
 import java.util.UUID;
 
@@ -50,8 +46,8 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
     // turn time, cost, range: Gf300Block's figures (GF300: 5 s a turn, gf300Range); 150 degree sector for both
     private static final double SWEEP_ANGLE = 150.0;
 
-    private final EnergyStorage energy = new EnergyStorage(FuMO25BlockEntity.MAX_ENERGY);
-    private LazyOptional<IEnergyStorage> energyCap = LazyOptional.of(() -> energy);
+    private final SimpleEnergyStorage energy =
+            new SimpleEnergyStorage(FuMO25BlockEntity.MAX_ENERGY, FuMO25BlockEntity.MAX_ENERGY, FuMO25BlockEntity.MAX_ENERGY);
 
     private FuncType funcType = FuncType.NORMAL;
     private boolean powered;
@@ -65,7 +61,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         @Override
         public long get(int index) {
             return switch (index) {
-                case 0 -> energy.getEnergyStored();
+                case 0 -> energy.amount;
                 case 1 -> funcType.ordinal();
                 case 2 -> powered ? 1L : 0L;
                 case 3 -> tick;
@@ -76,7 +72,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         @Override
         public void set(int index, long value) {
             switch (index) {
-                case 0 -> energy.receiveEnergy((int) value, false);
+                case 0 -> energy.amount += Math.min(energy.capacity - energy.amount, Math.min(energy.maxInsert, (int) value));
                 case 1 -> funcType = FuncType.values()[(int) value];
                 case 2 -> powered = value == 1L;
                 case 3 -> tick = (int) value;
@@ -123,7 +119,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
     // --- server ------------------------------------------------------------------------------------------------
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, Gf300BlockEntity be) {
-        int stored = be.energy.getEnergyStored();
+        int stored = (int) be.energy.amount;
         boolean on = state.getValue(Gf300Block.POWERED);
 
         if (on) {
@@ -139,21 +135,21 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         if (stored < cost) {
             if (on) {
                 level.setBlockAndUpdate(pos, state.setValue(Gf300Block.POWERED, false));
-                level.playSound(null, pos, ModSounds.RADAR_SEARCH_END.get(), SoundSource.BLOCKS, 1f, 1f);
+                level.playSound(null, pos, ModSounds.RADAR_SEARCH_END, SoundSource.BLOCKS, 1f, 1f);
                 be.powered = false;
                 setChanged(level, pos, state);
             }
         } else if (!on) {
             if (stored >= FuMO25BlockEntity.DEFAULT_MIN_ENERGY) {
                 level.setBlockAndUpdate(pos, state.setValue(Gf300Block.POWERED, true));
-                level.playSound(null, pos, ModSounds.RADAR_SEARCH_START.get(), SoundSource.BLOCKS, 1f, 1f);
+                level.playSound(null, pos, ModSounds.RADAR_SEARCH_START, SoundSource.BLOCKS, 1f, 1f);
                 be.powered = true;
                 setChanged(level, pos, state);
             }
         } else {
-            be.energy.extractEnergy(cost, false);
+            be.energy.amount -= cost;
             if (be.tick == cycle) {
-                level.playSound(null, pos, ModSounds.RADAR_SEARCH_IDLE.get(), SoundSource.BLOCKS, 1f, 1f);
+                level.playSound(null, pos, ModSounds.RADAR_SEARCH_IDLE, SoundSource.BLOCKS, 1f, 1f);
             }
             if (be.tick % 100 == 0) be.setGlowEffect();
 
@@ -215,28 +211,14 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
 
     // --- energy: the whole ground layer passes it on to the controller ----------------------------------------
 
-    @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap != ForgeCapabilities.ENERGY) return super.getCapability(cap, side);
+    public @Nullable EnergyStorage getEnergyStorage(@Nullable Direction side) {
         BlockState state = this.getBlockState();
-        if (Gf300Block.isController(state)) return energyCap.cast();
+        if (Gf300Block.isController(state)) return energy;
         if (this.level != null && state.getBlock() instanceof Gf300Block
                 && this.level.getBlockEntity(Gf300Block.controllerPos(this.worldPosition, state)) instanceof Gf300BlockEntity ctrl) {
-            return ctrl.energyCap.cast();
+            return ctrl.energy;
         }
-        return LazyOptional.empty();
-    }
-
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        this.energyCap.invalidate();
-    }
-
-    @Override
-    public void reviveCaps() {
-        super.reviveCaps();
-        this.energyCap = LazyOptional.of(() -> energy);
+        return null;
     }
 
     // --- NBT / sync --------------------------------------------------------------------------------------------
@@ -244,7 +226,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
     @Override
     public void load(@NotNull CompoundTag tag) {
         super.load(tag);
-        if (tag.contains("Energy")) this.energy.deserializeNBT(tag.get("Energy"));
+        if (tag.contains("Energy")) this.energy.amount = tag.getInt("Energy");
         this.funcType = FuncType.values()[Math.max(0, Math.min(tag.getInt("Type"), FuncType.values().length - 1))];
         this.powered = tag.getBoolean("Powered");
         this.tick = tag.getInt("Tick");
@@ -254,7 +236,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.put("Energy", this.energy.serializeNBT());
+        tag.putInt("Energy", (int) this.energy.amount);
         tag.putInt("Type", this.funcType.ordinal());
         tag.putBoolean("Powered", this.powered);
         tag.putInt("Tick", this.tick);
@@ -271,11 +253,5 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    /** The model reaches far past the controller cell: without this it vanishes as soon as that cell leaves the screen. */
-    @Override
-    public @NotNull AABB getRenderBoundingBox() {
-        return new AABB(this.worldPosition).inflate(8);
     }
 }

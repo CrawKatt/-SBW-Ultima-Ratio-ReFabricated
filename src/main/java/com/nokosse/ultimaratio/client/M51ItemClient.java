@@ -6,7 +6,11 @@ import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedB
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.nokosse.ultimaratio.client.event.ArmPoseCallback;
 import com.nokosse.ultimaratio.entity.projectile.M51MissileEntity;
+import com.nokosse.ultimaratio.init.ModBlocks;
+import fuzs.extensibleenums.api.v2.core.EnumAppender;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -26,25 +30,43 @@ public final class M51ItemClient {
     /** Distance from the model's tail (its origin) to its middle, in blocks. */
     private static final float HALF_LENGTH = 4.84F;
 
+    public static final HumanoidModel.ArmPose CARRY;
+
+    static {
+        // applyTo resizes HumanoidModel's switch tables, which are sized when they first run
+        EnumAppender.create(HumanoidModel.ArmPose.class, boolean.class)
+                .addEnumConstant("ULTIMARATIO_M51", true)
+                .applyTo(HumanoidModel.class);
+        CARRY = HumanoidModel.ArmPose.valueOf("ULTIMARATIO_M51");
+    }
+
     /**
      * Both arms straight up, the missile lying across the hands above the head. The vanilla crouch (see M51ClientEvents)
      * adds 0.4 to each arm after the pose, so this is that much short of the -3.05 wanted.
      */
-    public static final HumanoidModel.ArmPose CARRY = HumanoidModel.ArmPose.create("ULTIMARATIO_M51", true, (model, entity, arm) -> {
+    private static void poseCarry(HumanoidModel<?> model) {
         model.rightArm.xRot = -3.45F;
         model.leftArm.xRot = -3.45F;
         model.rightArm.yRot = 0;
         model.leftArm.yRot = 0;
         model.rightArm.zRot = 0;
         model.leftArm.zRot = 0;
-    });
+    }
 
     private static BlockEntityWithoutLevelRenderer renderer;
     private static BakedBedrockModel baked;
     private static BakedModelInstance instance;
 
-    /** Loads this class, which creates {@link #CARRY}. Called at client setup. */
-    public static void registerArmPose() {
+    /** Creates {@link #CARRY} (by loading this class) before the first player is drawn, and hooks the item up. */
+    public static void register() {
+        BuiltinItemRendererRegistry.INSTANCE.register(ModBlocks.M51_ITEM, (stack, context, poseStack, buffer, light, overlay) ->
+                renderer().renderByItem(stack, context, poseStack, buffer, light, overlay));
+        ArmPoseCallback.GET.register((entity, hand, stack) -> stack.is(ModBlocks.M51_ITEM) ? CARRY : null);
+        ArmPoseCallback.APPLY.register((pose, model, entity, arm) -> {
+            if (pose == CARRY) {
+                poseCarry(model);
+            }
+        });
     }
 
     /** Draws the missile in its own coordinates (nose on -z, tail at the origin), at the pose stack's current place. */

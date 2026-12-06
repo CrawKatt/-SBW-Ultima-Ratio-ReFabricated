@@ -12,7 +12,7 @@ public class Go12Menu extends AbstractVehicleContainerMenu {
     public static final int SLOT_X = 116, SLOT_Y = 54;
 
     public Go12Menu(int id, Inventory inventory, int entityId) {
-        super(ModMenus.GO12.get(), id, inventory, entityId);
+        super(ModMenus.GO12, id, inventory, entityId);
     }
 
     /** Three rows of SBW's layout maths: room for the energy bar above the player inventory. */

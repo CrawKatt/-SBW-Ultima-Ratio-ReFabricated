@@ -30,7 +30,7 @@ public abstract class SeekToolBuilderMixin {
     @Mutable
     private Entity entity;
 
-    @Inject(method = "<init>(Lnet/minecraft/world/entity/Entity;Z)V", at = @At("RETURN"), remap = false)
+    @Inject(method = {"<init>(Lnet/minecraft/world/entity/Entity;Z)V", "<init>(Lnet/minecraft/class_1297;Z)V"}, at = @At("RETURN"))
     private void ultimaratio$searchFromDrone(Entity entity, boolean excludeSelf, CallbackInfo ci) {
         Vsr700Entity drone = Vsr700Entity.flownBy(entity);
         if (drone != null) {

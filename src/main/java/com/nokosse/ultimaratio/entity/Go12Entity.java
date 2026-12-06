@@ -21,9 +21,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorageUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,7 +105,7 @@ public class Go12Entity extends VehicleEntity {
     /** Its one slot takes batteries only (anything that holds FE). */
     @Override
     public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
-        return super.canPlaceItem(slot, stack) && stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
+        return super.canPlaceItem(slot, stack) && EnergyStorageUtil.isEnergyStorage(stack);
     }
 
     // --- radar -------------------------------------------------------------------------------------------------
@@ -134,7 +134,7 @@ public class Go12Entity extends VehicleEntity {
     // --- picked up / destroyed: the item keeps its energy and switch, the battery comes back --------------------
 
     private ItemStack deployer() {
-        ItemStack stack = new ItemStack(ModBlocks.GO12_ITEM.get());
+        ItemStack stack = new ItemStack(ModBlocks.GO12_ITEM);
         stack.getOrCreateTag().putInt(TAG_ENERGY, this.getEnergy());
         stack.getOrCreateTag().putBoolean(TAG_ON, isOn());
         return stack;
@@ -165,7 +165,7 @@ public class Go12Entity extends VehicleEntity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(ModBlocks.GO12_ITEM.get());
+        return new ItemStack(ModBlocks.GO12_ITEM);
     }
 
     // --- data --------------------------------------------------------------------------------------------------

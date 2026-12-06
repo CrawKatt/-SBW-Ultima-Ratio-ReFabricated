@@ -2,7 +2,7 @@
   "type": "superbwarfare:vehicle_assembling",
   "category": "aircraft",
   "inputs": [
-    "4 #forge:storage_blocks/steel",
+    "4 #c:storage_blocks/steel",
     "2 superbwarfare:medium_armament_module",
     "2 superbwarfare:medium_battery_pack",
     "3 superbwarfare:wheel",

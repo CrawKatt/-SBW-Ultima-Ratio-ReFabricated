@@ -4,27 +4,27 @@ import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.inventory.Go12Menu;
 import com.nokosse.ultimaratio.inventory.Mq9Menu;
 import com.nokosse.ultimaratio.inventory.Vsr700Menu;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraftforge.common.extensions.IForgeMenuType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
 
 public class ModMenus {
-    public static final DeferredRegister<MenuType<?>> MENUS =
-            DeferredRegister.create(ForgeRegistries.MENU_TYPES, UltimaRatio.MODID);
+    public static final MenuType<Vsr700Menu> VSR700 = register("vsr700",
+            new ExtendedScreenHandlerType<>((id, inventory, buf) -> new Vsr700Menu(id, inventory, buf.readInt())));
 
-    public static final RegistryObject<MenuType<Vsr700Menu>> VSR700 = MENUS.register("vsr700",
-            () -> IForgeMenuType.create((id, inventory, buf) -> new Vsr700Menu(id, inventory, buf.readInt())));
+    public static final MenuType<Mq9Menu> MQ9 = register("mq9_reaper",
+            new ExtendedScreenHandlerType<>((id, inventory, buf) -> new Mq9Menu(id, inventory, buf.readInt())));
 
-    public static final RegistryObject<MenuType<Mq9Menu>> MQ9 = MENUS.register("mq9_reaper",
-            () -> IForgeMenuType.create((id, inventory, buf) -> new Mq9Menu(id, inventory, buf.readInt())));
+    public static final MenuType<Go12Menu> GO12 = register("go12",
+            new ExtendedScreenHandlerType<>((id, inventory, buf) -> new Go12Menu(id, inventory, buf.readInt())));
 
-    public static final RegistryObject<MenuType<Go12Menu>> GO12 = MENUS.register("go12",
-            () -> IForgeMenuType.create((id, inventory, buf) -> new Go12Menu(id, inventory, buf.readInt())));
+    private static <T extends AbstractContainerMenu> MenuType<T> register(String name, MenuType<T> type) {
+        return Registry.register(BuiltInRegistries.MENU, new ResourceLocation(UltimaRatio.MODID, name), type);
+    }
 
-    public static void register(IEventBus bus) {
-        MENUS.register(bus);
+    public static void register() {
     }
 }

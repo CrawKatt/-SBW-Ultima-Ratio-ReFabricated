@@ -2,7 +2,7 @@
   "type": "superbwarfare:vehicle_assembling",
   "category": "land",
   "inputs": [
-    "8 #forge:storage_blocks/steel",
+    "8 #c:storage_blocks/steel",
     "4 minecraft:chest",
     "ultimaratio:gf300",
     "superbwarfare:medium_battery_pack",

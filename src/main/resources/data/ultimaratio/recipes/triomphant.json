@@ -2,7 +2,7 @@
   "type": "superbwarfare:vehicle_assembling",
   "category": "water",
   "inputs": [
-    "64 #forge:storage_blocks/steel",
+    "64 #c:storage_blocks/steel",
     "16 superbwarfare:extra_large_anti_ground_missile",
     "3 superbwarfare:heavy_armament_module",
     "2 superbwarfare:large_battery_pack",

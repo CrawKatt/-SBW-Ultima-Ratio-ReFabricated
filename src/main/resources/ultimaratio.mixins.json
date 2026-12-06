@@ -4,7 +4,6 @@
   "package": "com.nokosse.ultimaratio.mixin",
   "compatibilityLevel": "JAVA_17",
   "plugin": "com.nokosse.ultimaratio.mixin.UltimaRatioMixinPlugin",
-  "refmap": "ultimaratio.refmap.json",
   "mixins": [
     "ChunkMapMixin",
     "ChunkMapTrackedEntityMixin",
@@ -19,7 +18,8 @@
     "VehicleEntityMixin",
     "RadarScannerMixin",
     "VssServerViewMixin",
-    "DistantPlayersViewMixin"
+    "DistantPlayersViewMixin",
+    "PlayerTickMixin"
   ],
   "client": [
     "ClientLevelMixin",
@@ -33,7 +33,14 @@
     "EngineSoundMixin",
     "TacticalMapScreenMixin",
     "ContainerBlockItemRendererMixin",
-    "VssClientViewMixin"
+    "VssClientViewMixin",
+    "LivingEntityRendererMixin",
+    "PlayerRendererArmPoseMixin",
+    "HumanoidModelArmPoseMixin",
+    "MinecraftInteractionKeyMixin",
+    "GuiHudElementMixin",
+    "GuiGraphicsDecorationMixin",
+    "ClientVehicleFireMixin"
   ],
   "injectors": {
     "defaultRequire": 1

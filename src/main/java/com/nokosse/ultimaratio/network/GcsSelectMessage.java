@@ -4,10 +4,8 @@ import com.nokosse.ultimaratio.event.VsrRemote;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.UUID;
-import java.util.function.Supplier;
 
 /** Client to server: fly this drone from this GCS (checked again by VsrRemote). */
 public class GcsSelectMessage {
@@ -28,14 +26,7 @@ public class GcsSelectMessage {
         return new GcsSelectMessage(buf.readBlockPos(), buf.readUUID());
     }
 
-    public static void handle(GcsSelectMessage message, Supplier<NetworkEvent.Context> context) {
-        NetworkEvent.Context ctx = context.get();
-        ctx.enqueueWork(() -> {
-            ServerPlayer player = ctx.getSender();
-            if (player != null) {
-                VsrRemote.selectFromGcs(player, message.pos, message.drone);
-            }
-        });
-        ctx.setPacketHandled(true);
+    public static void handle(GcsSelectMessage message, ServerPlayer player) {
+        VsrRemote.selectFromGcs(player, message.pos, message.drone);
     }
 }

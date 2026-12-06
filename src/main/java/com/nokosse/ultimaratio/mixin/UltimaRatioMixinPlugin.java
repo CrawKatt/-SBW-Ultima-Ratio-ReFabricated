@@ -1,6 +1,6 @@
 package com.nokosse.ultimaratio.mixin;
 
-import net.minecraftforge.fml.loading.LoadingModList;
+import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -10,13 +10,13 @@ import java.util.Set;
 
 public class UltimaRatioMixinPlugin implements IMixinConfigPlugin {
     private static boolean has(String modId) {
-        return LoadingModList.get().getModFileById(modId) != null;
+        return FabricLoader.getInstance().isModLoaded(modId);
     }
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        // Embeddium/Rubidium replace setupRender wholesale: the player getX/Y/Z redirects have nothing to hook.
-        if (mixinClassName.endsWith("LevelRendererSetupMixin")) return !has("embeddium") && !has("rubidium");
+        // Sodium replaces setupRender wholesale: the player getX/Y/Z redirects have nothing to hook.
+        if (mixinClassName.endsWith("LevelRendererSetupMixin")) return !has("sodium");
         if (mixinClassName.endsWith("BetterFpsDistMixin")) return has("betterfpsdist");
         if (mixinClassName.endsWith("VssServerViewMixin") || mixinClassName.endsWith("VssClientViewMixin")) return has("vss");
         if (mixinClassName.endsWith("DistantPlayersViewMixin")) return has("distant_players") && has("onewholibs");

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** The MQ-9's four-cell magazine menu: one row, the other cells of its "Mini" container stay locked. */
 public class Mq9Menu extends Vsr700Menu {
     public Mq9Menu(int id, Inventory inventory, int entityId) {
-        super(ModMenus.MQ9.get(), id, inventory, entityId);
+        super(ModMenus.MQ9, id, inventory, entityId);
     }
 
     @Override

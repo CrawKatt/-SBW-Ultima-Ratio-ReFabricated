@@ -4,7 +4,7 @@ import com.atsuishio.superbwarfare.client.screens.TacticalMapScreen;
 import com.nokosse.ultimaratio.network.GcsListMessage;
 import com.nokosse.ultimaratio.network.GcsRefreshMessage;
 import com.nokosse.ultimaratio.network.GcsSelectMessage;
-import com.nokosse.ultimaratio.network.ModNetwork;
+import com.nokosse.ultimaratio.network.ModClientNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -44,7 +44,7 @@ public class GcsScreen extends Screen {
     @Override
     public void tick() {
         if (++refreshTicks % 20 == 0) {
-            ModNetwork.CHANNEL.sendToServer(new GcsRefreshMessage(pos));
+            ModClientNetwork.sendToServer(new GcsRefreshMessage(pos));
         }
     }
 
@@ -63,7 +63,7 @@ public class GcsScreen extends Screen {
         for (int i = 0; i < rows(); i++) {
             GcsListMessage.Entry drone = drones.get(scroll + i);
             addRenderableWidget(Button.builder(Component.literal(drone.name() + "  -  " + drone.distance() + " m"), b -> {
-                ModNetwork.CHANNEL.sendToServer(new GcsSelectMessage(pos, drone.drone()));
+                ModClientNetwork.sendToServer(new GcsSelectMessage(pos, drone.drone()));
                 onClose();
             }).bounds(width / 2 - 100, top + i * 24, 200, 20).build());
         }

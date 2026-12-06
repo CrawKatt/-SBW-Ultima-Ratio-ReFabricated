@@ -28,89 +28,87 @@ import com.nokosse.ultimaratio.client.renderer.VabPRenderer;
 import com.nokosse.ultimaratio.client.renderer.VbmrMepacRenderer;
 import com.nokosse.ultimaratio.client.renderer.VbmrRenderer;
 import com.nokosse.ultimaratio.entity.projectile.HadesMissileEntity;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
-import net.minecraft.util.Unit;
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import com.nokosse.ultimaratio.client.VsrClientEvents;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import com.atsuishio.superbwarfare.resource.model.ProjectileModelReloadListener;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
 import com.nokosse.ultimaratio.client.screen.Vsr700Screen;
 import com.nokosse.ultimaratio.inventory.Mq9Menu;
 import com.nokosse.ultimaratio.inventory.Vsr700Menu;
-import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = UltimaRatio.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+import java.util.Collection;
+import java.util.List;
+
 public class ModEntityRenderers {
-    @SubscribeEvent
-    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.CAESAR.get(), CaesarRenderer::new);
-        event.registerEntityRenderer(ModEntities.MAMBA.get(), MambaRenderer::new);
-        event.registerEntityRenderer(ModEntities.VL_MICA.get(), c -> new MambaRenderer(c, 1F, 1F));
-        event.registerEntityRenderer(ModEntities.HADES.get(), HadesRenderer::new);
-        event.registerEntityRenderer(ModEntities.MAMBA_RADAR.get(), RadarTruckRenderer::arabel);
-        event.registerEntityRenderer(ModEntities.SAMP_T_NG.get(), RadarTruckRenderer::groundFire);
-        event.registerEntityRenderer(ModEntities.THUNDART.get(), ThundartRenderer::new);
-        event.registerEntityRenderer(ModEntities.RENAULT_KERAX.get(), KeraxRenderer::new);
-        event.registerEntityRenderer(ModEntities.VBMR.get(), VbmrRenderer::new);
-        event.registerEntityRenderer(ModEntities.VAB_P.get(), VabPRenderer::new);
-        event.registerEntityRenderer(ModEntities.SERVAL.get(), VbmrRenderer::new);
-        event.registerEntityRenderer(ModEntities.SERVAL_DSA.get(), VbmrRenderer::new);
-        event.registerEntityRenderer(ModEntities.SERVAL_LAD.get(), VbmrRenderer::new);
-        event.registerEntityRenderer(ModEntities.VBMR_MEPAC.get(), VbmrMepacRenderer::new);
-        event.registerEntityRenderer(ModEntities.LECLERC_XLR.get(), LeclercXlrRenderer::new);
-        event.registerEntityRenderer(ModEntities.LECLERC_AZUR.get(), LeclercAzurRenderer::new);
-        event.registerEntityRenderer(ModEntities.RAFALE_C.get(), RafaleRenderer::new);
-        event.registerEntityRenderer(ModEntities.TIGRE.get(), TigreRenderer::new);
-        event.registerEntityRenderer(ModEntities.AS350.get(), As350Renderer::new);
-        event.registerEntityRenderer(ModEntities.VSR700.get(), Vsr700Renderer::new);
-        event.registerEntityRenderer(ModEntities.GO12.get(), Go12Renderer::new);
-        event.registerEntityRenderer(ModEntities.BH3.get(), com.nokosse.ultimaratio.client.renderer.Bh3Renderer::new);
-        event.registerEntityRenderer(ModEntities.MQ9_REAPER.get(), Mq9ReaperRenderer::new);
-        event.registerEntityRenderer(ModEntities.TRIOMPHANT.get(), TriomphantRenderer::new);
-        event.registerEntityRenderer(ModEntities.ASTER_30_MISSILE.get(), Aster30MissileRenderer::new);
-        event.registerEntityRenderer(ModEntities.MICA.get(), MicaRenderer::new);
-        event.registerEntityRenderer(ModEntities.METEOR.get(), MeteorRenderer::new);
-        event.registerEntityRenderer(ModEntities.SCALP_EG.get(), ScalpEgRenderer::new);
-        event.registerEntityRenderer(ModEntities.THUNDART_ROCKET.get(), ThundartRocketRenderer::new);
-        event.registerEntityRenderer(ModEntities.HADES_MISSILE.get(), HadesMissileRenderer::new);
-        event.registerEntityRenderer(ModEntities.M51_MISSILE.get(), HadesMissileRenderer::new); // same assets as the HADES for now
-        event.registerBlockEntityRenderer(ModBlocks.GF300_BE.get(), ctx -> new Gf300BlockEntityRenderer("gf300"));
-        event.registerBlockEntityRenderer(ModBlocks.GM400_BE.get(), ctx -> new Gf300BlockEntityRenderer("gm400"));
-        event.registerBlockEntityRenderer(ModBlocks.GIRAFFE_1X_BE.get(), ctx -> new Gf300BlockEntityRenderer("giraffe_1x"));
-        event.registerBlockEntityRenderer(ModBlocks.GCS_BE.get(), ctx -> new GcsBlockEntityRenderer());
+    public static void register() {
+        registerEntityRenderers();
+        registerScreens();
+        registerReloadListeners();
     }
 
-    @SubscribeEvent
-    public static void registerOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAboveAll("vsr700", (gui, graphics, partialTick, width, height) -> VsrClientEvents.renderHud(graphics, width, height));
+    private static void registerEntityRenderers() {
+        EntityRendererRegistry.register(ModEntities.CAESAR, CaesarRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MAMBA, MambaRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VL_MICA, c -> new MambaRenderer(c, 1F, 1F));
+        EntityRendererRegistry.register(ModEntities.HADES, HadesRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MAMBA_RADAR, RadarTruckRenderer::arabel);
+        EntityRendererRegistry.register(ModEntities.SAMP_T_NG, RadarTruckRenderer::groundFire);
+        EntityRendererRegistry.register(ModEntities.THUNDART, ThundartRenderer::new);
+        EntityRendererRegistry.register(ModEntities.RENAULT_KERAX, KeraxRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VBMR, VbmrRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VAB_P, VabPRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SERVAL, VbmrRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SERVAL_DSA, VbmrRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SERVAL_LAD, VbmrRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VBMR_MEPAC, VbmrMepacRenderer::new);
+        EntityRendererRegistry.register(ModEntities.LECLERC_XLR, LeclercXlrRenderer::new);
+        EntityRendererRegistry.register(ModEntities.LECLERC_AZUR, LeclercAzurRenderer::new);
+        EntityRendererRegistry.register(ModEntities.RAFALE_C, RafaleRenderer::new);
+        EntityRendererRegistry.register(ModEntities.TIGRE, TigreRenderer::new);
+        EntityRendererRegistry.register(ModEntities.AS350, As350Renderer::new);
+        EntityRendererRegistry.register(ModEntities.VSR700, Vsr700Renderer::new);
+        EntityRendererRegistry.register(ModEntities.GO12, Go12Renderer::new);
+        EntityRendererRegistry.register(ModEntities.BH3, com.nokosse.ultimaratio.client.renderer.Bh3Renderer::new);
+        EntityRendererRegistry.register(ModEntities.MQ9_REAPER, Mq9ReaperRenderer::new);
+        EntityRendererRegistry.register(ModEntities.TRIOMPHANT, TriomphantRenderer::new);
+        EntityRendererRegistry.register(ModEntities.ASTER_30_MISSILE, Aster30MissileRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MICA, MicaRenderer::new);
+        EntityRendererRegistry.register(ModEntities.METEOR, MeteorRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SCALP_EG, ScalpEgRenderer::new);
+        EntityRendererRegistry.register(ModEntities.THUNDART_ROCKET, ThundartRocketRenderer::new);
+        EntityRendererRegistry.register(ModEntities.HADES_MISSILE, HadesMissileRenderer::new);
+        EntityRendererRegistry.register(ModEntities.M51_MISSILE, HadesMissileRenderer::new); // same assets as the HADES for now
+        BlockEntityRenderers.register(ModBlocks.GF300_BE, ctx -> new Gf300BlockEntityRenderer("gf300"));
+        BlockEntityRenderers.register(ModBlocks.GM400_BE, ctx -> new Gf300BlockEntityRenderer("gm400"));
+        BlockEntityRenderers.register(ModBlocks.GIRAFFE_1X_BE, ctx -> new Gf300BlockEntityRenderer("giraffe_1x"));
+        BlockEntityRenderers.register(ModBlocks.GCS_BE, ctx -> new GcsBlockEntityRenderer());
     }
 
-    @SubscribeEvent
-    public static void clientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(ModMenus.VSR700.get(), Vsr700Screen<Vsr700Menu>::new));
-        event.enqueueWork(() -> MenuScreens.register(ModMenus.MQ9.get(), Vsr700Screen<Mq9Menu>::new));
-        event.enqueueWork(() -> MenuScreens.register(ModMenus.GO12.get(), com.nokosse.ultimaratio.client.screen.Go12Screen::new));
-        // the arm pose is a new enum constant: it must exist before the first player is drawn, or HumanoidModel's switch
-        // table (sized when it first runs) is one entry short and the game crashes the first time the pose is used
-        event.enqueueWork(com.nokosse.ultimaratio.client.M51ItemClient::registerArmPose);
+    private static void registerScreens() {
+        MenuScreens.register(ModMenus.VSR700, Vsr700Screen<Vsr700Menu>::new);
+        MenuScreens.register(ModMenus.MQ9, Vsr700Screen<Mq9Menu>::new);
+        MenuScreens.register(ModMenus.GO12, com.nokosse.ultimaratio.client.screen.Go12Screen::new);
     }
 
-    @SubscribeEvent
-    public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(new SimplePreparableReloadListener<Unit>() {
+    private static void registerReloadListeners() {
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override
-            protected Unit prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
-                return Unit.INSTANCE;
+            public ResourceLocation getFabricId() {
+                return new ResourceLocation(UltimaRatio.MODID, "hades_missile_assets");
             }
 
             @Override
-            protected void apply(Unit object, ResourceManager resourceManager, ProfilerFiller profiler) {
+            public Collection<ResourceLocation> getFabricDependencies() {
+                return List.of(ProjectileModelReloadListener.INSTANCE.getFabricId());
+            }
+
+            @Override
+            public void onResourceManagerReload(ResourceManager resourceManager) {
                 HadesMissileEntity.ensureClientAssets();
             }
         });

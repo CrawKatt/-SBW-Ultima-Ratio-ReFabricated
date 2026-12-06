@@ -3,15 +3,12 @@ package com.nokosse.ultimaratio.client;
 import com.atsuishio.superbwarfare.init.ModItems;
 import com.atsuishio.superbwarfare.item.container.ContainerBlockItem;
 import com.nokosse.ultimaratio.UltimaRatio;
+import com.nokosse.ultimaratio.client.event.ItemDecorationCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,7 +17,6 @@ import java.util.Map;
  * Replaces the 3D crate of UR vehicle containers with ultimaratio:textures/vehicle_icon/container/&lt;id&gt;.png
  * in GUIs. Same mechanism as FCP; the crate is hidden by ContainerBlockItemRendererMixin.
  */
-@Mod.EventBusSubscriber(modid = UltimaRatio.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class UrContainerIcon {
     private UrContainerIcon() {}
 
@@ -44,16 +40,15 @@ public final class UrContainerIcon {
         return null;
     }
 
-    @SubscribeEvent
-    public static void onRegisterDecorations(RegisterItemDecorationsEvent event) {
-        event.register(ModItems.CONTAINER.get(), (g, font, stack, x, y) -> {
+    public static void register() {
+        ItemDecorationCallback.EVENT.register((g, font, stack, x, y) -> {
+            if (!stack.is(ModItems.CONTAINER)) return;
             ResourceLocation icon = getIcon(stack);
-            if (icon == null) return false;
+            if (icon == null) return;
             g.pose().pushPose();
             g.pose().translate(0.0, 0.0, 200.0); // in front of the slot
             g.blit(icon, x, y, 0.0f, 0.0f, 16, 16, 16, 16);
             g.pose().popPose();
-            return true;
         });
     }
 }

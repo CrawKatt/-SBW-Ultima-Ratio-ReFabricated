@@ -2,11 +2,6 @@ package com.nokosse.ultimaratio.network;
 
 import com.nokosse.ultimaratio.client.VsrClientEvents;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
 
 /** Server to client: the drone flown from a GCS (its UUID), or "" once the link ends. */
 public class GcsPilotMessage {
@@ -24,9 +19,7 @@ public class GcsPilotMessage {
         return new GcsPilotMessage(buf.readUtf());
     }
 
-    public static void handle(GcsPilotMessage message, Supplier<NetworkEvent.Context> context) {
-        NetworkEvent.Context ctx = context.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> VsrClientEvents.setGcsDrone(message.drone)));
-        ctx.setPacketHandled(true);
+    public static void handle(GcsPilotMessage message) {
+        VsrClientEvents.setGcsDrone(message.drone);
     }
 }

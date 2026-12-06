@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * Voxy Server Side (client): LOD columns are requested around the local player's body, and far players closer than
  * the vanilla range are left to vanilla. While flying a drone, both are centred on the drone (the server side matches,
- * VssServerViewMixin). SRG names, remap = false: VSS is not on the compile classpath. Applied only with VSS.
+ * VssServerViewMixin). Intermediary names, remap = false: VSS is not on the compile classpath. Applied only with VSS.
  */
 @Pseudo
 @Mixin(targets = {
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class VssClientViewMixin {
     @WrapOperation(method = {"tick", "scanAndSend", "resumeGenerationCandidatesNearPlayer",
             "shouldPromoteNotGeneratedToGeneration", "isWithinCurrentLodWindow"}, require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;m_146903_()I"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_746;method_31477()I"))
     private static int ultimaratio$viewBlockX(LocalPlayer player, Operation<Integer> original) {
         Vsr700Entity vsr = Vsr700Entity.clientPiloted;
         return vsr != null ? vsr.getBlockX() : original.call(player);
@@ -29,21 +29,21 @@ public abstract class VssClientViewMixin {
 
     @WrapOperation(method = {"tick", "scanAndSend", "resumeGenerationCandidatesNearPlayer",
             "shouldPromoteNotGeneratedToGeneration", "isWithinCurrentLodWindow"}, require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;m_146907_()I"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_746;method_31479()I"))
     private static int ultimaratio$viewBlockZ(LocalPlayer player, Operation<Integer> original) {
         Vsr700Entity vsr = Vsr700Entity.clientPiloted;
         return vsr != null ? vsr.getBlockZ() : original.call(player);
     }
 
     @WrapOperation(method = "isInsideVanillaHandoffRange", require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;m_20185_()D"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_746;method_23317()D"))
     private static double ultimaratio$viewX(LocalPlayer player, Operation<Double> original) {
         Vsr700Entity vsr = Vsr700Entity.clientPiloted;
         return vsr != null ? vsr.getX() : original.call(player);
     }
 
     @WrapOperation(method = "isInsideVanillaHandoffRange", require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;m_20189_()D"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_746;method_23321()D"))
     private static double ultimaratio$viewZ(LocalPlayer player, Operation<Double> original) {
         Vsr700Entity vsr = Vsr700Entity.clientPiloted;
         return vsr != null ? vsr.getZ() : original.call(player);

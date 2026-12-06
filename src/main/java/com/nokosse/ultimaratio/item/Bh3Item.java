@@ -16,6 +16,6 @@ public class Bh3Item extends AbstractDeployerItem {
 
     @Override
     public Entity spawnDeployedEntity(Level level, Player player) {
-        return new Bh3Entity(ModEntities.BH3.get(), level);
+        return new Bh3Entity(ModEntities.BH3, level);
     }
 }

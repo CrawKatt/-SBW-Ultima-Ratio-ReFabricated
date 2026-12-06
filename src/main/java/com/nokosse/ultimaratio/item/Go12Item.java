@@ -2,9 +2,6 @@ package com.nokosse.ultimaratio.item;
 
 import com.atsuishio.superbwarfare.item.misc.AbstractDeployerItem;
 import com.nokosse.ultimaratio.UltimaRatioConfig;
-import com.nokosse.ultimaratio.client.Go12ItemClient;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import com.nokosse.ultimaratio.entity.Go12Entity;
 import com.nokosse.ultimaratio.init.ModEntities;
 import net.minecraft.ChatFormatting;
@@ -19,9 +16,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.function.Consumer;
 
-/** Sets the GO12 down where it is used, like SBW's mortar deployer; it carries the radar's energy and switch. */
+/** Sets the GO12 down where it is used, like SBW's mortar deployer; it carries the radar's energy and switch. In the hand: the folded radar (Go12ItemClient). */
 public class Go12Item extends AbstractDeployerItem {
     public Go12Item() {
         super(new Properties().stacksTo(1).rarity(Rarity.RARE));
@@ -29,23 +25,12 @@ public class Go12Item extends AbstractDeployerItem {
 
     @Override
     public @NotNull Entity spawnDeployedEntity(@NotNull Level level, @NotNull Player player) {
-        Go12Entity radar = new Go12Entity(ModEntities.GO12.get(), level);
+        Go12Entity radar = new Go12Entity(ModEntities.GO12, level);
         radar.setYRot(player.getYRot());
         radar.setOwner(player.getUUID());
         ItemStack stack = player.getMainHandItem().is(this) ? player.getMainHandItem() : player.getOffhandItem();
         radar.restoreFrom(stack);
         return radar;
-    }
-
-    /** In the hand: the folded radar (Go12ItemClient). */
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return Go12ItemClient.renderer();
-            }
-        });
     }
 
     @Override

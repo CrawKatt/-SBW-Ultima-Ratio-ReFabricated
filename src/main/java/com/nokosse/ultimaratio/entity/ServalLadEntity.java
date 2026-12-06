@@ -178,7 +178,7 @@ public class ServalLadEntity extends ServalEntity {
         boolean hostile;
         if (e instanceof Phantom) {
             hostile = true;
-        } else if (SBW_DRONE.equals(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(e.getType()))) {
+        } else if (SBW_DRONE.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()))) {
             // an uncontrolled drone that is not flying is not a threat
             hostile = !e.onGround() && !this.isFriendly(ownerPlayer, droneController(e), e);
         } else if (e instanceof SwarmDroneEntity swarm) {

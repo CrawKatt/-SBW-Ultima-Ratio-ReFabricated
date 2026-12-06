@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "contributors": [
+    "Per-vehicle credits are shown on each vehicle crate. Built on Superb Warfare by Atsuishio, Roki27, Light_Quanta and contributors."
+  ],
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.nokosse.ultimaratio.UltimaRatio"
+    ],
+    "client": [
+      "com.nokosse.ultimaratio.client.UltimaRatioClient"
+    ]
+  },
+  "mixins": [
+    "ultimaratio.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=17",
+    "superbwarfare": ">=1.20.1-0.8.9",
+    "geckolib": ">=${geckolib_version}",
+    "forgeconfigapiport": ">=${forgeconfigapiport_version}",
+    "team_reborn_energy": ">=${energy_version}",
+    "extensibleenums": ">=${extensibleenums_version}",
+    "simplebedrockmodel": ">=2.5.1"
+  }
+}

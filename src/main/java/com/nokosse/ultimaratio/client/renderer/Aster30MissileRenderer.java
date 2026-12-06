@@ -24,7 +24,7 @@ public class Aster30MissileRenderer extends BasicProjectileRenderer<Aster30Missi
     @Override
     public void render(Aster30MissileEntity entity, float yaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight) {
-        if (entity.isAddedToWorld()) {
+        if (entity.level().getEntity(entity.getId()) == entity) {
             super.render(entity, yaw, partialTick, poseStack, buffer, packedLight);
             return;
         }

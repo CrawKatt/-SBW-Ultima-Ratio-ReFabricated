@@ -24,8 +24,9 @@ atlassian-ide-plugin.xml
 
 # Package Files #
 *.jar
-!libs/simplebedrockmodel-2.5.1.jar
+!libs/simplebedrockmodel-fabric-2.5.1+mc1.20.1-sbw1.jar
 !libs/mae-1.1.4.jar
+!libs/rhino-1.8.1-SNAPSHOT.jar
 *.war
 *.nar
 *.ear

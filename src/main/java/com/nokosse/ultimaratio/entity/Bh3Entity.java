@@ -1,5 +1,6 @@
 package com.nokosse.ultimaratio.entity;
 
+import com.atsuishio.superbwarfare.capability.api.ItemHandlerHelper;
 import com.atsuishio.superbwarfare.entity.vehicle.DroneEntity;
 import com.atsuishio.superbwarfare.init.ModItems;
 import com.atsuishio.superbwarfare.init.ModTags;
@@ -11,7 +12,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.ItemHandlerHelper;
 
 /**
  * Black Hornet 3 nano UAV: SBW's drone (flown with SBW's monitor), recon only. Nothing can be hung under it,
@@ -25,12 +25,12 @@ public class Bh3Entity extends DroneEntity {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack stack = player.getMainHandItem();
-        if (stack.is(ModItems.MONITOR.get())) return super.interact(player, hand); // link / unlink
+        if (stack.is(ModItems.MONITOR)) return super.interact(player, hand); // link / unlink
         if (player.isShiftKeyDown() && (stack.isEmpty() || stack.is(ModTags.Items.TOOLS_CROWBAR))) {
-            ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(ModBlocks.BH3_ITEM.get()));
+            ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(ModBlocks.BH3_ITEM));
             String uuid = getStringUUID();
             for (ItemStack it : player.getInventory().items) {
-                if (it.is(ModItems.MONITOR.get()) && uuid.equals(it.getOrCreateTag().getString(MonitorItem.LINKED_DRONE))) {
+                if (it.is(ModItems.MONITOR) && uuid.equals(it.getOrCreateTag().getString(MonitorItem.LINKED_DRONE))) {
                     MonitorItem.disLink(it, player);
                 }
             }
@@ -52,6 +52,6 @@ public class Bh3Entity extends DroneEntity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(ModBlocks.BH3_ITEM.get());
+        return new ItemStack(ModBlocks.BH3_ITEM);
     }
 }
