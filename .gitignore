@@ -131,3 +131,5 @@ _sbw_extract/
 _tmp_cls/
 /data/
 AUDIT-SECURITE.md
+!libs/mae-1.1.4.jar
+!libs/SimpleBedrockModel-2.5.1.1-neoforge-mc1.21.1.jar
