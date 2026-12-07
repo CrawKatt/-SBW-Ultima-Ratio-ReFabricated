@@ -1,0 +1,34 @@
+{
+  "Skins": [
+    {
+      "Id": "vanilla",
+      "Name": "Armée de l'Air",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/mq9_reaper.png",
+      "Priority": 1
+    },
+    {
+      "Id": "raf",
+      "Name": "Royal Air Force",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/mq9_reaper_raf.png",
+      "Priority": 2
+    },
+    {
+      "Id": "luftwaffe",
+      "Name": "Luftwaffe",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/mq9_reaper_luftwaffe.png",
+      "Priority": 3
+    },
+    {
+      "Id": "ejercito_del_aire",
+      "Name": "Ejército del Aire",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/mq9_reaper_ejercito_del_aire.png",
+      "Priority": 4
+    },
+    {
+      "Id": "belgian_air_force",
+      "Name": "Belgian Air Force",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/mq9_reaper_belgian_air_force.png",
+      "Priority": 5
+    }
+  ]
+}
