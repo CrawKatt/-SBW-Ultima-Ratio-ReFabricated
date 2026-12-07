@@ -164,6 +164,11 @@ repositories {
     }
 
     maven {
+        url = "https://maven.blamejared.com"
+        content { includeGroup("mezz.jei") }
+    }
+
+    maven {
         url = "https://api.modrinth.com/maven"
     }
 
@@ -184,17 +189,17 @@ dependencies {
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:5.4.2+1.20.1")
     compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:5.4.2+1.20.1:api")
 
-    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.6')
+    // runClient loads only KFF, SBW (+ its required SimpleBedrockModel) and UR; GeckoLib is only on SBW's class signatures
+    compileOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.6')
     implementation fg.deobf("maven.modrinth:superb-warfare:0.8.9.1-hotfix")
     implementation "thedarkcolour:kotlinforforge:4.11.0"
     implementation fg.deobf("blank:simplebedrockmodel:2.5.1")
     compileOnly "blank:mae:1.1.4"
-    // Distant Horizons (LaserTrace): optional for players, loaded in runClient to test it; never bundled
+    // Distant Horizons (LaserTrace): optional for players; add runtimeOnly fg.deobf(...) back to test it in runClient
     compileOnly "maven.modrinth:distanthorizons:3.3.3-1.20.1"
-    runtimeOnly fg.deobf("maven.modrinth:distanthorizons:3.3.3-1.20.1")
+    runtimeOnly fg.deobf("mezz.jei:jei-1.20.1-forge:15.20.0.106")
 
     // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

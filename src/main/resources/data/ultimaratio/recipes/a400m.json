@@ -6,7 +6,9 @@
     "16 #forge:storage_blocks/steel",
     "4 superbwarfare:large_motor",
     "4 superbwarfare:large_propeller",
-    "14 superbwarfare:wheel"
+    "14 superbwarfare:wheel",
+    "superbwarfare:medium_armament_module",
+    "16 minecraft:chest"
   ],
   "result": {
     "entity": "ultimaratio:a400m"

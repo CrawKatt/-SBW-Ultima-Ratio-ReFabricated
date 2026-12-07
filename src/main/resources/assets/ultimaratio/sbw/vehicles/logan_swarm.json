@@ -1,0 +1,9 @@
+{
+  "Animation": "ultimaratio:animations/bedrock/vehicle/logan_swarm.animation.json",
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/logan_swarm.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/logan_swarm.png"
+    }
+  ]
+}

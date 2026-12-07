@@ -26,27 +26,30 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The A400M vehicle hold. A vehicle near the ramp is loaded from the menu (LOAD) when the plane stands still on the
- * ground with its ramp fully open: it becomes a passenger of the plane outside SBW's seats (see A400mEntity), its crew
- * still aboard, and is driven out or para-dropped from the menu. Limits follow the real hold scaled to this model:
- * 4.6 wide, 4 high, 20 long (hold and ramp), no mass limit (user's choice); the length is the only count limit.
+ * The vehicle hold of a carrier (A400M hold, Kerax flatbed). A vehicle near the rear end is loaded from the menu (LOAD)
+ * when the carrier stands still on the ground and is ready (A400M: ramp fully open): it becomes a passenger of the
+ * carrier outside SBW's seats (see HoldVehicleEntity), its crew still aboard, and is driven out (A400M: or para-dropped)
+ * from the menu. Limits are the carrier's {@link Spec}; no mass limit (user's choice); the length is the only count limit.
  */
-public class A400mHold {
-    public static final double MAX_WIDTH = 4.6, MAX_HEIGHT = 4.0, MAX_LENGTH = 20;
-    /** The ramp end, in vehicle coordinates: vehicles come out behind it. */
-    static final double RAMP_END_Z = -15;
-    /** LOAD button range, from the ramp end. */
-    public static final double LOAD_RANGE = 16;
-    /** Hold floor height and front end, vehicle coordinates: vehicles stand nose forward from the front. */
-    static final double FLOOR_Y = 2.45, FRONT_Z = 11.5, GAP = 0.3;
+public class VehicleHold {
+    /**
+     * What a carrier takes, in its own vehicle coordinates. rampEndZ: where vehicles go in and come out behind; loadRange:
+     * LOAD button range from there; floorY and frontZ: vehicles stand nose forward from the front of the floor.
+     */
+    public record Spec(double maxWidth, double maxHeight, double maxLength, double rampEndZ, double loadRange,
+                       double floorY, double frontZ) {
+    }
 
-    private final A400mEntity plane;
+    /** Space left between two carried vehicles. */
+    static final double GAP = 0.3;
+
+    private final HoldVehicleEntity plane;
     /** Server: vehicles of saves from before they rode the plane (NBT), put back aboard on the first tick. */
     private final ListTag legacy = new ListTag();
-    /** Server: set while the hold itself takes a vehicle off the plane (A400mEvents refuses any other dismount). */
+    /** Server: set while the hold itself takes a vehicle off the plane (HoldEvents refuses any other dismount). */
     private boolean releasing;
 
-    public A400mHold(A400mEntity plane) {
+    public VehicleHold(HoldVehicleEntity plane) {
         this.plane = plane;
     }
 
@@ -56,7 +59,7 @@ public class A400mHold {
 
     /**
      * Width, height, length and front z of a vehicle from its damage OBBs (green in SBW's hitbox view; not the red
-     * collision or orange interactive boxes), vehicle frame, or null if it has none.
+     * collision or orange interactive boxes), vehicle frame; without any, from the entity's box.
      */
     public static double @Nullable [] size(VehicleEntity vehicle) {
         double[] lo = {1e9, 1e9, 1e9}, hi = {-1e9, -1e9, -1e9};
@@ -82,7 +85,12 @@ public class A400mHold {
                 }
             }
         }
-        return lo[0] > hi[0] ? null : new double[]{hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], hi[2]};
+        if (lo[0] > hi[0]) {
+            // no damage OBB (TOW, mortar, towers...): the entity's own box, as long as it is wide, centred on the origin
+            double w = vehicle.getBbWidth();
+            return new double[]{w, vehicle.getBbHeight(), w, w / 2};
+        }
+        return new double[]{hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], hi[2]};
     }
 
     /** Hold length taken, from the synced summary: the same on both sides. */
@@ -95,17 +103,17 @@ public class A400mHold {
         return l;
     }
 
-    /** Vehicles within LOAD_RANGE of the ramp end, nearest first (both sides; the menu lists them with LOAD). */
+    /** Vehicles within the load range of the rear end, nearest first (both sides; the menu lists them with LOAD). */
     public List<VehicleEntity> nearby() {
         List<VehicleEntity> list = this.plane.level().getEntitiesOfClass(VehicleEntity.class, this.plane.getBoundingBox().inflate(32),
-                v -> v != this.plane && v.isAlive() && v.getVehicle() == null && this.plane.distanceFromRamp(v) <= LOAD_RANGE);
+                v -> v != this.plane && v.isAlive() && v.getVehicle() == null && this.plane.distanceFromRamp(v) <= this.spec().loadRange());
         list.sort(Comparator.comparingDouble(this.plane::distanceFromRamp));
         return list;
     }
 
     /** Server, LOAD button: checks again what the client showed, then winches the vehicle in. */
     public void loadNearby(VehicleEntity v) {
-        if (v == this.plane || !v.isAlive() || this.plane.distanceFromRamp(v) > LOAD_RANGE + 2) {
+        if (v == this.plane || !v.isAlive() || this.plane.distanceFromRamp(v) > this.spec().loadRange() + 2) {
             return;
         }
         Component no = this.refusal(v);
@@ -119,29 +127,37 @@ public class A400mHold {
     /** Why this vehicle cannot go in (message), or null if it fits in what is left. */
     public @Nullable Component refusal(VehicleEntity v) {
         double[] size = size(v);
-        if (size == null || v instanceof A400mEntity) {
+        // a carrier that carries stays out: no vehicle riding a vehicle riding a vehicle
+        if (size == null || v instanceof HoldVehicleEntity h && !h.carried().isEmpty()) {
             return Component.translatable("msg.ultimaratio.hold.cannot_load", v.getDisplayName());
         }
-        if (size[0] > MAX_WIDTH) {
-            return Component.translatable("msg.ultimaratio.hold.too_wide", v.getDisplayName(), fmt(size[0]), fmt(MAX_WIDTH));
+        Spec spec = this.spec();
+        if (size[0] > spec.maxWidth()) {
+            return Component.translatable("msg.ultimaratio.hold.too_wide", v.getDisplayName(), fmt(size[0]), fmt(spec.maxWidth()));
         }
-        if (size[1] > MAX_HEIGHT) {
-            return Component.translatable("msg.ultimaratio.hold.too_tall", v.getDisplayName(), fmt(size[1]), fmt(MAX_HEIGHT));
+        if (size[1] > spec.maxHeight()) {
+            return Component.translatable("msg.ultimaratio.hold.too_tall", v.getDisplayName(), fmt(size[1]), fmt(spec.maxHeight()));
         }
-        if (size[2] > MAX_LENGTH - this.usedLength()) {
-            return Component.translatable("msg.ultimaratio.hold.too_long", v.getDisplayName(), fmt(size[2]), fmt(MAX_LENGTH - this.usedLength()));
+        // the gaps between vehicles take floor too (see slotZ)
+        double left = spec.maxLength() - this.usedLength() - GAP * this.plane.carried().size();
+        if (size[2] > left) {
+            return Component.translatable("msg.ultimaratio.hold.too_long", v.getDisplayName(), fmt(size[2]), fmt(Math.max(0, left)));
         }
         return null;
+    }
+
+    public Spec spec() {
+        return this.plane.holdSpec();
     }
 
     private static String fmt(double value) {
         return String.format("%.1f", value);
     }
 
-    /** Ground, nearly still, ramp fully down: vehicles can go in and out. */
+    /** Ground, nearly still, carrier ready (A400M: ramp fully down), not itself carried: vehicles can go in and out. */
     public boolean canWork() {
         return this.plane.onGround() && this.plane.getDeltaMovement().horizontalDistanceSqr() < 0.01
-                && this.plane.isRampOpen() && !this.plane.isRampMoving();
+                && this.plane.getVehicle() == null && this.plane.holdReady();
     }
 
     /** Server tick: vehicles of old saves go back aboard, as passengers. */
@@ -170,7 +186,7 @@ public class A400mHold {
 
     /** Where a carried vehicle stands, vehicle coordinates z: one behind the other from the front of the hold. */
     double slotZ(VehicleEntity vehicle) {
-        double cursor = FRONT_Z;
+        double cursor = this.spec().frontZ();
         for (VehicleEntity v : this.plane.carried()) {
             double[] size = size(v);
             double length = size == null ? 4 : size[2], front = size == null ? 2 : size[3];
@@ -182,10 +198,9 @@ public class A400mHold {
         return cursor;
     }
 
-    /** Ground, ramp fully open: vehicles drive out. In flight, ramp fully open and a parachute: they are dropped. */
+    /** In flight, A400M ramp fully open and a parachute: vehicles can be dropped. */
     public boolean canParadrop() {
-        return !this.plane.onGround() && this.plane.isRampOpen() && !this.plane.isRampMoving()
-                && this.plane.parachuteSlot() >= 0;
+        return this.plane.canParadrop();
     }
 
     /** Menu button: drive vehicle {@code index} out on the ground, or para-drop it in flight. */
@@ -220,7 +235,7 @@ public class A400mHold {
         VehicleEntity v = this.plane.carried().get(index);
         double[] size = size(v);
         double length = size == null ? 4 : size[2];
-        Vector4d at = this.plane.transformPosition(this.plane.getVehicleTransform(1F), 0, y, RAMP_END_Z - length / 2 - gap);
+        Vector4d at = this.plane.transformPosition(this.plane.getVehicleTransform(1F), 0, y, this.spec().rampEndZ() - length / 2 - gap);
         this.releasing = true;
         try {
             v.stopRiding();

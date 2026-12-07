@@ -10,8 +10,14 @@ import net.minecraft.world.level.Level;
 
 /** Rafale C: SBW aircraft flight model (like the A-10), only the landing gear clips are ours. */
 public class RafaleEntity extends VehicleEntity {
-    private static final String GEAR_UP_ANIM = "animation.rafale.gear_up";
-    private static final String GEAR_DOWN_ANIM = "animation.rafale.gear_down";
+    /** Clip names of the landing gear, in the model's animation file; the F-35A has its own. */
+    protected String gearUpAnim() {
+        return "animation.rafale.gear_up";
+    }
+
+    protected String gearDownAnim() {
+        return "animation.rafale.gear_down";
+    }
 
     /** Client-only turbine spin angle in degrees; spins faster the faster the jet flies. */
     public float reactorSpin;
@@ -24,8 +30,38 @@ public class RafaleEntity extends VehicleEntity {
     public float afterburner;
     public float afterburnerO;
 
+    /** Client-only: gear was mid-travel last tick, to play the start/loop/end sounds. */
+    private boolean gearWasMoving;
+
+    /** Client-only, 0..1: cockpit shake while the pilot holds Ctrl (afterburner) in first person. */
+    public float shake;
+
+    /** Client-only, 0..1: how far the 3pp idle loop has replaced the outside one (fades over 1 s). */
+    public float idle3pFade;
+
+    /** Gauge value under which the engine is considered stopped (about one pixel of the power ruler). */
+    private static final float ENGINE_OFF_POWER = 0.01F;
+
+    /** Client-only: last tick's engine state, to start the cockpit sound when it lights. */
+    private boolean cockpitSoundRunning;
+
     public RafaleEntity(EntityType<? extends RafaleEntity> type, Level level) {
         super(type, level);
+    }
+
+    /** Client-only: false once the power gauge has dropped to 0 (and before it has risen on ignition). */
+    public boolean engineSoundOn() {
+        return this.cockpitSoundRunning;
+    }
+
+    /** Outside loop is muted in the cockpit, where RafaleSounds plays the inside one, and when the gauge is at 0. */
+    @Override
+    public float getEngineSoundVolume() {
+        if (this.level().isClientSide() && (!this.cockpitSoundRunning
+                || com.nokosse.ultimaratio.client.RafaleSounds.inCockpit(this))) {
+            return 0F;
+        }
+        return super.getEngineSoundVolume() * (this.level().isClientSide() ? 1F - this.idle3pFade : 1F);
     }
 
     @Override
@@ -34,6 +70,24 @@ public class RafaleEntity extends VehicleEntity {
         if (!this.level().isClientSide) {
             return;
         }
+
+        this.idle3pFade = Mth.approach(this.idle3pFade,
+                com.nokosse.ultimaratio.client.RafaleSounds.idle3pActive(this) ? 1F : 0F, 0.05F);
+
+        // SBW's power only decays towards 0 (engineRunning() stays true for ages): the engine sounds count as "off" once
+        // the gauge reads 0. Hysteresis so the sounds do not flicker around the threshold.
+        float power = Math.abs(this.getPower());
+        boolean running = this.cockpitSoundRunning ? power > ENGINE_OFF_POWER : power > ENGINE_OFF_POWER * 2;
+        this.shake = Mth.approach(this.shake,
+                com.nokosse.ultimaratio.client.RafaleSounds.inCockpit(this) && this.getPower() > 1F && running
+                        ? 1F : 0F, 0.1F);
+
+        if (running && !this.cockpitSoundRunning) {
+            com.nokosse.ultimaratio.client.RafaleSounds.start(this);
+        } else if (!running && this.cockpitSoundRunning) {
+            com.nokosse.ultimaratio.client.RafaleSounds.stop(this);
+        }
+        this.cockpitSoundRunning = running;
 
         this.reactorSpinO = this.reactorSpin;
         this.reactorSpin = (this.reactorSpin + 10F + 60F * (float) this.getDeltaMovement().length()) % 360F;
@@ -50,6 +104,11 @@ public class RafaleEntity extends VehicleEntity {
         this.afterburner = Mth.approach(this.afterburner, target, target > this.afterburner ? 0.25F : 0.08F);
 
         float gearRot = this.getSynchedGearRot();
+        boolean gearMoving = com.nokosse.ultimaratio.client.RafaleSounds.gearMoving(this);
+        if (gearMoving != this.gearWasMoving) {
+            this.gearWasMoving = gearMoving;
+            com.nokosse.ultimaratio.client.RafaleSounds.gear(this, gearMoving);
+        }
         boolean up = this.getGearUp();
         boolean gearUp = (up && gearRot > 0 && gearRot < 1) || gearRot == 1f;
         boolean gearDown = (!up && gearRot > 0 && gearRot < 1) || gearRot == 0f;
@@ -60,12 +119,12 @@ public class RafaleEntity extends VehicleEntity {
             return;
         }
         if (gearUp && !this.getWasGearUp()) {
-            ctx.stopAnimation(GEAR_DOWN_ANIM, 0);
-            ctx.playAnimation(GEAR_UP_ANIM, AnimationPlayType.PLAY_ONCE_HOLD, 0);
+            ctx.stopAnimation(this.gearDownAnim(), 0);
+            ctx.playAnimation(this.gearUpAnim(), AnimationPlayType.PLAY_ONCE_HOLD, 0);
             this.setWasGearUp(true);
         } else if (gearDown && this.getWasGearUp()) {
-            ctx.stopAnimation(GEAR_UP_ANIM, 0);
-            ctx.playAnimation(GEAR_DOWN_ANIM, AnimationPlayType.PLAY_ONCE_HOLD, 0);
+            ctx.stopAnimation(this.gearUpAnim(), 0);
+            ctx.playAnimation(this.gearDownAnim(), AnimationPlayType.PLAY_ONCE_HOLD, 0);
             this.setWasGearUp(false);
         }
     }

@@ -14,7 +14,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import com.nokosse.ultimaratio.init.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -74,7 +76,7 @@ public class MambaEntity extends SpArtilleryEntity {
     private static final String LAUNCHER_PACK_ANIM = "launcher_pack";
 
     private static final int STAB_DURATION_TICKS = 200;
-    private static final int DEPLOY_DURATION_TICKS = 247;
+    private static final int DEPLOY_DURATION_TICKS = 260;
 
     private int clientPhase = PHASE_IDLE;
 
@@ -144,6 +146,24 @@ public class MambaEntity extends SpArtilleryEntity {
     /** Length of the launcher_deploy animation (and launcher_pack), in ticks. */
     protected int deployTicks() {
         return DEPLOY_DURATION_TICKS;
+    }
+
+    /** Plays over the whole deploy (stabilization + launcher), 23 s. Null: silent. */
+    @Nullable
+    protected SoundEvent deploySound() {
+        return ModSounds.SAMPT_DEPLOY.get();
+    }
+
+    /** Plays over the whole pack-up (launcher + stabilization), 23 s. Null: silent. */
+    @Nullable
+    protected SoundEvent foldSound() {
+        return ModSounds.SAMPT_FOLD.get();
+    }
+
+    private void playPhaseSound(@Nullable SoundEvent sound) {
+        if (sound != null) {
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), sound, SoundSource.NEUTRAL, 2.0F, 1.0F);
+        }
     }
 
     /**
@@ -313,6 +333,7 @@ public class MambaEntity extends SpArtilleryEntity {
 
         if (phase == PHASE_IDLE) {
             if (gunner != null && this.isImmobile()) {
+                this.playPhaseSound(this.deploySound());
                 this.setPhase(PHASE_STAB);
                 this.setPhaseTicks(this.stabTicks());
             }
@@ -375,6 +396,7 @@ public class MambaEntity extends SpArtilleryEntity {
             this.setPhaseTicks(this.stabTicks());
             return;
         }
+        this.playPhaseSound(this.foldSound());
         this.setPhase(PHASE_PACK_DEPLOY);
         this.setPhaseTicks(this.deployTicks());
     }

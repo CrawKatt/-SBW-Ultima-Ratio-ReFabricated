@@ -1,0 +1,16 @@
+{
+  "type": "superbwarfare:vehicle_assembling",
+  "category": "land",
+  "inputs": [
+    "4 #forge:storage_blocks/steel",
+    "superbwarfare:small_battery_pack",
+    "4 superbwarfare:wheel",
+    "superbwarfare:motor",
+    "ultimaratio:giraffe_1x",
+    "superbwarfare:monitor",
+    "superbwarfare:swarm_drone"
+  ],
+  "result": {
+    "entity": "ultimaratio:logan_swarm"
+  }
+}

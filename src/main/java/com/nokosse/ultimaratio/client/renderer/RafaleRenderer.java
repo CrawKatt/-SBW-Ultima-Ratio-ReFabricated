@@ -87,7 +87,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
     ) {
         super.renderCustomPart(entity, instance, poseStack, entityYaw, partialTicks, buffer, packedLight);
 
-        BakedBedrockModel baked = VehicleModelReloadListener.INSTANCE.getModel(COMMANDS_MODEL);
+        BakedBedrockModel baked = this.hasCommands() ? VehicleModelReloadListener.INSTANCE.getModel(COMMANDS_MODEL) : null;
         if (baked != null) {
             if (baked != this.commandsBaked) {
                 this.commandsBaked = baked;
@@ -123,9 +123,20 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         }
     }
 
+    /** The Rafale's separate dashboard model; the F-35A has none. */
+    protected boolean hasCommands() {
+        return true;
+    }
+
     // M88 nozzle, measured on the geo (bone frame, blocks, +Z = aft): exit plane 8.16 px behind the turbine pivot, inner radius ~5.9 px.
-    private static final float NOZZLE_Z = 0.51F;
-    private static final float NOZZLE_R = 0.36F;
+    protected float nozzleZ() {
+        return 0.51F;
+    }
+
+    protected float nozzleR() {
+        return 0.36F;
+    }
+
     private static final int SEGMENTS = 16;
     private static final int RINGS = 12;
 
@@ -151,15 +162,15 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         float w = Mth.clamp((reheat - 0.2F) / 0.8F, 0F, 1F);
         float a = Mth.clamp(reheat / 0.2F, 0F, 1F) * (0.55F + 0.45F * w);
 
-        disc(vc, m, NOZZLE_Z - 0.12F, NOZZLE_R,
+        disc(vc, m, nozzleZ() - 0.12F, nozzleR(),
                 Mth.lerp(w, 0.8F, 1F), Mth.lerp(w, 0.75F, 0.95F), Mth.lerp(w, 1F, 0.8F), a,
                 Mth.lerp(w, 0.6F, 1F), Mth.lerp(w, 0.35F, 0.55F), Mth.lerp(w, 0.9F, 0.2F), 0.6F * a);
 
         // Slow flicker so the plume breathes without strobing; full reheat is a bit more turbulent.
         float flicker = 1F - (0.04F + 0.04F * w) * (1F + Mth.sin(time * 1.9F) * 0.6F + Mth.sin(time * 5.3F) * 0.4F) * 0.5F;
         float k = (0.25F + 0.75F * reheat) * Mth.clamp(reheat / 0.2F, 0F, 1F) * speed * flicker;
-        float z0 = NOZZLE_Z - 0.2F;
-        float r = NOZZLE_R * (0.9F + 0.15F * w); // the nozzle petals open at full reheat
+        float z0 = nozzleZ() - 0.2F;
+        float r = nozzleR() * (0.9F + 0.15F * w); // the nozzle petals open at full reheat
         plume(vc, m, z0, 3.4F * k, r, 1.25F * r, 0.3F * r,
                 Mth.lerp(w, 0.45F, 1F), Mth.lerp(w, 0.3F, 0.55F), Mth.lerp(w, 0.9F, 0.25F),
                 Mth.lerp(w, 0.35F, 0.55F), 0.2F, 0.6F, 0.28F * a);
@@ -251,7 +262,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         }
     }
 
-    private void flap(VehicleModelInstance instance, String name, float degrees) {
+    protected void flap(VehicleModelInstance instance, String name, float degrees) {
         BoneState bone = instance.getBone(name);
         if (bone != null && bone.rotation != null) {
             bone.rotation.set(bone.definition().bindRotation());
