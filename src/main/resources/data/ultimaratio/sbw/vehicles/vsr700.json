@@ -203,7 +203,6 @@
       "Damage": 650,
       "ExplosionDamage": 90,
       "ExplosionRadius": 8,
-      "AddShooterDeltaMovement": true,
       "Velocity": 1.2,
       "ProjectileLife": 1200,
       "AmmoType": "superbwarfare:medium_anti_ground_missile",
