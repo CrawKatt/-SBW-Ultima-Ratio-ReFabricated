@@ -235,40 +235,9 @@ public class A400mEntity extends HoldVehicleEntity {
         super.remove(reason);
     }
 
-    /** Client-only: last tick's engine state, to start the cockpit sound when it lights. */
-    private boolean cockpitSoundRunning;
-
-    /** Gauge value under which the engines count as stopped (SBW's power only decays towards 0). */
-    private static final float ENGINE_OFF_POWER = 0.01F;
-
-    /** Client-only: false once the power gauge has dropped to 0. */
-    public boolean engineSoundOn() {
-        return this.cockpitSoundRunning;
-    }
-
-    /** Outside loop is muted in the cockpit, where RafaleSounds plays the inside one, and when the gauge is at 0. */
-    @Override
-    public float getEngineSoundVolume() {
-        if (this.level().isClientSide() && (!this.cockpitSoundRunning
-                || com.nokosse.ultimaratio.client.RafaleSounds.inCockpit(this))) {
-            return 0F;
-        }
-        return super.getEngineSoundVolume();
-    }
-
     @Override
     public void baseTick() {
         super.baseTick();
-        if (this.level().isClientSide) {
-            float power = Math.abs(this.getPower());
-            boolean running = this.cockpitSoundRunning ? power > ENGINE_OFF_POWER : power > ENGINE_OFF_POWER * 2;
-            if (running && !this.cockpitSoundRunning) {
-                com.nokosse.ultimaratio.client.RafaleSounds.startA400m(this);
-            } else if (!running && this.cockpitSoundRunning) {
-                com.nokosse.ultimaratio.client.RafaleSounds.stopA400m(this);
-            }
-            this.cockpitSoundRunning = running;
-        }
         if (!this.level().isClientSide) {
             if (this.isRampMoving()) {
                 this.entityData.set(RAMP_MOVING, this.entityData.get(RAMP_MOVING) - 1);
