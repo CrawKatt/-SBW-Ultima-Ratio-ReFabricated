@@ -15,6 +15,7 @@
     "IglaMissileMixin",
     "Agm65Mixin",
     "OwnDroneHitMixin",
+    "RemoteFireMixin",
     "SbwPilotMessagesMixin",
     "SbwStopRidingMixin",
     "VehicleEntityMixin",
