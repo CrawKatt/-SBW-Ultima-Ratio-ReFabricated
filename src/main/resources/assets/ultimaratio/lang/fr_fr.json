@@ -188,5 +188,12 @@
   "subtitles.ultimaratio.sampt_deploy": "Le SAMP/T se déploie",
   "subtitles.ultimaratio.sampt_fold": "Le SAMP/T se replie",
   "subtitles.ultimaratio.vl_mica_deploy": "Le VL MICA se déploie",
-  "subtitles.ultimaratio.vl_mica_fold": "Le VL MICA se replie"
+  "subtitles.ultimaratio.vl_mica_fold": "Le VL MICA se replie",
+  "subtitles.ultimaratio.arabel_deploy": "Le radar ARABEL se déploie",
+  "subtitles.ultimaratio.arabel_fold": "Le radar ARABEL se replie",
+  "subtitles.ultimaratio.gf300_deploy": "Le Ground Fire 300 se déploie",
+  "subtitles.ultimaratio.gf300_fold": "Le Ground Fire 300 se replie",
+  "subtitles.ultimaratio.caesar_deploy": "Le CAESAR se met en batterie",
+  "subtitles.ultimaratio.caesar_fold": "Le CAESAR sort de batterie",
+  "subtitles.ultimaratio.radar_motor": "L'antenne radar tourne"
 }

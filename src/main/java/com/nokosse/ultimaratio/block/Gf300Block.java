@@ -267,8 +267,9 @@ public class Gf300Block extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                          BlockEntityType<T> type) {
-        if (level.isClientSide || !isController(state)) return null;
-        return createTickerHelper(type, beType.get(), Gf300BlockEntity::serverTick);
+        if (!isController(state)) return null;
+        return createTickerHelper(type, beType.get(),
+                level.isClientSide ? Gf300BlockEntity::clientTick : Gf300BlockEntity::serverTick);
     }
 
     @Override

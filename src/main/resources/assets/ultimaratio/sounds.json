@@ -228,5 +228,95 @@
         "stream": true
       }
     ]
+  },
+  "arabel_deploy": {
+    "subtitle": "subtitles.ultimaratio.arabel_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:arabel_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "arabel_fold": {
+    "subtitle": "subtitles.ultimaratio.arabel_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:arabel_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "gf300_deploy": {
+    "subtitle": "subtitles.ultimaratio.gf300_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:gf300_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "gf300_fold": {
+    "subtitle": "subtitles.ultimaratio.gf300_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:gf300_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "caesar_deploy": {
+    "subtitle": "subtitles.ultimaratio.caesar_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:caesar_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "caesar_fold": {
+    "subtitle": "subtitles.ultimaratio.caesar_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:caesar_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "radar_motor_start": {
+    "subtitle": "subtitles.ultimaratio.radar_motor",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_motor_start",
+        "attenuation_distance": 32,
+        "stream": false
+      }
+    ]
+  },
+  "radar_motor_loop": {
+    "subtitle": "subtitles.ultimaratio.radar_motor",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_motor_loop",
+        "attenuation_distance": 32,
+        "stream": false
+      }
+    ]
+  },
+  "radar_motor_stop": {
+    "subtitle": "subtitles.ultimaratio.radar_motor",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_motor_stop",
+        "attenuation_distance": 32,
+        "stream": false
+      }
+    ]
   }
 }
