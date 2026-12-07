@@ -1,6 +1,8 @@
 package com.nokosse.ultimaratio.entity;
 
 import com.nokosse.ultimaratio.UltimaRatioConfig;
+import com.nokosse.ultimaratio.init.ModSounds;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
@@ -8,5 +10,15 @@ import net.minecraft.world.level.Level;
 public class SampTNgEntity extends RadarVehicleEntity {
     public SampTNgEntity(EntityType<? extends SampTNgEntity> type, Level level) {
         super(type, level, UltimaRatioConfig.SAMPT_NG_RADAR_RANGE, "deploy_radar", "fold_radar", 60);
+    }
+
+    @Override
+    protected SoundEvent deploySound() {
+        return ModSounds.GF300_DEPLOY.get();
+    }
+
+    @Override
+    protected SoundEvent foldSound() {
+        return ModSounds.GF300_FOLD.get();
     }
 }

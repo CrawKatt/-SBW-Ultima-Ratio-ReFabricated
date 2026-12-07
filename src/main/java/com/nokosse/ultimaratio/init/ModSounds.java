@@ -142,4 +142,49 @@ public class ModSounds {
             "vl_mica_fold",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "vl_mica_fold"))
     );
+
+    public static final RegistryObject<SoundEvent> ARABEL_DEPLOY = REGISTRY.register(
+            "arabel_deploy",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "arabel_deploy"))
+    );
+
+    public static final RegistryObject<SoundEvent> ARABEL_FOLD = REGISTRY.register(
+            "arabel_fold",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "arabel_fold"))
+    );
+
+    public static final RegistryObject<SoundEvent> GF300_DEPLOY = REGISTRY.register(
+            "gf300_deploy",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "gf300_deploy"))
+    );
+
+    public static final RegistryObject<SoundEvent> GF300_FOLD = REGISTRY.register(
+            "gf300_fold",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "gf300_fold"))
+    );
+
+    public static final RegistryObject<SoundEvent> CAESAR_DEPLOY = REGISTRY.register(
+            "caesar_deploy",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "caesar_deploy"))
+    );
+
+    public static final RegistryObject<SoundEvent> CAESAR_FOLD = REGISTRY.register(
+            "caesar_fold",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "caesar_fold"))
+    );
+
+    public static final RegistryObject<SoundEvent> RADAR_MOTOR_START = REGISTRY.register(
+            "radar_motor_start",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "radar_motor_start"))
+    );
+
+    public static final RegistryObject<SoundEvent> RADAR_MOTOR_LOOP = REGISTRY.register(
+            "radar_motor_loop",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "radar_motor_loop"))
+    );
+
+    public static final RegistryObject<SoundEvent> RADAR_MOTOR_STOP = REGISTRY.register(
+            "radar_motor_stop",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "radar_motor_stop"))
+    );
 }
