@@ -54,5 +54,25 @@ for bone in geo['minecraft:geometry'][0]['bones']:
 json.dump(geo, open(RES + 'models/bedrock/vehicle/mq9_reaper.geo.json', 'w'), indent=2)
 
 shutil.copy(SRC + 'mq-9-reaper.animation.json', RES + 'animations/bedrock/vehicle/mq9_reaper.animation.json')
-shutil.copy(SRC + 'MQ-9-france.png', RES + 'textures/bedrock/vehicle/mq9_reaper.png')
-print(len(geo['minecraft:geometry'][0]['bones']), 'bones imported')
+# Liveries (same air forces as the A400M): the `livery` bone maps its faces on the French name (row 4) and roundel
+# (column 0) of the user's sheet; each skin copies its own decals over those two slots. French = the sheet as is.
+LIVERY = {  # id: (skin name, name row, roundel column)
+    'vanilla': ("Armée de l'Air", 4, 0),
+    'raf': ('Royal Air Force', 2, 2),
+    'luftwaffe': ('Luftwaffe', 3, 1),
+    'ejercito_del_aire': ('Ejército del Aire', 1, 3),
+    'belgian_air_force': ('Belgian Air Force', 0, 4),
+}
+name_box = lambda row: (159, 360 + 7 * row, 213, 366 + 7 * row)
+roundel_box = lambda col: (158 + 19 * col, 395, 176 + 19 * col, 413)
+skins = []
+for prio, (sid, (label, row, col)) in enumerate(LIVERY.items(), 1):
+    tex = TEXTURE.copy()
+    tex.paste(TEXTURE.crop(name_box(row)), name_box(4)[:2])
+    tex.paste(TEXTURE.crop(roundel_box(col)), roundel_box(0)[:2])
+    assert sid != 'vanilla' or tex.tobytes() == TEXTURE.tobytes(), 'French skin must be the sheet as is'
+    file = 'mq9_reaper.png' if sid == 'vanilla' else f'mq9_reaper_{sid}.png'
+    tex.save(RES + 'textures/bedrock/vehicle/' + file)
+    skins.append({'Id': sid, 'Name': label, 'Texture': 'ultimaratio:textures/bedrock/vehicle/' + file, 'Priority': prio})
+json.dump({'Skins': skins}, open('src/main/resources/data/ultimaratio/sbw/vehicle_skins/mq9_reaper.json', 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+print(len(geo['minecraft:geometry'][0]['bones']), 'bones imported,', len(skins), 'skins')
