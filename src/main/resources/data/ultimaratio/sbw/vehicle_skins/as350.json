@@ -1,0 +1,10 @@
+{
+  "Skins": [
+    {
+      "Id": "fbi",
+      "Name": "FBI",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/as350_fbi.png",
+      "Priority": 1
+    }
+  ]
+}
