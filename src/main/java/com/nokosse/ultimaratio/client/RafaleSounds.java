@@ -3,7 +3,6 @@ package com.nokosse.ultimaratio.client;
 import com.atsuishio.superbwarfare.client.sound.VehicleSoundInstance;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
-import com.nokosse.ultimaratio.entity.A400mEntity;
 import com.nokosse.ultimaratio.entity.RafaleEntity;
 import com.nokosse.ultimaratio.init.ModSounds;
 import net.minecraft.client.Minecraft;
@@ -19,7 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 import com.nokosse.ultimaratio.UltimaRatio;
 
 /**
- * Cockpit sounds (Rafale, A400M): in first person on board, the outside loop is muted and the cockpit loop plays instead, with a
+ * Cockpit sounds (Rafale): in first person on board, the outside loop is muted and the cockpit loop plays instead, with a
  * soft airflow layer once the power gauge goes past green into orange (SBW AircraftHud: power > 1).
  */
 @Mod.EventBusSubscriber(modid = UltimaRatio.MODID, value = Dist.CLIENT)
@@ -47,27 +46,7 @@ public final class RafaleSounds {
         sounds.play(new Cockpit(ModSounds.RAFALE_IDLE_3P.get(), rafale, Mode.IDLE_3P));
     }
 
-    /** A400M: the cockpit loop (power above idle) and the idle one, crossfaded over 1 s. */
-    public static void startA400m(VehicleEntity vehicle) {
-        var sounds = Minecraft.getInstance().getSoundManager();
-        sounds.play(new Cockpit(ModSounds.A400M_ENGINE_INTERIOR.get(), vehicle, Mode.LOAD));
-        sounds.play(new Cockpit(ModSounds.A400M_ENGINE_IDLE_INTERIOR.get(), vehicle, Mode.IDLE));
-    }
-
-    /** A400M engine off (gauge at 0): shutdown sound in third person only. */
-    public static void stopA400m(VehicleEntity vehicle) {
-        var mc = Minecraft.getInstance();
-        if (mc.player == null || mc.player.getVehicle() != vehicle || inCockpit(vehicle)) {
-            return;
-        }
-        mc.getSoundManager().play(new EntityBoundSoundInstance(ModSounds.A400M_ENGINE_STOP_3P.get(), SoundSource.AMBIENT,
-                1F, 1F, vehicle, vehicle.getRandom().nextLong()));
-    }
-
-    /** shortcut: "idle" = gauge under 30 %, no real idle state in SBW; tune if it feels off. */
-    private static final float IDLE_POWER = 0.3F;
-
-    private enum Mode { COCKPIT, AIR, AFTERBURNER_3P, IDLE_3P, LOAD, IDLE }
+    private enum Mode { COCKPIT, AIR, AFTERBURNER_3P, IDLE_3P }
 
     /** On board in third person, engine on and off the ground: the base loop is the 3pp idle one. */
     public static boolean idle3pActive(RafaleEntity rafale) {
@@ -158,12 +137,12 @@ public final class RafaleSounds {
             this.mode = mode;
         }
 
-        /** Cockpit layers sit on the listener: the A400M is 45 blocks long, its seats are far from its origin. */
+        /** Cockpit layers sit on the listener, not on the jet's origin. */
         @Override
         public void tick() {
             super.tick();
             var player = Minecraft.getInstance().player;
-            if (player != null && (this.mode == Mode.COCKPIT || this.mode == Mode.AIR || this.mode == Mode.LOAD || this.mode == Mode.IDLE)) {
+            if (player != null && (this.mode == Mode.COCKPIT || this.mode == Mode.AIR)) {
                 this.x = player.getX();
                 this.y = player.getY();
                 this.z = player.getZ();
@@ -177,8 +156,7 @@ public final class RafaleSounds {
 
         @Override
         protected boolean canPlay(VehicleEntity vehicle) {
-            return vehicle instanceof RafaleEntity rafale ? rafale.engineSoundOn()
-                    : vehicle instanceof A400mEntity a400m ? a400m.engineSoundOn() : vehicle.engineRunning();
+            return vehicle instanceof RafaleEntity rafale ? rafale.engineSoundOn() : vehicle.engineRunning();
         }
 
         @Override
@@ -195,11 +173,6 @@ public final class RafaleSounds {
                 case AIR:
                     this.fade = Mth.approach(this.fade, cockpit && vehicle.getPower() > 1F ? 1F : 0F, AIR_FADE);
                     return this.fade * AIR_VOLUME;
-                case LOAD:
-                case IDLE:
-                    boolean idle = Math.abs(vehicle.getPower()) < IDLE_POWER;
-                    this.fade = Mth.approach(this.fade, cockpit && idle == (this.mode == Mode.IDLE) ? 1F : 0F, 0.05F);
-                    return this.fade;
                 case IDLE_3P:
                     return ((RafaleEntity) vehicle).idle3pFade;
                 default: // AFTERBURNER_3P: on board in third person, Ctrl held

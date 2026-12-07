@@ -78,16 +78,6 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_air_interior"))
     );
 
-    public static final RegistryObject<SoundEvent> A400M_ENGINE = REGISTRY.register(
-            "a400m_engine",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "a400m_engine"))
-    );
-
-    public static final RegistryObject<SoundEvent> A400M_ENGINE_INTERIOR = REGISTRY.register(
-            "a400m_engine_interior",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "a400m_engine_interior"))
-    );
-
     public static final RegistryObject<SoundEvent> RAFALE_AFTERBURNER_3P = REGISTRY.register(
             "rafale_afterburner_3p",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_afterburner_3p"))
@@ -121,16 +111,6 @@ public class ModSounds {
     public static final RegistryObject<SoundEvent> RAFALE_GEAR_LOOP = REGISTRY.register(
             "rafale_gear_loop",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_gear_loop"))
-    );
-
-    public static final RegistryObject<SoundEvent> A400M_ENGINE_STOP_3P = REGISTRY.register(
-            "a400m_engine_stop_3p",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "a400m_engine_stop_3p"))
-    );
-
-    public static final RegistryObject<SoundEvent> A400M_ENGINE_IDLE_INTERIOR = REGISTRY.register(
-            "a400m_engine_idle_interior",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "a400m_engine_idle_interior"))
     );
 
     public static final RegistryObject<SoundEvent> VL_MICA_DEPLOY = REGISTRY.register(
