@@ -5,7 +5,7 @@ import com.atsuishio.superbwarfare.client.renderer.entity.GeoVehicleRenderer;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.nokosse.ultimaratio.entity.A400mEntity;
+import com.nokosse.ultimaratio.entity.HoldVehicleEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +27,7 @@ public abstract class HoldRotorsMixin {
     @Inject(method = "transformCustomModelPart", at = @At("TAIL"))
     private void ultimaratio$hideRotors(VehicleEntity entity, VehicleModelInstance instance, PoseStack poseStack,
                                         float entityYaw, float partialTicks, CallbackInfo ci) {
-        if (entity.getVehicle() instanceof A400mEntity) {
+        if (entity.getVehicle() instanceof HoldVehicleEntity) {
             ultimaratio$show(instance, false);
             this.ultimaratio$hidden = instance;
         }

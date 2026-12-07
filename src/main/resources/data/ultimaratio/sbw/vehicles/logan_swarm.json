@@ -1,0 +1,424 @@
+{
+  "MaxHealth": 180,
+  "MaxEnergy": 10000000,
+  "UpStep": 1.1,
+  "OBB": [
+    {
+      "Part": "Collision",
+      "Size": [
+        1.089,
+        0.5726,
+        2.5517
+      ],
+      "Position": [
+        0.0,
+        0.5726,
+        0.0094
+      ]
+    },
+    {
+      "Size": [
+        1.089,
+        0.4362,
+        2.5517
+      ],
+      "Position": [
+        0.0,
+        0.7089,
+        0.0094
+      ]
+    },
+    {
+      "Size": [
+        1.089,
+        0.3849,
+        1.4009
+      ],
+      "Position": [
+        0.0,
+        1.53,
+        -0.3909
+      ]
+    },
+    {
+      "Size": [
+        1.089,
+        0.1796,
+        0.3753
+      ],
+      "Position": [
+        0.0,
+        1.3248,
+        -2.1671
+      ]
+    },
+    {
+      "Size": [
+        1.089,
+        0.1026,
+        0.3753
+      ],
+      "Position": [
+        0.0,
+        1.2478,
+        1.3853
+      ]
+    },
+    {
+      "Size": [
+        0.3734,
+        0.315,
+        0.28
+      ],
+      "Position": [
+        0.0,
+        2.115,
+        -0.63
+      ]
+    },
+    {
+      "Size": [
+        0.1101,
+        0.1512,
+        0.1101
+      ],
+      "Position": [
+        -0.5669,
+        1.9164,
+        0.2622
+      ]
+    },
+    {
+      "Part": "MainEngine",
+      "Size": [
+        0.4808,
+        0.2404,
+        0.359
+      ],
+      "Position": [
+        0.0,
+        0.8005,
+        1.959
+      ]
+    },
+    {
+      "Part": "WheelLeft",
+      "Size": [
+        0.1603,
+        0.3614,
+        0.3614
+      ],
+      "Position": [
+        0.8748,
+        0.3614,
+        1.6802
+      ]
+    },
+    {
+      "Part": "WheelRight",
+      "Size": [
+        0.1603,
+        0.3614,
+        0.3614
+      ],
+      "Position": [
+        -0.8748,
+        0.3614,
+        1.6802
+      ]
+    },
+    {
+      "Part": "WheelLeft",
+      "Size": [
+        0.1603,
+        0.3614,
+        0.3614
+      ],
+      "Position": [
+        0.8748,
+        0.3614,
+        -1.5248
+      ]
+    },
+    {
+      "Part": "WheelRight",
+      "Size": [
+        0.1603,
+        0.3614,
+        0.3614
+      ],
+      "Position": [
+        -0.8748,
+        0.3614,
+        -1.5248
+      ]
+    }
+  ],
+  "Seats": [
+    {
+      "IsEnclosed": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0.4296,
+        -0.2733,
+        0.0791
+      ],
+      "RotateWithVehicle": true,
+      "MinPitch": -60,
+      "MaxPitch": 60,
+      "MinYaw": -95,
+      "MaxYaw": 95,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          1.589,
+          0.1,
+          0.0791
+        ]
+      }
+    },
+    {
+      "IsEnclosed": true,
+      "Transform": "Vehicle",
+      "Position": [
+        -0.4296,
+        -0.2733,
+        0.0791
+      ],
+      "RotateWithVehicle": true,
+      "MinPitch": -30,
+      "MaxPitch": 85,
+      "MinYaw": -180,
+      "MaxYaw": 180,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -1.589,
+          0.1,
+          0.0791
+        ]
+      },
+      "Weapons": [
+        "SwarmDrone"
+      ],
+      "HasThermalImaging": true,
+      "CameraPos": {
+        "Transform": "WeaponStationBarrel",
+        "Position": [
+          0.0,
+          0.0,
+          0.15
+        ],
+        "UseFixedCameraPos": true,
+        "ZoomPosition": [
+          0.0,
+          0.0,
+          0.15
+        ],
+        "Direction": "WeaponStationBarrel"
+      }
+    }
+  ],
+  "Mass": 2,
+  "TowForceFactor": 1.0,
+  "DamageModifiers": [
+    "All - 2",
+    "minecraft:lava + 2",
+    "All * 0.6",
+    "minecraft:arrow * 0.2",
+    "minecraft:trident * 0.4",
+    "minecraft:mob_attack * 0.4",
+    "minecraft:mob_attack_no_aggro * 0.4",
+    "minecraft:mob_projectile * 0.4",
+    "minecraft:player_attack * 0.4",
+    "minecraft:lava * 4",
+    "@minecraft:tnt * 3",
+    "@minecraft:tnt_minecart * 3",
+    "minecraft:explosion * 5",
+    "minecraft:player_explosion * 5",
+    "superbwarfare:projectile_hit * 1.1",
+    "superbwarfare:grapeshot_hit * 0.8",
+    "@#superbwarfare:aerial_bomb * 2",
+    "#superbwarfare:projectile * 0.4",
+    "#superbwarfare:projectile_absolute * 0.6",
+    "superbwarfare:vehicle_strike * 1.4",
+    "@superbwarfare:cannon_shell * 1.3",
+    "@superbwarfare:small_cannon_shell * 1.3",
+    "@superbwarfare:gun_grenade * 3",
+    "@superbwarfare:rgo_grenade * 6",
+    "@superbwarfare:hand_grenade * 5",
+    "@superbwarfare:c4 * 2",
+    "@superbwarfare:mortar_shell * 4",
+    "@#superbwarfare:aa_missile * 1.5",
+    "$entity.getSourceAngle(source, 0.25) * damage"
+  ],
+  "HUDColor": "0x00ff66",
+  "EngineType": "Wheel",
+  "EngineInfo": {
+    "Buoyancy": 0,
+    "EnergyCostRate": 32,
+    "WheelRotSpeed": 1.1,
+    "WheelDifferential": 0.5,
+    "MaxForwardSpeedRate": 1.35,
+    "MaxBackwardSpeedRate": 0.8,
+    "Increment": 0.024,
+    "Decrement": 0.012,
+    "SteeringSpeed": 0.075,
+    "EngineSoundVolume": 0.6
+  },
+  "EngineSound": "superbwarfare:sodayo_pick_up_engine",
+  "HornSound": "superbwarfare:car_horn",
+  "ThirdPersonCameraPos": [
+    0,
+    1.2,
+    4.5
+  ],
+  "RotateOffsetHeight": 1.4,
+  "VehicleIcon": "superbwarfare:textures/vehicle_icon/sodayo_pick_up_icon.png",
+  "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",
+  "VehicleContainerType": "Small",
+  "Type": "Car",
+  "CollisionLevel": {
+    "Level": 2,
+    "PowerLimits": [
+      [
+        0,
+        0,
+        true
+      ],
+      [
+        0,
+        0,
+        true
+      ]
+    ]
+  },
+  "DestroyInfo": {
+    "ExplosionDamage": 40,
+    "ExplosionRadius": 5
+  },
+  "HudType": "@Land",
+  "TerrainCompat": [
+    [
+      0.8748,
+      0,
+      1.6802
+    ],
+    [
+      -0.8748,
+      0,
+      1.6802
+    ],
+    [
+      0.8748,
+      0,
+      -1.5248
+    ],
+    [
+      -0.8748,
+      0,
+      -1.5248
+    ]
+  ],
+  "TerrainCompatRotateRate": 1.5,
+  "InertiaRotateRate": 0.6,
+  "PassengerWeaponStationTurnSpeed": [
+    20,
+    20
+  ],
+  "PassengerWeaponStationPitchRange": [
+    -30,
+    85
+  ],
+  "Weapons": {
+    "SwarmDrone": {
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/swarm_drone.png",
+      "DefaultFireMode": "Semi",
+      "AvailableFireModes": [
+        "Semi"
+      ],
+      "Spread": 0.3,
+      "Magazine": 1,
+      "EmptyReloadTime": 200,
+      "DefaultZoom": 2,
+      "CrosshairColor": "0x00ff66",
+      "Projectile": "superbwarfare:swarm_drone",
+      "ProjectileLife": 600,
+      "RPM": 60,
+      "ExplosionDamage": 150,
+      "ExplosionRadius": 5,
+      "Velocity": 2,
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "Positions": [
+          [
+            0.5712,
+            1.8674,
+            -0.7769
+          ]
+        ],
+        "Directions": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "ShootPositionForHud": [
+          -0.5744,
+          1.9995,
+          0.2813
+        ],
+        "ViewDirection": "Passenger"
+      },
+      "SeekWeaponInfo": {
+        "SeekDirection": "Passenger",
+        "CanGuidedByRadar": false,
+        "AffectedByStealthTarget": false,
+        "SeekRange": 384,
+        "SeekAngle": 20,
+        "SeekTime": 10,
+        "OnlyLockEntity": true
+      },
+      "AmmoType": [
+        {
+          "Ammo": "superbwarfare:swarm_drone",
+          "ShouldUnload": false
+        },
+        {
+          "Ammo": "superbwarfare:swarm_drone",
+          "ShouldUnload": false,
+          "Override": {
+            "SeekWeaponInfo": {
+              "SeekDirection": "Passenger",
+              "SeekRange": 384,
+              "SeekAngle": 20,
+              "SeekTime": 10,
+              "OnlyLockBlock": true
+            }
+          }
+        }
+      ],
+      "Crosshair": "@VehicleCommonMissile",
+      "CrosshairZooming": "@VehicleCommonSeekMissile",
+      "Name": "weapon.superbwarfare.swarm_drone",
+      "SoundInfo": {
+        "Fire1P": "superbwarfare:yx_100_swarm_drone_release",
+        "Fire3P": "superbwarfare:yx_100_swarm_drone_release",
+        "VehicleReload3p": "superbwarfare:missile_reload",
+        "VehicleReloadSoundTime": 7
+      },
+      "SoundRadius": 4
+    }
+  },
+  "PassengerWeaponStationPos": [
+    -0.5744,
+    1.8753,
+    0.2813
+  ],
+  "PassengerWeaponStationBarrelPos": [
+    0.0,
+    0.1242,
+    0.0
+  ]
+}

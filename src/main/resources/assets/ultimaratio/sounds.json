@@ -57,5 +57,176 @@
         "stream": false
       }
     ]
+  },
+  "sampt_deploy": {
+    "subtitle": "subtitles.ultimaratio.sampt_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:sampt_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "sampt_fold": {
+    "subtitle": "subtitles.ultimaratio.sampt_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:sampt_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "rafale_engine": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine",
+        "attenuation_distance": 768,
+        "stream": true
+      }
+    ]
+  },
+  "rafale_engine_start": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_start",
+        "attenuation_distance": 256,
+        "stream": true
+      }
+    ]
+  },
+  "rafale_engine_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rafale_engine_stop_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_stop_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rafale_air_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_air_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "a400m_engine": {
+    "sounds": [
+      {
+        "name": "ultimaratio:a400m_engine",
+        "attenuation_distance": 768,
+        "stream": true
+      }
+    ]
+  },
+  "a400m_engine_stop_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:a400m_engine_stop_3p",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "a400m_engine_idle_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:a400m_engine_idle_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "a400m_engine_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:a400m_engine_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rafale_afterburner_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_afterburner_3p",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_idle_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_idle_3p",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_engine_start_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_start_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rafale_engine_stop_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_stop_3p",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_afterburner_3p_top": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_afterburner_3p_top",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_gear_start": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_gear_start",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "rafale_gear_loop": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_gear_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "vl_mica_deploy": {
+    "subtitle": "subtitles.ultimaratio.vl_mica_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:vl_mica_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "vl_mica_fold": {
+    "subtitle": "subtitles.ultimaratio.vl_mica_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:vl_mica_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
   }
 }

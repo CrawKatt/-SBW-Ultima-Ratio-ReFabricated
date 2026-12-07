@@ -678,6 +678,8 @@
   "AllowFreeCam": true,
   "HasDecoy": true,
   "SmokeDecoy": false,
+  "DecoyMagazineSize": 16,
+  "DecoyReloadTime": 300,
   "SendHitParticles": false,
   "DamageModifiers": [
     "All - 7",
@@ -730,7 +732,7 @@
     "LiftSpeed": 1,
     "SpeedRate": 2.1,
     "GearRotateAngle": 85,
-    "EngineStartSound": "superbwarfare:a_10a_engine_start",
+    "EngineStartSound": "ultimaratio:rafale_engine_start",
     "EngineSoundVolume": 0.8
   },
   "TerrainCompat": [
@@ -750,5 +752,5 @@
       -1.1
     ]
   ],
-  "EngineSound": "superbwarfare:a_10a_engine"
+  "EngineSound": "ultimaratio:rafale_engine"
 }

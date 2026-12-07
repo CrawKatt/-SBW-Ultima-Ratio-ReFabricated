@@ -45,8 +45,13 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
 
     protected RadarVehicleEntity(EntityType<? extends RadarVehicleEntity> type, Level level, ForgeConfigSpec.DoubleValue range,
                                  String deployAnim, String foldAnim, int deployAnimTicks) {
+        this(type, level, new MobileRadar(range), deployAnim, foldAnim, deployAnimTicks);
+    }
+
+    RadarVehicleEntity(EntityType<? extends RadarVehicleEntity> type, Level level, MobileRadar radar,
+                       String deployAnim, String foldAnim, int deployAnimTicks) {
         super(type, level);
-        this.mobileRadar = new MobileRadar(range);
+        this.mobileRadar = radar;
         this.deployAnim = deployAnim;
         this.foldAnim = foldAnim;
         this.deployAnimTicks = deployAnimTicks;

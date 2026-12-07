@@ -1,0 +1,9 @@
+{
+  "Animation": "ultimaratio:animations/bedrock/vehicle/f35a.animation.json",
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/f35a.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/f35a.png"
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationContext;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance;
 import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.nokosse.ultimaratio.init.ModSounds;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
@@ -28,6 +30,17 @@ public class VlMicaEntity extends MambaEntity {
     @Override
     protected int deployTicks() {
         return 80;
+    }
+
+    /** FCP turret motor (tools/mica_sounds.py): 7 s, one run per stabilizer / hook-lift movement of the animation. */
+    @Override
+    protected SoundEvent deploySound() {
+        return ModSounds.VL_MICA_DEPLOY.get();
+    }
+
+    @Override
+    protected SoundEvent foldSound() {
+        return ModSounds.VL_MICA_FOLD.get();
     }
 
     @Override
