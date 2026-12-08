@@ -13,6 +13,7 @@ public final class UltimaRatioConfig {
     public static final ForgeConfigSpec.DoubleValue SAMPT_NG_RADAR_RANGE;
     public static final ForgeConfigSpec.DoubleValue ARABEL_RADAR_RANGE;
     public static final ForgeConfigSpec.BooleanValue REALISTIC_RADAR;
+    public static final ForgeConfigSpec.DoubleValue JET_CANNON_AIR_MULTIPLIER;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -47,6 +48,12 @@ public final class UltimaRatioConfig {
                         "GM400 / GF300 aircraft, missiles and big flying mobs; Giraffe 1X also small flyers (drones, bats, phantoms, elytra);",
                         "GO12 everything on the ground or the water, nothing airborne.")
                 .define("realisticRadar", false);
+        JET_CANNON_AIR_MULTIPLIER = b
+                .comment("Damage multiplier of an airplane's cannon against another airplane (any mod), for gun dogfights.",
+                        "Nothing else changes: ground vehicles, helicopters and troops take the usual damage. 1 = off.",
+                        "At 3, a 400 health jet goes down in about 19 hits of the Rafale's or F-35A's cannon instead of 55.",
+                        "Read by the server: on a multiplayer server, set it there.")
+                .defineInRange("jetCannonAirDamageMultiplier", 3.0, 0.0, 100.0);
         SPEC = b.build();
     }
 
