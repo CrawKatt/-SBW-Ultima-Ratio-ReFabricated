@@ -19,6 +19,7 @@
     "SbwPilotMessagesMixin",
     "SbwStopRidingMixin",
     "VehicleEntityMixin",
+    "JetCannonDamageMixin",
     "RadarScannerMixin",
     "VssServerViewMixin",
     "DistantPlayersViewMixin",
