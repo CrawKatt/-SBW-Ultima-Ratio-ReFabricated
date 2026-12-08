@@ -195,5 +195,8 @@
   "subtitles.ultimaratio.gf300_fold": "Le Ground Fire 300 se replie",
   "subtitles.ultimaratio.caesar_deploy": "Le CAESAR se met en batterie",
   "subtitles.ultimaratio.caesar_fold": "Le CAESAR sort de batterie",
-  "subtitles.ultimaratio.radar_motor": "L'antenne radar tourne"
+  "subtitles.ultimaratio.radar_motor": "L'antenne radar tourne",
+  "gui.ultimaratio.radar.hud": "Radar 3PP",
+  "gui.ultimaratio.radar.on": "Activer le radar",
+  "gui.ultimaratio.radar.off": "Désactiver le radar"
 }
