@@ -195,5 +195,8 @@
   "subtitles.ultimaratio.gf300_fold": "Ground Fire 300 folds",
   "subtitles.ultimaratio.caesar_deploy": "CAESAR deploys its spade",
   "subtitles.ultimaratio.caesar_fold": "CAESAR packs up",
-  "subtitles.ultimaratio.radar_motor": "Radar antenna turns"
+  "subtitles.ultimaratio.radar_motor": "Radar antenna turns",
+  "gui.ultimaratio.radar.hud": "3rd person radar",
+  "gui.ultimaratio.radar.on": "Radar on",
+  "gui.ultimaratio.radar.off": "Radar off"
 }

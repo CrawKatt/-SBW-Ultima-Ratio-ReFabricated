@@ -16,11 +16,24 @@ SRC = 'C:/Users/Administrator/Downloads/'
 RES = 'src/main/resources/'
 RENAME = {'reactor_left_rotation': 'move_reactor_left_rotation',
           'flap_left': 'move_wingLR', 'flap_right': 'move_wingRR',            # RafaleRenderer's flaperon channels
-          'VBFlapLeft': 'move_rudderL', 'VBFlapRight': 'move_rudderR'}       # F35Renderer
+          'VBFlapLeft': 'move_rudderL', 'VBFlapRight': 'move_rudderR',       # F35Renderer
+          'radar_display': 'move_radar_display'}                              # live radar picture (RafaleRenderer)
 
 geo = json.load(open(SRC + 'f35a.geo.json'))
 g = geo['minecraft:geometry'][0]
 hitbox = next(b for b in g['bones'] if b['name'] == 'hitbox')
+# the pilot sees the screen's south face: map it to a whole texture, the game draws the radar picture there
+display = next(b for b in g['bones'] if b['name'] == 'radar_display')
+if not display.get('cubes'):  # an export left the flat square in the parent bone: take it back (parent has no rotation)
+    parent = next(b for b in g['bones'] if b['name'] == display['parent'])
+    flat = [c for c in parent['cubes'] if c['size'][2] == 0 and c['size'][0] == c['size'][1]]
+    assert len(flat) == 1 and not parent.get('rotation'), 'put the screen square inside the radar_display bone'
+    parent['cubes'].remove(flat[0])
+    display['cubes'] = flat
+screen, = display['cubes']
+size = [g['description']['texture_width'], g['description']['texture_height']]
+screen['uv'] = {face: {'uv': [0, 0], 'uv_size': size if face == 'south' else [0, 0]}
+                for face in ('north', 'east', 'south', 'west', 'up', 'down')}
 assert not any(b.get('parent') == 'hitbox' for b in g['bones']), 'unexpected hitbox child bone'
 for b in g['bones']:
     b['name'] = RENAME.get(b['name'], b['name'])

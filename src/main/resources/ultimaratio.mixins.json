@@ -19,6 +19,7 @@
     "SbwPilotMessagesMixin",
     "SbwStopRidingMixin",
     "VehicleEntityMixin",
+    "FighterRadarVehicleMixin",
     "JetCannonDamageMixin",
     "RadarScannerMixin",
     "VssServerViewMixin",
@@ -44,7 +45,8 @@
     "VssClientViewMixin",
     "HoldRotorsMixin",
     "SkinScreenPagingMixin",
-    "SkinDefaultNameMixin"
+    "SkinDefaultNameMixin",
+    "OptionsAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

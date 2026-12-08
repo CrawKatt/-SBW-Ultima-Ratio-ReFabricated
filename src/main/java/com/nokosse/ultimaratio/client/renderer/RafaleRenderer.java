@@ -10,7 +10,10 @@ import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.Bake
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.nokosse.ultimaratio.client.FighterRadarClient;
 import com.nokosse.ultimaratio.entity.RafaleEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -27,6 +30,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
             new ResourceLocation("ultimaratio", "textures/bedrock/vehicle/rafale_commands.png");
 
     private static final String GLASS_BONE = "move_translucent";
+    private static final String RADAR_BONE = "move_radar_display";
 
     private BakedBedrockModel commandsBaked;
     private BakedModelInstance commandsInstance;
@@ -49,6 +53,8 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         if (glass != null) {
             glass.visible = false;
         }
+        // the F-35A's screen is part of its airframe model: radarScreen draws it, with the radar's texture
+        this.hideBone(instance, RADAR_BONE);
 
         if (entity.isWreck()) {
             return;
@@ -96,6 +102,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
             // Same pose stack as the airframe (vehicle axis + scale), so it sits exactly where it was in the Rafale model.
             this.commandsInstance.resetPose();
             this.hideBone(this.commandsInstance, GLASS_BONE);
+            this.hideBone(this.commandsInstance, RADAR_BONE);
             this.commandsInstance.renderToBuffer(
                     poseStack,
                     buffer,
@@ -104,7 +111,10 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
                     packedLight,
                     OverlayTexture.NO_OVERLAY
             );
+            this.radarScreen(entity, this.commandsInstance, poseStack, buffer);
         }
+
+        this.radarScreen(entity, instance, poseStack, buffer);
 
         // Glass and HUD planes last, in a translucent pass that does not write depth.
         this.glass(instance, this.getTextureLocation(entity), poseStack, buffer, packedLight);
@@ -225,6 +235,27 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
             COS[i] = Mth.cos(i * Mth.TWO_PI / SEGMENTS);
             SIN[i] = Mth.sin(i * Mth.TWO_PI / SEGMENTS);
         }
+    }
+
+    /** The live radar picture, full bright, only on the jet this client sits in. */
+    private void radarScreen(RafaleEntity entity, BakedModelInstance instance, PoseStack poseStack, MultiBufferSource buffer) {
+        BoneState bone = instance.getBone(RADAR_BONE);
+        var player = Minecraft.getInstance().player;
+        if (bone == null || player == null || entity.getFirstPassenger() != player) {
+            return;
+        }
+        bone.visible = true;
+        instance.renderSingleBonePass(
+                poseStack,
+                instance.getIndex(RADAR_BONE),
+                buffer.getBuffer(UrRenderTypes.SCREEN.apply(FighterRadarClient.texture())),
+                LightTexture.FULL_BRIGHT,
+                OverlayTexture.NO_OVERLAY,
+                1F, 1F, 1F, 1F,
+                true,
+                false
+        );
+        bone.visible = false;
     }
 
     private void hideBone(BakedModelInstance instance, String name) {
