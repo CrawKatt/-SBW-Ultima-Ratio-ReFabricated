@@ -2,6 +2,7 @@ package com.nokosse.ultimaratio.entity;
 
 import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.data.vehicle.DefaultVehicleData;
+import com.atsuishio.superbwarfare.tools.ServerSyncedEntityHandler;
 import com.nokosse.ultimaratio.inventory.F35Menu;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,6 +22,7 @@ public class F35Entity extends RafaleEntity {
 
     /** Client-only: bays were open last tick. */
     private boolean bayWasOpen;
+    private boolean registeringRadarEntry;
 
     public F35Entity(EntityType<? extends F35Entity> type, Level level) {
         super(type, level);
@@ -42,15 +44,13 @@ public class F35Entity extends RafaleEntity {
     }
 
     /**
-     * Radar stealth. SBW scales the range at which radars (tactical map included) and seekers detect a vehicle by
-     * TrackDistanceMultiply; 0 makes it invisible to enemies and neutrals, while allies still get it through the team sync.
-     * Only with the gear fully up and the bays closed; the multiplier is per entity (VehicleData caches one copy each), so setting it here is safe.
+     * Radar stealth. SBW uses TrackDistanceMultiply both for radars (tactical map included) and for seeker locks; only radars
+     * must lose the F-35, so it is 0 only while the radar entry is being registered (see baseTick) and untouched otherwise.
      */
     @Override
     public DefaultVehicleData computed() {
         DefaultVehicleData data = super.computed();
-        // computed() is already called from the constructor (defineSynchedData -> getMaxHealth), before the gear data exists
-        data.trackDistanceMultiply = this.isInitialized() && this.getSynchedGearRot() >= 1F && !this.bayOpen() ? 0.0 : 1.0;
+        data.trackDistanceMultiply = this.registeringRadarEntry ? 0.0 : 1.0;
         return data;
     }
 
@@ -63,6 +63,12 @@ public class F35Entity extends RafaleEntity {
     public void baseTick() {
         super.baseTick();
         if (!this.level().isClientSide) {
+            // super.baseTick() just registered a visible radar entry: overwrite it in the same tick, gear up and bays closed
+            if (this.isAlive() && !(this.onGround() && this.isWreck()) && this.getSynchedGearRot() >= 1F && !this.bayOpen()) {
+                this.registeringRadarEntry = true;
+                ServerSyncedEntityHandler.register(this);
+                this.registeringRadarEntry = false;
+            }
             return;
         }
         var anim = this.getAnim();
