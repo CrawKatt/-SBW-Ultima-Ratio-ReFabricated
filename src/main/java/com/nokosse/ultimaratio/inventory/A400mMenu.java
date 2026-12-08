@@ -14,11 +14,9 @@ import org.jetbrains.annotations.NotNull;
  * SBW's "Huge" vehicle menu (same 6 x 17 hold, same layout) plus the A400M airdrop panel to the left of the player
  * inventory (3 x 3 cargo grid) and the vehicle hold panel to the right. Buttons go through vanilla's container button packet.
  */
-public class A400mMenu extends AbstractVehicleContainerMenu {
+public class A400mMenu extends AbstractVehicleContainerMenu implements HoldMenu {
     public static final int BUTTON_DROP = 0;
     public static final int BUTTON_RAMP = 1;
-    /** BUTTON_UNLOAD + i drives hold vehicle i out (or drops it); the hold checks i. */
-    public static final int BUTTON_UNLOAD = 2;
     /**
      * Airdrop panel, relative to the player inventory's left edge like every slot here: x -69..-3, y 134..218 (2 px
      * clear of the hold, the left edge and the player inventory). 3 x 3 cargo grid, then the DROP button.
@@ -32,6 +30,11 @@ public class A400mMenu extends AbstractVehicleContainerMenu {
                 this.addSlot(new Slot(a400m.airdrop, i, GRID_X + i % 3 * 18, GRID_Y + i / 3 * 18));
             }
         }
+    }
+
+    @Override
+    public A400mEntity carrier() {
+        return this.a400m();
     }
 
     public A400mEntity a400m() {

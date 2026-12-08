@@ -30,7 +30,6 @@
     "minecraft": "~${minecraft_version}",
     "java": ">=17",
     "superbwarfare": ">=1.20.1-0.8.9",
-    "geckolib": ">=${geckolib_version}",
     "forgeconfigapiport": ">=${forgeconfigapiport_version}",
     "team_reborn_energy": ">=${energy_version}",
     "extensibleenums": ">=${extensibleenums_version}",

@@ -97,6 +97,13 @@ repositories {
         }
     }
     maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content {
+            includeGroup 'mezz.jei'
+        }
+    }
+    maven {
         name = 'Fuzs Mod Resources'
         url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
         content {
@@ -137,9 +144,9 @@ dependencies {
     localRuntime "org.apache.bcel:bcel:${bcel_version}"
     localRuntime "org.apache.commons:commons-math3:${commons_math3_version}"
 
-    // Distant Horizons (LaserTrace): optional for players, loaded in runClient to test it; never bundled
+    // Distant Horizons (LaserTrace): optional for players; add modLocalRuntime back to test it in runClient
     modCompileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
-    modLocalRuntime "maven.modrinth:distanthorizons:${distanthorizons_version}"
+    modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
 }
 
 processResources {

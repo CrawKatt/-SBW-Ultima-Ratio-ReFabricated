@@ -19,5 +19,7 @@ public class UltimaRatioClient implements ClientModInitializer {
         VsrClientEvents.register();
         UrContainerIcon.register();
         A400mClientEvents.register();
+        RafaleCameraShake.register();
+        RafaleSounds.register();
     }
 }

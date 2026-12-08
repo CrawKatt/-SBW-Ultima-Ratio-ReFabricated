@@ -57,5 +57,233 @@
         "stream": false
       }
     ]
+  },
+  "sampt_deploy": {
+    "subtitle": "subtitles.ultimaratio.sampt_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:sampt_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "sampt_fold": {
+    "subtitle": "subtitles.ultimaratio.sampt_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:sampt_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "rafale_engine": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine",
+        "attenuation_distance": 768,
+        "stream": true
+      }
+    ]
+  },
+  "rafale_engine_start": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_start",
+        "attenuation_distance": 256,
+        "stream": true
+      }
+    ]
+  },
+  "rafale_engine_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rafale_engine_stop_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_stop_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rafale_air_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_air_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rafale_afterburner_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_afterburner_3p",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_idle_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_idle_3p",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_engine_start_interior": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_start_interior",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rafale_engine_stop_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_engine_stop_3p",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_afterburner_3p_top": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_afterburner_3p_top",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_gear_start": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_gear_start",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "rafale_gear_loop": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_gear_loop",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "vl_mica_deploy": {
+    "subtitle": "subtitles.ultimaratio.vl_mica_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:vl_mica_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "vl_mica_fold": {
+    "subtitle": "subtitles.ultimaratio.vl_mica_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:vl_mica_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "arabel_deploy": {
+    "subtitle": "subtitles.ultimaratio.arabel_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:arabel_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "arabel_fold": {
+    "subtitle": "subtitles.ultimaratio.arabel_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:arabel_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "gf300_deploy": {
+    "subtitle": "subtitles.ultimaratio.gf300_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:gf300_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "gf300_fold": {
+    "subtitle": "subtitles.ultimaratio.gf300_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:gf300_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "caesar_deploy": {
+    "subtitle": "subtitles.ultimaratio.caesar_deploy",
+    "sounds": [
+      {
+        "name": "ultimaratio:caesar_deploy",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "caesar_fold": {
+    "subtitle": "subtitles.ultimaratio.caesar_fold",
+    "sounds": [
+      {
+        "name": "ultimaratio:caesar_fold",
+        "attenuation_distance": 64,
+        "stream": true
+      }
+    ]
+  },
+  "radar_motor_start": {
+    "subtitle": "subtitles.ultimaratio.radar_motor",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_motor_start",
+        "attenuation_distance": 32,
+        "stream": false
+      }
+    ]
+  },
+  "radar_motor_loop": {
+    "subtitle": "subtitles.ultimaratio.radar_motor",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_motor_loop",
+        "attenuation_distance": 32,
+        "stream": false
+      }
+    ]
+  },
+  "radar_motor_stop": {
+    "subtitle": "subtitles.ultimaratio.radar_motor",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_motor_stop",
+        "attenuation_distance": 32,
+        "stream": false
+      }
+    ]
   }
 }

@@ -7,12 +7,14 @@ import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInsta
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.init.ModTags;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.common.animation.BedrockAnimation;
+import com.nokosse.ultimaratio.client.MotorSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.UUID;
@@ -42,11 +45,17 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
     private UUID radarActivator;
     private boolean clientDeployed;
     private int clientDeployStartTick = -1;
+    private boolean clientSpinning;
 
     protected RadarVehicleEntity(EntityType<? extends RadarVehicleEntity> type, Level level, ForgeConfigSpec.DoubleValue range,
                                  String deployAnim, String foldAnim, int deployAnimTicks) {
+        this(type, level, new MobileRadar(range), deployAnim, foldAnim, deployAnimTicks);
+    }
+
+    RadarVehicleEntity(EntityType<? extends RadarVehicleEntity> type, Level level, MobileRadar radar,
+                       String deployAnim, String foldAnim, int deployAnimTicks) {
         super(type, level);
-        this.mobileRadar = new MobileRadar(range);
+        this.mobileRadar = radar;
         this.deployAnim = deployAnim;
         this.foldAnim = foldAnim;
         this.deployAnimTicks = deployAnimTicks;
@@ -120,6 +129,27 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
             }
         } else {
             this.tickDeployAnimation();
+            this.tickDishSound();
+        }
+    }
+
+    /** Plays over the deploy clip (tools/mica_sounds.py). Null: nothing moves, silent. */
+    @Nullable
+    protected SoundEvent deploySound() {
+        return null;
+    }
+
+    @Nullable
+    protected SoundEvent foldSound() {
+        return null;
+    }
+
+    private void tickDishSound() {
+        boolean spinning = this.isRadarDishSpinning();
+        if (spinning != this.clientSpinning) {
+            this.clientSpinning = spinning;
+            MotorSounds.antenna(spinning, this::position, 0.6F, 1.0F,
+                    () -> !this.isRemoved() && this.isRadarDishSpinning());
         }
     }
 
@@ -143,6 +173,10 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
             this.clientDeployStartTick = -1;
         }
         this.clientDeployed = deployed;
+        SoundEvent sound = deployed ? this.deploySound() : this.foldSound();
+        if (sound != null && !this.isWreck()) {
+            MotorSounds.move(this, sound);
+        }
     }
 
     /** Client: the radar is up (its deploy clip has played) and its antenna turns. */

@@ -38,7 +38,7 @@ public final class ModNetwork {
         toClient("gcs_pilot", GcsPilotMessage.class, GcsPilotMessage::encode, GcsPilotMessage::decode);
         toServer("reaper_aim", ReaperAimMessage.class, ReaperAimMessage::encode, ReaperAimMessage::decode, ReaperAimMessage::handle);
         toServer("a400m_ramp", A400mRampMessage.class, A400mRampMessage::encode, A400mRampMessage::decode, A400mRampMessage::handle);
-        toServer("a400m_load", A400mLoadMessage.class, A400mLoadMessage::encode, A400mLoadMessage::decode, A400mLoadMessage::handle);
+        toServer("hold_load", HoldLoadMessage.class, HoldLoadMessage::encode, HoldLoadMessage::decode, HoldLoadMessage::handle);
     }
 
     @SuppressWarnings("unchecked")

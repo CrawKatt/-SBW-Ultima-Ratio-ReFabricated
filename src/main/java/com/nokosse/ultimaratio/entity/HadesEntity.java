@@ -17,6 +17,12 @@ public class HadesEntity extends MambaEntity {
         return false;
     }
 
+    /** hades.animation.json still has the 12.33 s launcher_deploy. */
+    @Override
+    protected int deployTicks() {
+        return 247;
+    }
+
     @Override
     protected double siloLength() {
         return 6.72;

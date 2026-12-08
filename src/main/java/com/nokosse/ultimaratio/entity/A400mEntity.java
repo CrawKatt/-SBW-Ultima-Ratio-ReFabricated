@@ -20,10 +20,7 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector4d;
-import com.google.common.collect.ImmutableList;
-import com.nokosse.ultimaratio.mixin.EntityPassengersAccessor;
 import net.minecraft.world.entity.Entity;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -32,7 +29,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
 /** Airbus A400M Atlas: SBW aircraft flight model (like the AC-130H), unarmed; our gear clips and a cargo ramp. */
-public class A400mEntity extends VehicleEntity {
+public class A400mEntity extends HoldVehicleEntity {
     private static final String GEAR_UP_ANIM = "animation.a400m.gear-up";
     private static final String GEAR_DOWN_ANIM = "animation.a400m.gear-down";
     private static final String RAMP_OPEN_ANIM = "open_door";
@@ -45,9 +42,6 @@ public class A400mEntity extends VehicleEntity {
     /** Ticks left of the ramp clip in progress: the ramp cannot be worked, nor cargo dropped, until it is done. */
     private static final EntityDataAccessor<Integer> RAMP_MOVING =
             SynchedEntityData.defineId(A400mEntity.class, EntityDataSerializers.INT);
-    /** What the hold carries, for the menu: {List: [{Name, Mass, Length}]} (see A400mHold). */
-    private static final EntityDataAccessor<CompoundTag> HOLD_SUMMARY =
-            SynchedEntityData.defineId(A400mEntity.class, EntityDataSerializers.COMPOUND_TAG);
     /** open_door / close_door are 3 s long. */
     private static final int RAMP_TICKS = 60;
 
@@ -58,9 +52,11 @@ public class A400mEntity extends VehicleEntity {
 
     public final SimpleContainer airdrop = new SimpleContainer(CARGO_SLOTS);
 
-    public final A400mHold hold = new A400mHold(this);
-    /** Vehicles in the hold: passengers of the plane kept out of SBW's seat list, listed first in getPassengers(). */
-    private final List<VehicleEntity> carried = new ArrayList<>();
+    /**
+     * The real hold scaled to this model: 4.6 wide, 4 high, 20 long (hold and ramp), ramp end 15 behind the origin,
+     * hold floor at 2.45 and its front at 11.5, LOAD range 16 m from the ramp end.
+     */
+    private static final VehicleHold.Spec HOLD = new VehicleHold.Spec(4.6, 4.0, 20, -15, 16, 2.45, 11.5);
 
     /** Client: ramp state the animation shows, null until first synced so a loaded open ramp plays once. */
     private Boolean shownRampOpen;
@@ -100,7 +96,6 @@ public class A400mEntity extends VehicleEntity {
         super.defineSynchedData();
         this.entityData.define(RAMP_OPEN, false);
         this.entityData.define(RAMP_MOVING, 0);
-        this.entityData.define(HOLD_SUMMARY, new CompoundTag());
     }
 
     @Override
@@ -108,14 +103,12 @@ public class A400mEntity extends VehicleEntity {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("RampOpen", this.isRampOpen());
         compound.put("Airdrop", saveAirdrop(this.airdrop));
-        this.hold.save(compound);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.entityData.set(RAMP_OPEN, compound.getBoolean("RampOpen"));
-        this.hold.load(compound);
         if (compound.contains("Airdrop")) {
             // copied cell by cell: the save may hold more cells than the airdrop. Older saves had parachute
             // cells (cell 1 of 2, cells 9 and 10 of 11): their parachutes go to the A400M inventory.
@@ -169,12 +162,29 @@ public class A400mEntity extends VehicleEntity {
         return this.entityData.get(RAMP_OPEN);
     }
 
-    public CompoundTag getHoldSummary() {
-        return this.entityData.get(HOLD_SUMMARY);
+    @Override
+    public VehicleHold.Spec holdSpec() {
+        return HOLD;
     }
 
-    void setHoldSummary(CompoundTag summary) {
-        this.entityData.set(HOLD_SUMMARY, summary);
+    @Override
+    public boolean holdReady() {
+        return this.isRampOpen() && !this.isRampMoving();
+    }
+
+    @Override
+    public boolean canParadrop() {
+        return !this.onGround() && this.holdReady() && this.parachuteSlot() >= 0;
+    }
+
+    @Override
+    public boolean paradrops() {
+        return true;
+    }
+
+    @Override
+    public int reservedSeats() {
+        return RAMP_SEATS;
     }
 
     /** True while the ramp clip plays (synced). */
@@ -191,68 +201,6 @@ public class A400mEntity extends VehicleEntity {
         this.entityData.set(RAMP_MOVING, RAMP_TICKS);
         this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
                 com.nokosse.ultimaratio.init.ModSounds.A400M_HATCH, this.getSoundSource(), 2F, 1F);
-    }
-
-    public List<VehicleEntity> carried() {
-        return this.carried;
-    }
-
-    @Override
-    protected void addPassenger(@NotNull Entity passenger) {
-        if (passenger instanceof VehicleEntity v) {
-            this.carried.add(v);
-        } else {
-            super.addPassenger(passenger);
-        }
-        this.passengersChanged(passenger);
-    }
-
-    @Override
-    protected void removePassenger(@NotNull Entity passenger) {
-        if (passenger instanceof VehicleEntity v) {
-            this.carried.remove(v);
-        } else {
-            super.removePassenger(passenger);
-        }
-        this.passengersChanged(passenger);
-    }
-
-    /** SBW rebuilds the passenger list from its seats only: the carried vehicles are put back in front of them. */
-    private void passengersChanged(Entity passenger) {
-        ImmutableList.Builder<Entity> all = ImmutableList.<Entity>builder().addAll(this.carried);
-        for (Entity e : this.getOrderedPassengers()) {
-            if (e != null) {
-                all.add(e);
-            }
-        }
-        ((EntityPassengersAccessor) this).ultimaratio$setPassengers(all.build());
-        if (passenger instanceof VehicleEntity && !this.level().isClientSide) {
-            this.hold.sync();
-        }
-    }
-
-    @Override
-    protected boolean canAddPassenger(@NotNull Entity passenger) {
-        return passenger instanceof VehicleEntity || this.getPassengers().size() - this.carried.size() < this.getMaxPassengers();
-    }
-
-    @Override
-    public void positionRider(@NotNull Entity passenger, @NotNull MoveFunction callback) {
-        if (!(passenger instanceof VehicleEntity v) || !this.carried.contains(v)) {
-            super.positionRider(passenger, callback);
-            return;
-        }
-        Vector4d at = this.transformPosition(this.getVehicleTransform(1F), 0, A400mHold.FLOOR_Y, this.hold.slotZ(v));
-        callback.accept(v, at.x, at.y, at.z);
-        v.setYRot(this.getYRot());
-        v.setXRot(this.getXRot());
-        v.setRoll(this.getRoll());
-    }
-
-    /** Distance from the end of the ramp, where nearby vehicles are loaded from. */
-    public float distanceFromRamp(net.minecraft.world.entity.Entity e) {
-        Vector4d r = this.transformPosition(this.getVehicleTransform(1F), 0, 0.5, A400mHold.RAMP_END_Z);
-        return (float) e.position().distanceTo(new Vec3(r.x, r.y, r.z));
     }
 
     @Override
@@ -296,6 +244,7 @@ public class A400mEntity extends VehicleEntity {
     }
 
     /** The first A400M inventory slot holding an SBW parachute, or -1 (both sides: the open menu syncs it). */
+    @Override
     int parachuteSlot() {
         for (int i = 0; i < this.getInventory().getSlots(); i++) {
             if (this.getInventory().getStackInSlot(i).is(ModItems.PARACHUTE)) {
@@ -306,6 +255,7 @@ public class A400mEntity extends VehicleEntity {
     }
 
     /** Server: takes one parachute out of the A400M inventory (empty if there is none). */
+    @Override
     ItemStack takeParachute() {
         int slot = this.parachuteSlot();
         return slot < 0 ? ItemStack.EMPTY : this.getInventory().extractItem(slot, 1, false);
@@ -317,7 +267,6 @@ public class A400mEntity extends VehicleEntity {
             for (int i = 0; i < this.airdrop.getContainerSize(); i++) {
                 this.spawnAtLocation(this.airdrop.getItem(i), 0.5F);
             }
-            this.hold.spill();
         }
         super.remove(reason);
     }
@@ -329,7 +278,6 @@ public class A400mEntity extends VehicleEntity {
             if (this.isRampMoving()) {
                 this.entityData.set(RAMP_MOVING, this.entityData.get(RAMP_MOVING) - 1);
             }
-            this.hold.tick();
             return;
         }
         VehicleAnimationInstance<?> anim = this.getAnim();

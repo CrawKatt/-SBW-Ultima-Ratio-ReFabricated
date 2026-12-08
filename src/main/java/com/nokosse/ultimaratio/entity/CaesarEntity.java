@@ -8,6 +8,8 @@ import com.atsuishio.superbwarfare.data.gun.value.ReloadState;
 import com.atsuishio.superbwarfare.event.GunEventHandler;
 import com.atsuishio.superbwarfare.entity.vehicle.base.SpArtilleryEntity;
 import com.atsuishio.superbwarfare.tools.VectorTool;
+import com.nokosse.ultimaratio.client.MotorSounds;
+import com.nokosse.ultimaratio.init.ModSounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -259,9 +261,11 @@ public class CaesarEntity extends SpArtilleryEntity {
         if (packing && !this.wasPacking) {
             context.stopAnimation(STAB_ANIM, 0);
             context.playAnimation(PACK_ANIM, AnimationPlayType.PLAY_ONCE_HOLD, 2);
+            MotorSounds.move(this, ModSounds.CAESAR_FOLD);
         } else if (stabilizing && !this.wasStabilizing) {
             context.stopAnimation(PACK_ANIM, 0);
             context.playAnimation(STAB_ANIM, AnimationPlayType.PLAY_ONCE_HOLD, 5);
+            MotorSounds.move(this, ModSounds.CAESAR_DEPLOY);
         } else if (stabilized && !this.wasStabilized && !this.wasStabilizing) {
             context.stopAnimation(PACK_ANIM, 0);
             context.playAnimation(STAB_ANIM, AnimationPlayType.PLAY_ONCE_HOLD, 0);

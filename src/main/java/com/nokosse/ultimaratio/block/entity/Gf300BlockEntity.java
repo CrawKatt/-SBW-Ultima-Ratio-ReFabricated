@@ -8,6 +8,7 @@ import com.atsuishio.superbwarfare.tools.RadarScanner;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
 import com.nokosse.ultimaratio.block.Gf300Block;
+import com.nokosse.ultimaratio.client.MotorSounds;
 import com.nokosse.ultimaratio.inventory.Gf300Menu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -53,6 +54,8 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
     private boolean powered;
     private int tick;
     private @Nullable UUID ownerUUID;
+
+    private boolean clientSpinning;
 
     // client render state
     public @Nullable BakedModelInstance modelInstance;
@@ -114,6 +117,18 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
 
     public int getTick() {
         return tick;
+    }
+
+    // --- client ------------------------------------------------------------------------------------------------
+
+    /** The antenna's motor: it turns while the block is POWERED (GF300, GM400, Giraffe 1X). */
+    public static void clientTick(Level level, BlockPos pos, BlockState state, Gf300BlockEntity be) {
+        boolean on = state.getValue(Gf300Block.POWERED);
+        if (on == be.clientSpinning) return;
+        be.clientSpinning = on;
+        Vec3 center = Vec3.atCenterOf(pos);
+        MotorSounds.antenna(on, () -> center, 0.8F, 0.8F,
+                () -> !be.isRemoved() && be.getBlockState().getValue(Gf300Block.POWERED));
     }
 
     // --- server ------------------------------------------------------------------------------------------------
