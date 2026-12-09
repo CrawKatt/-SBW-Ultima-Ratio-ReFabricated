@@ -18,6 +18,8 @@
     "SbwPilotMessagesMixin",
     "SbwStopRidingMixin",
     "VehicleEntityMixin",
+    "FighterRadarVehicleMixin",
+    "JetCannonDamageMixin",
     "RadarScannerMixin",
     "VssServerViewMixin",
     "DistantPlayersViewMixin",
@@ -52,7 +54,10 @@
     "HoldRotorsMixin",
     "SkinScreenPagingMixin",
     "SkinDefaultNameMixin",
-    "SoundEnginePlayMixin"
+    "SoundEnginePlayMixin",
+    "OptionsAccessor",
+    "MinecraftRenderTickMixin",
+    "ContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

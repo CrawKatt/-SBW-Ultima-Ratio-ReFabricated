@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * Voxy Server Side (client): LOD columns are requested around the local player's body, and far players closer than
  * the vanilla range are left to vanilla. While flying a drone, both are centred on the drone (the server side matches,
- * VssServerViewMixin). Intermediary names, remap = false: VSS is not on the compile classpath. Applied only with VSS.
+ * VssServerViewMixin). SRG names, remap = false: VSS is not on the compile classpath. Applied only with VSS.
  */
 @Pseudo
 @Mixin(targets = {

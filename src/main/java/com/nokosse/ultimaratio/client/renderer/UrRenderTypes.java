@@ -41,6 +41,19 @@ public class UrRenderTypes extends RenderType {
         return RenderType.create("ultimaratio_glass_poly", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES, 256, true, true, state);
     });
 
+    /**
+     * A lit screen: the texture exactly as it is, whatever the sun, the night or the angle (even the "emissive" entity type
+     * still shades by the face's direction). The eyes shader does that; here it replaces the picture instead of adding to it.
+     */
+    public static final Function<ResourceLocation, RenderType> SCREEN = Util.memoize(texture -> {
+        RenderType.CompositeState state = RenderType.CompositeState.builder()
+                .setShaderState(RENDERTYPE_EYES_SHADER)
+                .setTextureState(new TextureStateShard(texture, false, false))
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .createCompositeState(false);
+        return RenderType.create("ultimaratio_screen", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false, state);
+    });
+
     /** Full-bright additive colour quads (vanilla lightning blend) for engine flames; no depth write so layers stack. */
     public static final RenderType AFTERBURNER = RenderType.create(
             "ultimaratio_afterburner",

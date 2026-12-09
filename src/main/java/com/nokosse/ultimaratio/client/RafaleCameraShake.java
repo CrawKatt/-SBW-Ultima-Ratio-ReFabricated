@@ -17,7 +17,7 @@ public final class RafaleCameraShake {
     private RafaleCameraShake() {
     }
 
-    /** After SBW's own handler reads the angles, so the tremble never ends up in its aiming state; after VsrClientEvents too. */
+    /** LOWEST: SBW's own handler reads the angles first, so the tremble never ends up in its aiming state. */
     public static void register() {
         ResourceLocation afterSbw = new ResourceLocation(UltimaRatio.MODID, "after_sbw");
         ComputeCameraAnglesCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, afterSbw);

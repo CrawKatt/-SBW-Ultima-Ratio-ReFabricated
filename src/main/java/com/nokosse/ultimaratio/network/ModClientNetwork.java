@@ -11,6 +11,7 @@ public final class ModClientNetwork {
     public static void register() {
         receive(GcsListMessage.class, GcsListMessage::handle);
         receive(GcsPilotMessage.class, GcsPilotMessage::handle);
+        receive(FighterRadarContactsMessage.class, FighterRadarContactsMessage::handle);
     }
 
     public static void sendToServer(Object message) {

@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** SBW hands its client fire notice straight to its own handler: listeners hear it there. */
 @Mixin(value = ClientEventHandler.class, remap = false)
 public abstract class ClientVehicleFireMixin {
     @Inject(method = "onClientVehicleFire", at = @At("HEAD"))

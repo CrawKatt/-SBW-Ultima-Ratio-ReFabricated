@@ -63,7 +63,6 @@ public class Gf300BlockEntityRenderer implements BlockEntityRenderer<Gf300BlockE
         return 256;
     }
 
-    /** The model reaches far past the controller cell: without this it vanishes as soon as that cell leaves the screen. */
     @Override
     public boolean shouldRenderOffScreen(Gf300BlockEntity be) {
         return true;

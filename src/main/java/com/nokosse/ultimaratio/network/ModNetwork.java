@@ -39,6 +39,8 @@ public final class ModNetwork {
         toServer("reaper_aim", ReaperAimMessage.class, ReaperAimMessage::encode, ReaperAimMessage::decode, ReaperAimMessage::handle);
         toServer("a400m_ramp", A400mRampMessage.class, A400mRampMessage::encode, A400mRampMessage::decode, A400mRampMessage::handle);
         toServer("hold_load", HoldLoadMessage.class, HoldLoadMessage::encode, HoldLoadMessage::decode, HoldLoadMessage::handle);
+        toServer("fighter_radar_toggle", FighterRadarToggleMessage.class, FighterRadarToggleMessage::encode, FighterRadarToggleMessage::decode, FighterRadarToggleMessage::handle);
+        toClient("fighter_radar_contacts", FighterRadarContactsMessage.class, FighterRadarContactsMessage::encode, FighterRadarContactsMessage::decode);
     }
 
     @SuppressWarnings("unchecked")

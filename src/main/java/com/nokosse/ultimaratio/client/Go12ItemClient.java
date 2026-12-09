@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The GO12 item in the hand (and on the ground, in frames): the radar with its tripod folded (go12_fold.geo.json),
- * with the deployed radar's texture. The inventory keeps the flat icon (models/item/go12_gui.json).
+ * with the deployed radar's texture. The inventory keeps the flat icon (models/item/go12.json, separate_transforms).
  */
 public final class Go12ItemClient {
     private static final ResourceLocation MODEL =
@@ -40,7 +40,7 @@ public final class Go12ItemClient {
             if (context == ItemDisplayContext.GUI) {
                 Minecraft mc = Minecraft.getInstance();
                 poseStack.pushPose();
-                poseStack.translate(0.5F, 0.5F, 0.5F); // undo the centring ItemRenderer already did for go12.json
+                poseStack.translate(0.5F, 0.5F, 0.5F);
                 mc.getItemRenderer().render(stack, context, false, poseStack, buffer, light, overlay,
                         mc.getModelManager().getModel(GUI_MODEL));
                 poseStack.popPose();

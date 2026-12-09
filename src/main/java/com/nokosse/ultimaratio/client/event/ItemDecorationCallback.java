@@ -6,7 +6,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
-/** After the count, durability bar and cooldown of a non-empty stack are drawn in a GUI slot. */
 public interface ItemDecorationCallback {
     Event<ItemDecorationCallback> EVENT = EventFactory.createArrayBacked(ItemDecorationCallback.class, listeners -> (graphics, font, stack, x, y) -> {
         for (ItemDecorationCallback listener : listeners) {

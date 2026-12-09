@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Centres the rendered chunk area on the drone. Disabled when Sodium rewrites setupRender (see UltimaRatioMixinPlugin). */
+/** Centres the rendered chunk area on the drone. Disabled when Embeddium rewrites setupRender (see UltimaRatioMixinPlugin). */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererSetupMixin {
     @Redirect(method = "setupRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getX()D"))

@@ -15,7 +15,7 @@ public class UltimaRatioMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        // Sodium replaces setupRender wholesale: the player getX/Y/Z redirects have nothing to hook.
+        // Embeddium/Rubidium replace setupRender wholesale: the player getX/Y/Z redirects have nothing to hook.
         if (mixinClassName.endsWith("LevelRendererSetupMixin")) return !has("sodium");
         if (mixinClassName.endsWith("BetterFpsDistMixin")) return has("betterfpsdist");
         if (mixinClassName.endsWith("VssServerViewMixin") || mixinClassName.endsWith("VssClientViewMixin")) return has("vss");

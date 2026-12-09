@@ -33,7 +33,6 @@ public final class M51ItemClient {
     public static final HumanoidModel.ArmPose CARRY;
 
     static {
-        // applyTo resizes HumanoidModel's switch tables, which are sized when they first run
         EnumAppender.create(HumanoidModel.ArmPose.class, boolean.class)
                 .addEnumConstant("ULTIMARATIO_M51", true)
                 .applyTo(HumanoidModel.class);
@@ -57,7 +56,7 @@ public final class M51ItemClient {
     private static BakedBedrockModel baked;
     private static BakedModelInstance instance;
 
-    /** Creates {@link #CARRY} (by loading this class) before the first player is drawn, and hooks the item up. */
+    /** Loads this class, which creates {@link #CARRY}. Called at client setup. */
     public static void register() {
         BuiltinItemRendererRegistry.INSTANCE.register(ModBlocks.M51_ITEM, (stack, context, poseStack, buffer, light, overlay) ->
                 renderer().renderByItem(stack, context, poseStack, buffer, light, overlay));

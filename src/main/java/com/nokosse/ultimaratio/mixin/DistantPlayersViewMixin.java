@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * Distant Players (server): which far players a player sees is decided by distance and line of sight from their
  * body. While flying a drone, measure both from the drone. The check is shared by the two players of a pair, so the
  * other one may also be sent the operator's body (at its real place) when the drone is near them; that is harmless.
- * Intermediary names, remap = false: Distant Players / OneWhoLibs are not on the compile classpath. Applied only with them.
+ * SRG names, remap = false: Distant Players / OneWhoLibs are not on the compile classpath. Applied only with them.
  */
 @Pseudo
 @Mixin(targets = {

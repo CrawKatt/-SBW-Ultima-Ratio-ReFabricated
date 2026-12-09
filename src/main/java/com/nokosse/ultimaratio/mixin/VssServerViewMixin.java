@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * Voxy Server Side (server): LOD terrain columns and far players are sent around the player's body. While a player
  * flies a drone from a GCS, use the drone's position instead, like the chunk map does (ChunkMapMixin). Only reads of
  * the receiving player's position are redirected; the positions sent for other players stay their real ones.
- * Targets are intermediary names (remap = false): VSS is not on the compile classpath. Applied only when VSS is installed.
+ * Targets are SRG names (remap = false): VSS is not on the compile classpath. Applied only when VSS is installed.
  */
 @Pseudo
 @Mixin(targets = {

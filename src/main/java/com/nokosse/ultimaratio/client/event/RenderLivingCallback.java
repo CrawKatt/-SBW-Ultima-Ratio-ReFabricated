@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Around {@link LivingEntityRenderer#render}: PRE at its start (true skips the entity), POST once it is drawn. */
 public interface RenderLivingCallback {
     Event<Pre> PRE = EventFactory.createArrayBacked(Pre.class, listeners -> (entity, renderer) -> {
         for (Pre listener : listeners) {

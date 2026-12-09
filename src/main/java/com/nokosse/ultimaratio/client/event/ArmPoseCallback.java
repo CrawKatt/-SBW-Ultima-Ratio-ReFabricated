@@ -9,10 +9,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Arm poses chosen by the held item. GET: the pose a player holds a stack with, asked where the renderer would fall
- * back to {@link HumanoidModel.ArmPose#ITEM} (null keeps it). APPLY: after vanilla posed the arm, for the pose it holds.
- */
 public interface ArmPoseCallback {
     Event<Get> GET = EventFactory.createArrayBacked(Get.class, listeners -> (entity, hand, stack) -> {
         for (Get listener : listeners) {

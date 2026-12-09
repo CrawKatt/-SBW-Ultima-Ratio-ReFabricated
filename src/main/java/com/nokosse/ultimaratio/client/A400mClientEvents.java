@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
 public class A400mClientEvents {
-    /** G: free in vanilla and SBW. */
+    /** Registered in ModEntityRenderers (mod bus). G: free in vanilla and SBW. */
     public static final KeyMapping CARGO_RAMP = new KeyMapping("key.ultimaratio.cargo_ramp",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.ultimaratio");
 

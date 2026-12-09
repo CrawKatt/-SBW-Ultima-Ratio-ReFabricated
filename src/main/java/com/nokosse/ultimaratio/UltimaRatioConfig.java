@@ -13,6 +13,8 @@ public final class UltimaRatioConfig {
     public static final ForgeConfigSpec.DoubleValue SAMPT_NG_RADAR_RANGE;
     public static final ForgeConfigSpec.DoubleValue ARABEL_RADAR_RANGE;
     public static final ForgeConfigSpec.BooleanValue REALISTIC_RADAR;
+    public static final ForgeConfigSpec.BooleanValue RADAR_ON_NON_UR_JETS;
+    public static final ForgeConfigSpec.DoubleValue JET_CANNON_AIR_MULTIPLIER;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -47,6 +49,18 @@ public final class UltimaRatioConfig {
                         "GM400 / GF300 aircraft, missiles and big flying mobs; Giraffe 1X also small flyers (drones, bats, phantoms, elytra);",
                         "GO12 everything on the ground or the water, nothing airborne.")
                 .define("realisticRadar", false);
+        RADAR_ON_NON_UR_JETS = b
+                .comment("true: Ultima Ratio also puts its fighter radar (button under the jet's inventory) on every modern jet that is",
+                        "not from Ultima Ratio: Superb Warfare's (A-10, J-16, AC-130H) and other addons'. WW2 planes never get it.",
+                        "false: the radar stays on the Rafale and F-35A only. Turn it off if another addon already gives its jets a radar,",
+                        "so the two do not overlap. Read by the server: on a multiplayer server, set it there.")
+                .define("radarOnNonUltimaRatioJets", true);
+        JET_CANNON_AIR_MULTIPLIER = b
+                .comment("Damage multiplier of an airplane's cannon against another airplane (any mod), for gun dogfights.",
+                        "Nothing else changes: ground vehicles, helicopters and troops take the usual damage. 1 = off.",
+                        "At 3, a 400 health jet goes down in about 19 hits of the Rafale's or F-35A's cannon instead of 55.",
+                        "Read by the server: on a multiplayer server, set it there.")
+                .defineInRange("jetCannonAirDamageMultiplier", 3.0, 0.0, 100.0);
         SPEC = b.build();
     }
 

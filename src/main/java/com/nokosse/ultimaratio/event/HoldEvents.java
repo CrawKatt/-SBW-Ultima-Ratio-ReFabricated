@@ -30,8 +30,7 @@ public final class HoldEvents {
             return true;
         }
         if (passenger instanceof VehicleEntity v && vehicle instanceof HoldVehicleEntity plane) {
-            // e.g. SBW's "unload passengers" key: it would throw the vehicle out mid-air
-            return plane.hold.isReleasing() || plane.isRemoved() || plane.isWreck() || v.isRemoved();
+            return plane.hold.isReleasing() || plane.isRemoved() || plane.isWreck() || v.isRemoved(); // e.g. SBW's "unload passengers" key: it would throw the vehicle out mid-air
         }
         if (passenger instanceof ServerPlayer player && vehicle instanceof VehicleEntity v
                 && v.getVehicle() instanceof HoldVehicleEntity plane && !player.hasDisconnected() && player.isAlive()) {

@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.world.entity.Entity;
 
-/** A passenger about to leave its vehicle, on both sides: false keeps it seated. */
 public interface EntityDismountCallback {
     Event<EntityDismountCallback> EVENT = EventFactory.createArrayBacked(EntityDismountCallback.class, listeners -> (passenger, vehicle) -> {
         for (EntityDismountCallback listener : listeners) {

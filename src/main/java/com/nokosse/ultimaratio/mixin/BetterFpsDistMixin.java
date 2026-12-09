@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** betterfpsdist hides Sodium sections far from the local player's body: measure from the drone while flying. */
+/** betterfpsdist hides Embeddium sections far from the local player's body: measure from the drone while flying. */
 @Pseudo
 @Mixin(targets = "com.betterfpsdist.event.ClientEventHandler", remap = false)
 public abstract class BetterFpsDistMixin {

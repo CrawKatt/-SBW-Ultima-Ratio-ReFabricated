@@ -57,7 +57,6 @@ import java.util.concurrent.CompletableFuture;
  * for a seated pilot. SBW's dismount key releases the controls.
  */
 public final class VsrClientEvents {
-    /** SBW registers its own listeners in the default phase: these stand for Forge's higher and lower priorities. */
     private static final ResourceLocation BEFORE_SBW = new ResourceLocation(UltimaRatio.MODID, "before_sbw");
     private static final ResourceLocation AFTER_SBW = new ResourceLocation(UltimaRatio.MODID, "after_sbw");
 
@@ -425,10 +424,7 @@ public final class VsrClientEvents {
         }
     }
 
-    /**
-     * The survival HUD (hearts, armor, food, air, xp, hotbar) is hidden while flying: only SBW's helicopter HUD shows.
-     * The other elements go through RenderHudElementCallback (see register).
-     */
+    /** The survival HUD (hearts, armor, food, air, xp, hotbar) is hidden while flying: only SBW's helicopter HUD shows. */
     private static void onHotbarPre(RenderGuiOverlayCallback.Event event) {
         if (Vsr700Entity.clientPiloted != null && event.getOverlay() == RenderGuiOverlayCallback.Overlay.HOTBAR) {
             event.setCanceled(true);
@@ -437,7 +433,7 @@ public final class VsrClientEvents {
 
     /**
      * Distance between the drone and its operator's body, and the laser sight, over SBW's helicopter HUD. Drawn by
-     * our own overlay (HudRenderCallback, see register): hooking the vanilla crosshair would miss first person zoom, where SBW
+     * our own overlay (ModEntityRenderers): hooking the vanilla crosshair would miss first person zoom, where SBW
      * cancels it.
      */
     public static void renderHud(GuiGraphics graphics, int width, int height) {

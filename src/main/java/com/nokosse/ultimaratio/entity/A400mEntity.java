@@ -110,7 +110,7 @@ public class A400mEntity extends HoldVehicleEntity {
         super.readAdditionalSaveData(compound);
         this.entityData.set(RAMP_OPEN, compound.getBoolean("RampOpen"));
         if (compound.contains("Airdrop")) {
-            // copied cell by cell: the save may hold more cells than the airdrop. Older saves had parachute
+            // copied cell by cell: deserializeNBT would resize the handler to the save's. Older saves had parachute
             // cells (cell 1 of 2, cells 9 and 10 of 11): their parachutes go to the A400M inventory.
             NonNullList<ItemStack> saved = loadAirdrop(compound.getCompound("Airdrop"));
             boolean old = saved.size() == 2;
@@ -127,7 +127,6 @@ public class A400mEntity extends HoldVehicleEntity {
         }
     }
 
-    /** Same layout Forge's ItemStackHandler wrote ("Items" with an int "Slot", and "Size"), so saves carry over. */
     private static CompoundTag saveAirdrop(SimpleContainer container) {
         ListTag items = new ListTag();
         for (int i = 0; i < container.getContainerSize(); i++) {

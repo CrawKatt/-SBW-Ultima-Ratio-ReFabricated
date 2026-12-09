@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.world.InteractionHand;
 
-/** Attack, use or pick block about to act on the world: cancelling stops it, with or without the hand swing. */
 public interface InteractionKeyCallback {
     Event<InteractionKeyCallback> EVENT = EventFactory.createArrayBacked(InteractionKeyCallback.class, listeners -> event -> {
         for (InteractionKeyCallback listener : listeners) {

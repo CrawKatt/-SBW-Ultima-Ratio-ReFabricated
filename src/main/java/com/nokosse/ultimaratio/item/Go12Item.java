@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Sets the GO12 down where it is used, like SBW's mortar deployer; it carries the radar's energy and switch. In the hand: the folded radar (Go12ItemClient). */
+/** Sets the GO12 down where it is used, like SBW's mortar deployer; it carries the radar's energy and switch. */
 public class Go12Item extends AbstractDeployerItem {
     public Go12Item() {
         super(new Properties().stacksTo(1).rarity(Rarity.RARE));
