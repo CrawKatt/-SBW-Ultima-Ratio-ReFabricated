@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.nokosse.ultimaratio.UltimaRatio;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -35,7 +35,7 @@ public class DroneSelectMessage implements CustomPacketPayload {
         return new DroneSelectMessage(buf.readInt());
     }
 
-    public static void handle(DroneSelectMessage message, IPayloadContext ctx) {
+    public static void handle(DroneSelectMessage message, ServerPlayNetworking.Context ctx) {
         ServerPlayer player = (ServerPlayer) ctx.player();
         if (player != null) {
             VsrRemote.selectOnMap(player, message.entityId);

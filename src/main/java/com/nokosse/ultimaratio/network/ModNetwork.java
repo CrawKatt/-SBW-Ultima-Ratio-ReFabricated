@@ -1,27 +1,28 @@
 package com.nokosse.ultimaratio.network;
 
-import com.nokosse.ultimaratio.UltimaRatio;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-@EventBusSubscriber(modid = UltimaRatio.MODID)
 public final class ModNetwork {
     private ModNetwork() {
     }
 
-    @SubscribeEvent
-    public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("1");
-        r.playToServer(VbmrDecoyMessage.TYPE, VbmrDecoyMessage.CODEC, VbmrDecoyMessage::handle);
-        r.playToServer(VsrReleaseMessage.TYPE, VsrReleaseMessage.CODEC, VsrReleaseMessage::handle);
-        r.playToServer(VsrMarkMessage.TYPE, VsrMarkMessage.CODEC, VsrMarkMessage::handle);
-        r.playToServer(DroneSelectMessage.TYPE, DroneSelectMessage.CODEC, DroneSelectMessage::handle);
-        r.playToClient(GcsListMessage.TYPE, GcsListMessage.CODEC, GcsListMessage::handle);
-        r.playToServer(GcsSelectMessage.TYPE, GcsSelectMessage.CODEC, GcsSelectMessage::handle);
-        r.playToServer(GcsRefreshMessage.TYPE, GcsRefreshMessage.CODEC, GcsRefreshMessage::handle);
-        r.playToClient(GcsPilotMessage.TYPE, GcsPilotMessage.CODEC, GcsPilotMessage::handle);
-        r.playToServer(ReaperAimMessage.TYPE, ReaperAimMessage.CODEC, ReaperAimMessage::handle);
+    public static void register() {
+        PayloadTypeRegistry.playC2S().register(VbmrDecoyMessage.TYPE, VbmrDecoyMessage.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(VbmrDecoyMessage.TYPE, VbmrDecoyMessage::handle);
+        PayloadTypeRegistry.playC2S().register(VsrReleaseMessage.TYPE, VsrReleaseMessage.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(VsrReleaseMessage.TYPE, VsrReleaseMessage::handle);
+        PayloadTypeRegistry.playC2S().register(VsrMarkMessage.TYPE, VsrMarkMessage.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(VsrMarkMessage.TYPE, VsrMarkMessage::handle);
+        PayloadTypeRegistry.playC2S().register(DroneSelectMessage.TYPE, DroneSelectMessage.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(DroneSelectMessage.TYPE, DroneSelectMessage::handle);
+        PayloadTypeRegistry.playS2C().register(GcsListMessage.TYPE, GcsListMessage.CODEC);
+        PayloadTypeRegistry.playC2S().register(GcsSelectMessage.TYPE, GcsSelectMessage.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(GcsSelectMessage.TYPE, GcsSelectMessage::handle);
+        PayloadTypeRegistry.playC2S().register(GcsRefreshMessage.TYPE, GcsRefreshMessage.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(GcsRefreshMessage.TYPE, GcsRefreshMessage::handle);
+        PayloadTypeRegistry.playS2C().register(GcsPilotMessage.TYPE, GcsPilotMessage.CODEC);
+        PayloadTypeRegistry.playC2S().register(ReaperAimMessage.TYPE, ReaperAimMessage.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ReaperAimMessage.TYPE, ReaperAimMessage::handle);
     }
 }

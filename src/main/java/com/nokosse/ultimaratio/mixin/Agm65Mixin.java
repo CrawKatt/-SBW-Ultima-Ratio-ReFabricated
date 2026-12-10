@@ -21,7 +21,7 @@ public abstract class Agm65Mixin {
     /** How far ahead of the missile, along the camera's line, it steers: smaller hugs the line tighter. */
     private static final double LEAD = 40.0;
 
-    @Inject(method = {"tick", "m_8119_"}, at = @At("TAIL"))
+    @Inject(method = {"tick", "method_5773"}, at = @At("TAIL"))
     private void ultimaratio$rideCamera(CallbackInfo info) {
         Agm65Entity missile = (Agm65Entity) (Object) this;
         if (missile.level().isClientSide || missile.tickCount <= MOTOR_TICK || !(missile.getOwner() instanceof ServerPlayer player)

@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
 /** Draws the GF300, the GM400 and the Giraffe 1X. The turning bone must be "rolling": SBW's block baker keeps only that and move_* bones. */
 public class Gf300BlockEntityRenderer implements BlockEntityRenderer<Gf300BlockEntity> {
@@ -66,7 +65,7 @@ public class Gf300BlockEntityRenderer implements BlockEntityRenderer<Gf300BlockE
 
     /** Le modele depasse largement la case du controleur : sans ca il disparait des que celle-ci quitte l'ecran. */
     @Override
-    public AABB getRenderBoundingBox(Gf300BlockEntity be) {
-        return new AABB(be.getBlockPos()).inflate(8);
+    public boolean shouldRenderOffScreen(Gf300BlockEntity be) {
+        return true;
     }
 }

@@ -110,7 +110,7 @@ public class GcsBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide || state.getValue(SECOND) ? null : createTickerHelper(type, ModBlocks.GCS_BE.get(), GcsBlockEntity::serverTick);
+        return level.isClientSide || state.getValue(SECOND) ? null : createTickerHelper(type, ModBlocks.GCS_BE, GcsBlockEntity::serverTick);
     }
 
     @Override

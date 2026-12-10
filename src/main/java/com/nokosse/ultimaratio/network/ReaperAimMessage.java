@@ -6,7 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.nokosse.ultimaratio.UltimaRatio;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -40,7 +40,7 @@ public record ReaperAimMessage(Vec3 from, Vec3 dir) implements CustomPacketPaylo
                 new Vec3(buf.readFloat(), buf.readFloat(), buf.readFloat()));
     }
 
-    public static void handle(ReaperAimMessage message, IPayloadContext ctx) {
+    public static void handle(ReaperAimMessage message, ServerPlayNetworking.Context ctx) {
         ServerPlayer player = (ServerPlayer) ctx.player();
         Vsr700Entity reaper = player == null ? null : VsrRemote.flying(player);
         if (reaper == null) {

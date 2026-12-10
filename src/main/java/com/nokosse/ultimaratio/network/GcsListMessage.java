@@ -6,7 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.nokosse.ultimaratio.UltimaRatio;
 
 import java.util.List;
@@ -47,7 +47,7 @@ public class GcsListMessage implements CustomPacketPayload {
         return new GcsListMessage(buf.readBlockPos(), buf.readList(b -> new Entry(b.readUUID(), b.readUtf(), b.readVarInt())));
     }
 
-    public static void handle(GcsListMessage message, IPayloadContext ctx) {
+    public static void handle(GcsListMessage message, ClientPlayNetworking.Context ctx) {
         GcsScreen.open(message.pos, message.drones);
     }
 }

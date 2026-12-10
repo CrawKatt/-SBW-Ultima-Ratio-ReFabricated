@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.mixin;
 import com.atsuishio.superbwarfare.client.overlay.CommonOverlay;
 import com.atsuishio.superbwarfare.client.overlay.VehicleHudOverlay;
 import com.atsuishio.superbwarfare.client.overlay.VehicleMainWeaponHudOverlay;
+import com.nokosse.ultimaratio.client.event.SbwOverlayCallback;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.DeltaTracker;
@@ -18,8 +19,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = CommonOverlay.class, remap = false)
 public abstract class CommonOverlayMixin {
+    @Inject(method = {"render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
+            "render(Lnet/minecraft/class_332;Lnet/minecraft/class_9779;)V"}, at = @At("HEAD"))
+    private void ultimaratio$firePre(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
+        SbwOverlayCallback.PRE.invoker().onRenderOverlay((CommonOverlay) (Object) this, graphics, delta);
+    }
+
     @Inject(
-            method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
+            method = {"render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
+                    "render(Lnet/minecraft/class_332;Lnet/minecraft/class_9779;)V"},
             at = @At("HEAD"),
             cancellable = true
     )

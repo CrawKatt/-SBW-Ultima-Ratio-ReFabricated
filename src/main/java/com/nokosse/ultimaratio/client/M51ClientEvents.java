@@ -1,25 +1,26 @@
 package com.nokosse.ultimaratio.client;
 
-import com.nokosse.ultimaratio.UltimaRatio;
+import com.nokosse.ultimaratio.client.event.RenderLivingCallback;
 import com.nokosse.ultimaratio.init.ModBlocks;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RenderLivingEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
-@EventBusSubscriber(modid = UltimaRatio.MODID, value = Dist.CLIENT)
 public class M51ClientEvents {
+    public static void register() {
+        RenderLivingCallback.PRE.register(M51ClientEvents::drawCrouched);
+    }
+
     /**
      * Whoever carries an M51 is drawn crouching under it. Only the model is told: the player is not sneaking, so no
      * slowdown, no flying down in creative, and the server knows nothing of it.
      */
-    @SubscribeEvent
-    public static void drawCrouched(RenderLivingEvent.Pre<?, ?> event) {
-        if (event.getEntity() instanceof Player player && event.getRenderer().getModel() instanceof HumanoidModel<?> model
-                && (player.getMainHandItem().is(ModBlocks.M51_ITEM.get()) || player.getOffhandItem().is(ModBlocks.M51_ITEM.get()))) {
+    private static boolean drawCrouched(LivingEntity entity, LivingEntityRenderer<?, ?> renderer) {
+        if (entity instanceof Player player && renderer.getModel() instanceof HumanoidModel<?> model
+                && (player.getMainHandItem().is(ModBlocks.M51_ITEM) || player.getOffhandItem().is(ModBlocks.M51_ITEM))) {
             model.crouching = true;
         }
+        return false;
     }
 }

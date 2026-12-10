@@ -2,7 +2,7 @@ package com.nokosse.ultimaratio.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.nokosse.ultimaratio.UltimaRatio;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import com.nokosse.ultimaratio.init.ModBlocks;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -10,11 +10,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraft.client.resources.PlayerSkin;
 
 /**
  * The M51 a player carries, drawn across the raised hands. It is fixed to the model, not to the hands: the hands sway
@@ -35,7 +30,7 @@ public class M51CarryLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, int light, AbstractClientPlayer player, float limbSwing,
                        float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!player.getMainHandItem().is(ModBlocks.M51_ITEM.get()) && !player.getOffhandItem().is(ModBlocks.M51_ITEM.get())) {
+        if (!player.getMainHandItem().is(ModBlocks.M51_ITEM) && !player.getOffhandItem().is(ModBlocks.M51_ITEM)) {
             return;
         }
         poseStack.pushPose();
@@ -48,15 +43,11 @@ public class M51CarryLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         poseStack.popPose();
     }
 
-    @EventBusSubscriber(modid = UltimaRatio.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static class Register {
-        @SubscribeEvent
-        public static void addLayers(EntityRenderersEvent.AddLayers event) {
-            for (PlayerSkin.Model skin : event.getSkins()) {
-                if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
-                    renderer.addLayer(new M51CarryLayer(renderer));
-                }
+    public static void register() {
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
+            if (entityRenderer instanceof PlayerRenderer renderer) {
+                registrationHelper.register(new M51CarryLayer(renderer));
             }
-        }
+        });
     }
 }

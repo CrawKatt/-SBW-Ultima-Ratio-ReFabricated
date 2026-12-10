@@ -230,8 +230,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
             return;
         }
         bone.visible = true;
-        instance.renderSingleBonePass(
-                poseStack,
+        SingleBonePass.render(instance, poseStack,
                 instance.getIndex(GLASS_BONE),
                 buffer.getBuffer(UrRenderTypes.GLASS.apply(texture)),
                 packedLight,

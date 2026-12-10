@@ -1,8 +1,8 @@
 package com.nokosse.ultimaratio.client;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.invoke.MethodHandle;
@@ -21,7 +21,7 @@ final class VoxyFar {
     static {
         MethodHandle raycast = null;
         boolean available = false;
-        if (ModList.get().isLoaded("superb_voxy")) {
+        if (FabricLoader.getInstance().isModLoaded("superb_voxy")) {
             try {
                 Class<?> api = Class.forName("com.superbvoxy.api.FarTerrain");
                 MethodHandles.Lookup lookup = MethodHandles.publicLookup();

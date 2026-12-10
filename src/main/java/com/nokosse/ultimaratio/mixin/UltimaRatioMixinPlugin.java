@@ -1,6 +1,6 @@
 package com.nokosse.ultimaratio.mixin;
 
-import net.neoforged.fml.loading.LoadingModList;
+import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -10,7 +10,7 @@ import java.util.Set;
 
 public class UltimaRatioMixinPlugin implements IMixinConfigPlugin {
     private static boolean has(String modId) {
-        return LoadingModList.get().getModFileById(modId) != null;
+        return FabricLoader.getInstance().isModLoaded(modId);
     }
 
     @Override

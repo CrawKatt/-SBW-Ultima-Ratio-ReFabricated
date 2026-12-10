@@ -1,14 +1,13 @@
 package com.nokosse.ultimaratio.event;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
-import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.entity.Mq9ReaperEntity;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import com.nokosse.ultimaratio.block.GcsBlock;
 import com.nokosse.ultimaratio.network.GcsListMessage;
 import com.nokosse.ultimaratio.network.GcsPilotMessage;
 import net.minecraft.world.level.entity.EntityTypeTest;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -20,11 +19,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import com.nokosse.ultimaratio.event.custom.PlayerTickCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -43,7 +41,6 @@ import java.util.UUID;
  *     knockback are simulated here and a ticket keeps its chunks ticking (it can still be hit).</li>
  * </ul>
  */
-@EventBusSubscriber(modid = UltimaRatio.MODID)
 public final class VsrRemote {
     private static final TicketType<ChunkPos> OPERATOR_TICKET =
             TicketType.create("ultimaratio_vsr_operator", Comparator.comparingLong(ChunkPos::toLong), 60);
@@ -64,6 +61,12 @@ public final class VsrRemote {
     }
 
     private VsrRemote() {
+    }
+
+    public static void register() {
+        PlayerTickCallback.END.register(VsrRemote::onPlayerTick);
+        ServerTickEvents.END_SERVER_TICK.register(server -> onServerTick());
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onLogout(handler.player));
     }
 
     @Nullable
@@ -135,7 +138,7 @@ public final class VsrRemote {
                 .sorted(Comparator.comparingDouble(vsr -> vsr.distanceToSqr(player)))
                 .map(vsr -> new GcsListMessage.Entry(vsr.getUUID(), vsr.getDisplayName().getString(), (int) Math.sqrt(vsr.distanceToSqr(player))))
                 .toList();
-        PacketDistributor.sendToPlayer(player, new GcsListMessage(pos.immutable(), drones));
+        ServerPlayNetworking.send(player, new GcsListMessage(pos.immutable(), drones));
     }
 
     /** The open list asks for fresh distances: same list, no message if the desk lost power meanwhile. */
@@ -159,13 +162,13 @@ public final class VsrRemote {
         vsr.setController(player.getUUID());
         GCS_LINKS.put(player.getUUID(), new GcsLink(pos.immutable(), drone));
         setGcsScreen(player, pos, vsr instanceof Mq9ReaperEntity ? 1 : 2);
-        PacketDistributor.sendToPlayer(player, new GcsPilotMessage(drone.toString()));
+        ServerPlayNetworking.send(player, new GcsPilotMessage(drone.toString()));
     }
 
     /** SBW's dismount key, walking away from the desk, or the link cut: the GCS lets go of the drone. */
     public static void releaseGcs(ServerPlayer player) {
         if (dropGcsLink(player)) {
-            PacketDistributor.sendToPlayer(player, new GcsPilotMessage(""));
+            ServerPlayNetworking.send(player, new GcsPilotMessage(""));
         }
     }
 
@@ -204,9 +207,8 @@ public final class VsrRemote {
         return null;
     }
 
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+    private static void onPlayerTick(Player tickingPlayer) {
+        if (!(tickingPlayer instanceof ServerPlayer player)) {
             return;
         }
         Vsr700Entity vsr = gcsPiloted(player);
@@ -249,8 +251,7 @@ public final class VsrRemote {
     }
 
     /** After the connections ticked, so ServerGamePacketListenerImpl does not reset the body's position. */
-    @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
+    private static void onServerTick() {
         if (PILOTS.isEmpty()) {
             return;
         }
@@ -283,23 +284,20 @@ public final class VsrRemote {
             friction = 0.8F;
         } else if (player.onGround()) {
             BlockPos below = BlockPos.containing(player.getX(), player.getBoundingBox().minY - 0.5, player.getZ());
-            friction = player.level().getBlockState(below).getFriction(player.level(), below, player) * 0.91F;
+            friction = player.level().getBlockState(below).getBlock().getFriction() * 0.91F;
         } else {
             friction = 0.91F;
         }
         player.setDeltaMovement(after.x * friction, after.y * (inFluid ? 0.8 : 0.98), after.z * friction);
     }
 
-    @SubscribeEvent
-    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            MAP_SELECTED.remove(player.getUUID());
-            LAST_REFRESH.remove(player.getUUID());
-            dropGcsLink(player);
-            Vsr700Entity vsr = PILOTS.remove(player.getUUID());
-            if (vsr != null) {
-                vsr.setOperator(null);
-            }
+    private static void onLogout(ServerPlayer player) {
+        MAP_SELECTED.remove(player.getUUID());
+        LAST_REFRESH.remove(player.getUUID());
+        dropGcsLink(player);
+        Vsr700Entity vsr = PILOTS.remove(player.getUUID());
+        if (vsr != null) {
+            vsr.setOperator(null);
         }
     }
 }

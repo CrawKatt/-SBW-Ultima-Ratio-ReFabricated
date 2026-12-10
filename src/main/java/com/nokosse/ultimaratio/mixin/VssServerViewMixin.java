@@ -30,7 +30,7 @@ public abstract class VssServerViewMixin {
     @WrapOperation(method = {"isColumnStillRelevant", "queueColumn", "isWithinRequestDistance", "flush",
             "filterColumnsForPlayer", "isStale", "from", "submitRegionScan", "updateWindow", "flushColumns",
             "schedule", "candidates"}, require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;m_146903_()I"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_3222;method_31477()I"))
     private static int ultimaratio$viewBlockX(ServerPlayer player, Operation<Integer> original) {
         return VsrRemote.viewEntity(player).getBlockX();
     }
@@ -38,20 +38,20 @@ public abstract class VssServerViewMixin {
     @WrapOperation(method = {"isColumnStillRelevant", "queueColumn", "isWithinRequestDistance", "flush",
             "filterColumnsForPlayer", "isStale", "from", "submitRegionScan", "updateWindow", "flushColumns",
             "schedule", "candidates"}, require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;m_146907_()I"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_3222;method_31479()I"))
     private static int ultimaratio$viewBlockZ(ServerPlayer player, Operation<Integer> original) {
         return VsrRemote.viewEntity(player).getBlockZ();
     }
 
     /** horizontalDistanceSqr(target, viewer): only the second player (the viewer) moves to the drone. */
     @WrapOperation(method = "horizontalDistanceSqr", require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;m_20185_()D", ordinal = 1))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_3222;method_23317()D", ordinal = 1))
     private static double ultimaratio$viewerX(ServerPlayer viewer, Operation<Double> original) {
         return VsrRemote.viewEntity(viewer).getX();
     }
 
     @WrapOperation(method = "horizontalDistanceSqr", require = 0,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;m_20189_()D", ordinal = 1))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_3222;method_23321()D", ordinal = 1))
     private static double ultimaratio$viewerZ(ServerPlayer viewer, Operation<Double> original) {
         return VsrRemote.viewEntity(viewer).getZ();
     }

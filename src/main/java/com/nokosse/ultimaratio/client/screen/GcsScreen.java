@@ -1,6 +1,6 @@
 package com.nokosse.ultimaratio.client.screen;
 
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.atsuishio.superbwarfare.client.screens.TacticalMapScreen;
 import com.nokosse.ultimaratio.network.GcsListMessage;
 import com.nokosse.ultimaratio.network.GcsRefreshMessage;
@@ -44,7 +44,7 @@ public class GcsScreen extends Screen {
     @Override
     public void tick() {
         if (++refreshTicks % 20 == 0) {
-            PacketDistributor.sendToServer(new GcsRefreshMessage(pos));
+            ClientPlayNetworking.send(new GcsRefreshMessage(pos));
         }
     }
 
@@ -63,7 +63,7 @@ public class GcsScreen extends Screen {
         for (int i = 0; i < rows(); i++) {
             GcsListMessage.Entry drone = drones.get(scroll + i);
             addRenderableWidget(Button.builder(Component.literal(drone.name() + "  -  " + drone.distance() + " m"), b -> {
-                PacketDistributor.sendToServer(new GcsSelectMessage(pos, drone.drone()));
+                ClientPlayNetworking.send(new GcsSelectMessage(pos, drone.drone()));
                 onClose();
             }).bounds(width / 2 - 100, top + i * 24, 200, 20).build());
         }

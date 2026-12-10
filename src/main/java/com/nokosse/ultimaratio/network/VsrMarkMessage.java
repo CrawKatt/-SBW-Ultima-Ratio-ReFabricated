@@ -13,7 +13,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.nokosse.ultimaratio.UltimaRatio;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,11 +47,11 @@ public record VsrMarkMessage(double x, double y, double z) implements CustomPack
         return new VsrMarkMessage(buf.readDouble(), buf.readDouble(), buf.readDouble());
     }
 
-    public static void handle(VsrMarkMessage message, IPayloadContext ctx) {
+    public static void handle(VsrMarkMessage message, ServerPlayNetworking.Context ctx) {
         ServerPlayer player = (ServerPlayer) ctx.player();
         Vsr700Entity vsr = player == null ? null : VsrRemote.flying(player);
         ItemStack offhand = player == null ? ItemStack.EMPTY : player.getOffhandItem();
-        if (vsr == null || !(offhand.is(ModItems.ARTILLERY_INDICATOR.get()) || offhand.is(ModItems.FIRING_PARAMETERS.get()))
+        if (vsr == null || !(offhand.is(ModItems.ARTILLERY_INDICATOR) || offhand.is(ModItems.FIRING_PARAMETERS))
                 || !Double.isFinite(message.x + message.y + message.z)
                 || vsr.distanceToSqr(message.x, message.y, message.z) > MAX_DISTANCE * MAX_DISTANCE) {
             return;
@@ -62,7 +62,7 @@ public record VsrMarkMessage(double x, double y, double z) implements CustomPack
         player.displayClientMessage(Component.translatable("tips.superbwarfare.mortar.target_pos")
                 .withStyle(ChatFormatting.GRAY)
                 .append(Component.literal("[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]")), true);
-        player.level().playSound(null, player.blockPosition(), ModSounds.CANNON_ZOOM_IN.get(), net.minecraft.sounds.SoundSource.PLAYERS, 2f, 1f);
+        player.level().playSound(null, player.blockPosition(), ModSounds.CANNON_ZOOM_IN, net.minecraft.sounds.SoundSource.PLAYERS, 2f, 1f);
         if (offhand.getItem() instanceof ArtilleryIndicatorItem indicator) {
             indicator.setTarget(offhand, player);
         }

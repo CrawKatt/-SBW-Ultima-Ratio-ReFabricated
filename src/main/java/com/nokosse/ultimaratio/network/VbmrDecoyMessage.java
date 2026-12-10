@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 public record VbmrDecoyMessage() implements CustomPacketPayload {
     public static final Type<VbmrDecoyMessage> TYPE =
@@ -21,7 +21,7 @@ public record VbmrDecoyMessage() implements CustomPacketPayload {
         return TYPE;
     }
 
-    public static void handle(VbmrDecoyMessage message, IPayloadContext context) {
+    public static void handle(VbmrDecoyMessage message, ServerPlayNetworking.Context context) {
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }

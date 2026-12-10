@@ -29,13 +29,13 @@ public abstract class DistantPlayersViewMixin {
     }
 
     @WrapOperation(method = "basicCheck", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/Entity;m_20280_(Lnet/minecraft/world/entity/Entity;)D"))
+            target = "Lnet/minecraft/class_1297;method_5858(Lnet/minecraft/class_1297;)D"))
     private static double ultimaratio$viewDistance(Entity a, Entity b, Operation<Double> original) {
         return original.call(ultimaratio$view(a), ultimaratio$view(b));
     }
 
     @WrapOperation(method = "calcPositions", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/Entity;m_146892_()Lnet/minecraft/world/phys/Vec3;"))
+            target = "Lnet/minecraft/class_1297;method_33571()Lnet/minecraft/class_243;"))
     private static Vec3 ultimaratio$viewEye(Entity e, Operation<Vec3> original) {
         return original.call(ultimaratio$view(e));
     }

@@ -2,31 +2,33 @@ package com.nokosse.ultimaratio.init;
 
 import com.atsuishio.superbwarfare.item.container.ContainerBlockItem;
 import com.nokosse.ultimaratio.UltimaRatio;
-import net.minecraft.core.registries.Registries;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ModTabs {
-    public static final DeferredRegister<CreativeModeTab> TABS =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, UltimaRatio.MODID);
-
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register(
-            "main",
-            () -> CreativeModeTab.builder()
+    public static final CreativeModeTab MAIN = Registry.register(
+            BuiltInRegistries.CREATIVE_MODE_TAB,
+            ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "main"),
+            FabricItemGroup.builder()
                     .title(Component.translatable("item_group.ultimaratio.main"))
                     // the CAESAR's crate: drawn with its vehicle icon (UrContainerIcon), like in the tab itself
-                    .icon(() -> ContainerBlockItem.createInstance(ModEntities.CAESAR.get()))
+                    .icon(() -> ContainerBlockItem.createInstance(ModEntities.CAESAR))
                     .displayItems((params, output) -> {
-                        ModEntities.VEHICLES.forEach(vehicle -> output.accept(ContainerBlockItem.createInstance(vehicle.get())));
-                        output.accept(ModBlocks.GCS_ITEM.get());
-                        output.accept(ModBlocks.GF300_ITEM.get());
-                        output.accept(ModBlocks.GM400_ITEM.get());
-                        output.accept(ModBlocks.GIRAFFE_1X_ITEM.get());
-                        output.accept(ModBlocks.GO12_ITEM.get());
-                        output.accept(ModBlocks.M51_ITEM.get());
+                        ModEntities.VEHICLES.forEach(vehicle -> output.accept(ContainerBlockItem.createInstance(vehicle)));
+                        output.accept(ModBlocks.GCS_ITEM);
+                        output.accept(ModBlocks.GF300_ITEM);
+                        output.accept(ModBlocks.GM400_ITEM);
+                        output.accept(ModBlocks.GIRAFFE_1X_ITEM);
+                        output.accept(ModBlocks.GO12_ITEM);
+                        output.accept(ModBlocks.M51_ITEM);
                     })
                     .build()
     );
+
+    public static void register() {
+    }
 }

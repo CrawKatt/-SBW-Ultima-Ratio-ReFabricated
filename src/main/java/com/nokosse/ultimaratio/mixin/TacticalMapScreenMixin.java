@@ -1,6 +1,6 @@
 package com.nokosse.ultimaratio.mixin;
 
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.atsuishio.superbwarfare.client.screens.TacticalMapScreen;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.nokosse.ultimaratio.entity.Mq9ReaperEntity;
@@ -30,7 +30,7 @@ public abstract class TacticalMapScreenMixin {
     }
 
     @Redirect(
-            method = {"mouseClicked", "m_6375_"},
+            method = {"mouseClicked", "method_25402"},
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getVehicle()Lnet/minecraft/world/entity/Entity;", ordinal = 0, remap = true),
             remap = false
     )
@@ -39,7 +39,7 @@ public abstract class TacticalMapScreenMixin {
     }
 
     @Redirect(
-            method = {"mouseClicked", "m_6375_"},
+            method = {"mouseClicked", "method_25402"},
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getVehicle()Lnet/minecraft/world/entity/Entity;", ordinal = 2, remap = true),
             remap = false
     )
@@ -54,7 +54,7 @@ public abstract class TacticalMapScreenMixin {
         }
         for (VehicleEntity vehicle : getSelectedVehicles()) {
             if (vehicle instanceof Mq9ReaperEntity reaper) {
-                PacketDistributor.sendToServer(new DroneSelectMessage(reaper.getId()));
+                ClientPlayNetworking.send(new DroneSelectMessage(reaper.getId()));
                 return reaper;
             }
         }

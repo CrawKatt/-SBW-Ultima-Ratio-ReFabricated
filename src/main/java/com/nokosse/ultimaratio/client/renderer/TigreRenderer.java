@@ -90,9 +90,9 @@ public class TigreRenderer extends GeoVehicleRenderer<TigreEntity> {
             texture = ResourceLocation.tryParse(skin.getTexture());
         }
         int index = instance.getIndex(GLASS_BONE);
-        instance.renderSingleBonePass(poseStack, index, buffer.getBuffer(UrRenderTypes.GLASS.apply(texture)),
+        SingleBonePass.render(instance, poseStack, index, buffer.getBuffer(UrRenderTypes.GLASS.apply(texture)),
                 packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F, true, false);
-        instance.renderSingleBonePass(poseStack, index, buffer.getBuffer(UrRenderTypes.GLASS_POLY.apply(texture)),
+        SingleBonePass.render(instance, poseStack, index, buffer.getBuffer(UrRenderTypes.GLASS_POLY.apply(texture)),
                 packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F, false, false);
         glass.visible = false;
     }

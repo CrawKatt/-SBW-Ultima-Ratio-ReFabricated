@@ -4,7 +4,6 @@ import com.atsuishio.superbwarfare.item.misc.AbstractDeployerItem;
 import com.nokosse.ultimaratio.UltimaRatioConfig;
 import com.nokosse.ultimaratio.client.Go12ItemClient;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import com.nokosse.ultimaratio.entity.Go12Entity;
 import com.nokosse.ultimaratio.init.ModEntities;
 import net.minecraft.ChatFormatting;
@@ -32,7 +31,7 @@ public class Go12Item extends AbstractDeployerItem {
 
     @Override
     public @NotNull Entity spawnDeployedEntity(@NotNull Level level, @NotNull Player player) {
-        Go12Entity radar = new Go12Entity(ModEntities.GO12.get(), level);
+        Go12Entity radar = new Go12Entity(ModEntities.GO12, level);
         radar.setYRot(player.getYRot());
         radar.setOwner(player.getUUID());
         ItemStack stack = player.getMainHandItem().is(this) ? player.getMainHandItem() : player.getOffhandItem();

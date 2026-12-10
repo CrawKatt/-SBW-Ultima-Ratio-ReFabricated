@@ -1,20 +1,18 @@
 package com.nokosse.ultimaratio.client;
 
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.atsuishio.superbwarfare.init.ModItems;
 import com.atsuishio.superbwarfare.init.ModKeyMappings;
 import com.atsuishio.superbwarfare.tools.EntityFindUtil;
-import com.nokosse.ultimaratio.UltimaRatio;
 import com.atsuishio.superbwarfare.data.gun.GunData;
 import com.atsuishio.superbwarfare.data.gun.GunProp;
 import com.nokosse.ultimaratio.entity.Mq9ReaperEntity;
 import com.nokosse.ultimaratio.entity.RafaleEntity;
 import com.nokosse.ultimaratio.entity.TigreEntity;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
-import com.nokosse.ultimaratio.network.ModNetwork;
 import com.nokosse.ultimaratio.network.VsrMarkMessage;
 import com.nokosse.ultimaratio.network.ReaperAimMessage;
 import com.nokosse.ultimaratio.network.VsrReleaseMessage;
@@ -33,17 +31,18 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.event.RenderLivingEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import com.nokosse.ultimaratio.client.event.ComputeCameraAnglesCallback;
+import com.nokosse.ultimaratio.client.event.ComputeFovCallback;
+import com.nokosse.ultimaratio.client.event.InteractionKeyCallback;
+import com.nokosse.ultimaratio.client.event.MouseButtonCallback;
+import com.nokosse.ultimaratio.client.event.MouseScrollCallback;
+import com.nokosse.ultimaratio.client.event.RenderHudElementCallback;
+import com.nokosse.ultimaratio.client.event.RenderLivingCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -54,7 +53,6 @@ import java.util.concurrent.CompletableFuture;
  * drone's virtual pilot (Vsr700Entity.clientPilot + EntityVehicleMixin), and SBW does the rest exactly as
  * for a seated pilot. SBW's dismount key releases the controls.
  */
-@EventBusSubscriber(modid = UltimaRatio.MODID, value = Dist.CLIENT)
 public final class VsrClientEvents {
     private static boolean dismountWasDown;
     /** Laser zoom multiplier on top of the weapon's own zoom (x6): 0.25 (x1.5 in all) to 4 (x24 in all). */
@@ -103,16 +101,26 @@ public final class VsrClientEvents {
     private VsrClientEvents() {
     }
 
+    public static void register() {
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> gcsDrone = "");
+        ClientTickEvents.START_CLIENT_TICK.register(client -> onClientTick());
+        RenderLivingCallback.PRE.register(VsrClientEvents::onRenderBodyPre);
+        RenderLivingCallback.POST.register(VsrClientEvents::onRenderBodyPost);
+        MouseScrollCallback.EVENT.register(VsrClientEvents::onScroll);
+        ComputeFovCallback.EVENT.register(VsrClientEvents::onFov);
+        ComputeCameraAnglesCallback.EVENT.register(VsrClientEvents::onCameraAngles);
+        MouseButtonCallback.PRE.register(VsrClientEvents::onMouseButton);
+        MouseButtonCallback.POST.register(VsrClientEvents::onLockClick);
+        MouseButtonCallback.POST.register(VsrClientEvents::onAttackButton);
+        RenderHudElementCallback.EVENT.register(VsrClientEvents::onOverlayPre);
+        InteractionKeyCallback.EVENT.register(VsrClientEvents::onInteractionKey);
+    }
+
     /** UUID of the drone flown from a GCS, "" if none (GcsPilotMessage). */
     private static String gcsDrone = "";
 
     public static void setGcsDrone(String drone) {
         gcsDrone = drone;
-    }
-
-    @SubscribeEvent
-    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        gcsDrone = "";
     }
 
     /** The drone flown from a GCS, if it is loaded on this side. */
@@ -125,8 +133,7 @@ public final class VsrClientEvents {
         return entity instanceof Vsr700Entity vsr && vsr.isAlive() ? vsr : null;
     }
 
-    @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Pre event) {
+    private static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         Vsr700Entity vsr = player != null ? linkedInUse(player) : null;
@@ -139,27 +146,26 @@ public final class VsrClientEvents {
         if (vsr != null && mc.screen == null) {
             // The Hellfire follows the camera, whatever it shows (zoomed sensor, or the plane's own view)
             Camera camera = mc.gameRenderer.getMainCamera();
-            PacketDistributor.sendToServer(new ReaperAimMessage(camera.getPosition(), new Vec3(camera.getLookVector())));
+            ClientPlayNetworking.send(new ReaperAimMessage(camera.getPosition(), new Vec3(camera.getLookVector())));
         }
 
         boolean dismountDown = vsr != null && mc.screen == null && ModKeyMappings.DISMOUNT.isDown();
         if (dismountDown && !dismountWasDown) {
-            PacketDistributor.sendToServer(new VsrReleaseMessage());
+            ClientPlayNetworking.send(new VsrReleaseMessage());
         }
         dismountWasDown = dismountDown;
     }
 
     /** The operator's body is drawn as a plain standing player: the "pilot in a seat" look is only for the logic. */
-    @SubscribeEvent
-    public static void onRenderBodyPre(RenderLivingEvent.Pre<?, ?> event) {
-        if (event.getEntity() == Vsr700Entity.clientPilot) {
+    private static boolean onRenderBodyPre(LivingEntity entity, LivingEntityRenderer<?, ?> renderer) {
+        if (entity == Vsr700Entity.clientPilot) {
             Vsr700Entity.clientRenderingPilotBody = true;
         }
+        return false;
     }
 
-    @SubscribeEvent
-    public static void onRenderBodyPost(RenderLivingEvent.Post<?, ?> event) {
-        if (event.getEntity() == Vsr700Entity.clientPilot) {
+    private static void onRenderBodyPost(LivingEntity entity, LivingEntityRenderer<?, ?> renderer) {
+        if (entity == Vsr700Entity.clientPilot) {
             Vsr700Entity.clientRenderingPilotBody = false;
         }
     }
@@ -201,8 +207,7 @@ public final class VsrClientEvents {
     }
 
     /** Zoomed with the laser, the wheel zooms the view in and out instead of switching weapons. */
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void onScroll(InputEvent.MouseScrollingEvent event) {
+    private static boolean onScroll(double scrollDeltaX, double scrollDeltaY) {
         if (laserZoomActive() && !ModKeyMappings.FREE_CAMERA.isDown()) {
             // The Hellfire's x1.25 sensor (Reaper or VSR700) and the Reaper zoom wider than the VSR700's x6 laser
             Vsr700Entity drone = Vsr700Entity.clientPiloted;
@@ -210,18 +215,18 @@ public final class VsrClientEvents {
             boolean reaper = drone instanceof Mq9ReaperEntity
                     || (data != null && "weapon.ultimaratio.hellfire".equals(data.get(GunProp.NAME)));
             double max = drone == null ? VEHICLE_ZOOM_MAX : reaper ? 2 * LASER_ZOOM_MAX : LASER_ZOOM_MAX;
-            laserZoom = Mth.clamp(laserZoom * Math.pow(LASER_ZOOM_STEP, event.getScrollDeltaY()),
+            laserZoom = Mth.clamp(laserZoom * Math.pow(LASER_ZOOM_STEP, scrollDeltaY),
                     reaper ? REAPER_ZOOM_MIN : LASER_ZOOM_MIN, max);
-            event.setCanceled(true); // SBW's own handler (weapon switch) never sees it
+            return true; // SBW's own handler (weapon switch) never sees it
         }
+        return false;
     }
 
     /** SBW divides the field of view by the weapon's zoom; the laser adds the wheel's multiplier on top, eased. */
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onFov(ViewportEvent.ComputeFov event) {
+    private static void onFov(ClientEventHandler.FovContext event) {
         if (laserZoomActive()) {
             laserZoomSmooth = Mth.lerp(0.25, laserZoomSmooth, laserZoom);
-            event.setFOV(Math.min(event.getFOV() / laserZoomSmooth, MAX_FOV));
+            event.setFov(Math.min(event.getFov() / laserZoomSmooth, MAX_FOV));
         }
     }
 
@@ -232,8 +237,7 @@ public final class VsrClientEvents {
      * mouse is read raw (SBW's own offsets keep sliding for a moment after it stops, which would delay the hold).
      * shortcut: a point of the world only (no entity following), no gimbal limits, add them if a target should be followed.
      */
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+    private static void onCameraAngles(ClientEventHandler.CameraAnglesContext event) {
         holdLaserPoint(event);
         if (!laserZoomActive() || turretCamera(cameraVehicle())) {
             return; // a turret has its own pitch limits
@@ -258,7 +262,7 @@ public final class VsrClientEvents {
      * angles are the operator's body and whatever is written back to the event is dropped. So read SBW's rotation
      * here and steer it only through the nacelle offsets, which its CameraMixin reads right after this event.
      */
-    private static @Nullable Vec2 sbwCameraRotation(ViewportEvent.ComputeCameraAngles event) {
+    private static @Nullable Vec2 sbwCameraRotation(ClientEventHandler.CameraAnglesContext event) {
         Minecraft mc = Minecraft.getInstance();
         Vsr700Entity vsr = Vsr700Entity.clientPiloted;
         if (vsr == null || mc.player == null) {
@@ -268,7 +272,7 @@ public final class VsrClientEvents {
                 mc.options.getCameraType() == CameraType.FIRST_PERSON);
     }
 
-    private static @Nullable Vec3 sbwCameraPosition(ViewportEvent.ComputeCameraAngles event) {
+    private static @Nullable Vec3 sbwCameraPosition(ClientEventHandler.CameraAnglesContext event) {
         Minecraft mc = Minecraft.getInstance();
         Vsr700Entity vsr = Vsr700Entity.clientPiloted;
         if (vsr == null || mc.player == null) {
@@ -283,7 +287,7 @@ public final class VsrClientEvents {
         return Mth.clamp(offset, 0.0, 180.0);
     }
 
-    private static void holdLaserPoint(ViewportEvent.ComputeCameraAngles event) {
+    private static void holdLaserPoint(ClientEventHandler.CameraAnglesContext event) {
         Minecraft mc = Minecraft.getInstance();
         if (!laserZoomActive()) {
             mouseStillKnown = false;
@@ -378,17 +382,16 @@ public final class VsrClientEvents {
      * Middle click with an artillery indicator (or firing parameters) in the offhand sets its target on the cursor:
      * where the camera looks (the free camera of the laser included), on the entity under it unless sneaking.
      */
-    @SubscribeEvent
-    public static void onMouseButton(InputEvent.MouseButton.Pre event) {
+    private static void onMouseButton(MouseButtonCallback.Context event) {
         Minecraft mc = Minecraft.getInstance();
         Vsr700Entity vsr = Vsr700Entity.clientPiloted;
-        var mark = ModKeyMappings.MARK.getKey();
+        var mark = KeyBindingHelper.getBoundKeyOf(ModKeyMappings.MARK);
         if (vsr == null || mc.player == null || mc.screen != null || event.getAction() != GLFW.GLFW_PRESS
                 || mark.getType() != InputConstants.Type.MOUSE || event.getButton() != mark.getValue()) {
             return;
         }
         ItemStack offhand = mc.player.getOffhandItem();
-        if (!(offhand.is(ModItems.ARTILLERY_INDICATOR.get()) || offhand.is(ModItems.FIRING_PARAMETERS.get()))) {
+        if (!(offhand.is(ModItems.ARTILLERY_INDICATOR) || offhand.is(ModItems.FIRING_PARAMETERS))) {
             return;
         }
         event.setCanceled(true);
@@ -403,17 +406,16 @@ public final class VsrClientEvents {
                 hit = entity.getEntity().position();
             }
         }
-        PacketDistributor.sendToServer(new VsrMarkMessage(hit.x, hit.y, hit.z));
+        ClientPlayNetworking.send(new VsrMarkMessage(hit.x, hit.y, hit.z));
     }
 
     /**
      * Laser designator: the fire click asks for the lock. SBW cancels that click for a flown vehicle before it reaches
      * the game, so this must also see cancelled events.
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
-    public static void onLockClick(InputEvent.MouseButton.Pre event) {
+    private static void onLockClick(MouseButtonCallback.Context event) {
         Minecraft mc = Minecraft.getInstance();
-        var fire = ModKeyMappings.FIRE.getKey();
+        var fire = KeyBindingHelper.getBoundKeyOf(ModKeyMappings.FIRE);
         boolean fireButton = fire.getType() == InputConstants.Type.MOUSE && fire.getValue() == event.getButton();
         if (event.getAction() == GLFW.GLFW_PRESS && (fireButton || mc.options.keyAttack.matchesMouse(event.getButton()))
                 && laserZoomActive()) {
@@ -425,10 +427,9 @@ public final class VsrClientEvents {
      * The operator's body cannot attack. Cancelled last: a cancelled event never reaches the handlers after it, and
      * SBW's (which fires the vehicle's weapon on this very button) must see the click first.
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onAttackButton(InputEvent.MouseButton.Pre event) {
+    private static void onAttackButton(MouseButtonCallback.Context event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.screen == null
+        if (!event.isCanceled() && mc.player != null && mc.screen == null
                 && mc.player == Vsr700Entity.clientPilot
                 && mc.options.keyAttack.matchesMouse(event.getButton())) {
             event.setCanceled(true);
@@ -436,19 +437,8 @@ public final class VsrClientEvents {
     }
 
     /** The survival HUD (hearts, armor, food, air, xp, hotbar) is hidden while flying: only SBW's helicopter HUD shows. */
-    @SubscribeEvent
-    public static void onOverlayPre(RenderGuiLayerEvent.Pre event) {
-        if (Vsr700Entity.clientPiloted == null) {
-            return;
-        }
-        var overlay = event.getName();
-        if (overlay.equals(VanillaGuiLayers.HOTBAR) || overlay.equals(VanillaGuiLayers.PLAYER_HEALTH)
-                || overlay.equals(VanillaGuiLayers.ARMOR_LEVEL) || overlay.equals(VanillaGuiLayers.FOOD_LEVEL)
-                || overlay.equals(VanillaGuiLayers.AIR_LEVEL) || overlay.equals(VanillaGuiLayers.EXPERIENCE_BAR)
-                || overlay.equals(VanillaGuiLayers.EXPERIENCE_LEVEL) || overlay.equals(VanillaGuiLayers.VEHICLE_HEALTH)
-                || overlay.equals(VanillaGuiLayers.JUMP_METER) || overlay.equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
-            event.setCanceled(true);
-        }
+    private static boolean onOverlayPre(RenderHudElementCallback.Element overlay) {
+        return Vsr700Entity.clientPiloted != null;
     }
 
     /**
@@ -557,8 +547,7 @@ public final class VsrClientEvents {
     }
 
     /** While flying, clicks never reach the world around the body: whatever the hand holds (food, a bow...) is not used. */
-    @SubscribeEvent
-    public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
+    private static void onInteractionKey(InteractionKeyCallback.Context event) {
         if (Vsr700Entity.clientPiloted != null) {
             event.setCanceled(true);
             event.setSwingHand(false);

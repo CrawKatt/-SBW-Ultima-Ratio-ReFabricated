@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.MenuType;
 /** The VSR700's single-slot magazine menu: one cell for its Hellfire missiles, plus the player inventory. */
 public class Vsr700Menu extends AbstractVehicleContainerMenu {
     public Vsr700Menu(int id, Inventory inventory, int entityId) {
-        this(ModMenus.VSR700.get(), id, inventory, entityId);
+        this(ModMenus.VSR700, id, inventory, entityId);
     }
 
     protected Vsr700Menu(MenuType<?> type, int id, Inventory inventory, int entityId) {

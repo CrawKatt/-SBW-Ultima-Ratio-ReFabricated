@@ -6,7 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.nokosse.ultimaratio.UltimaRatio;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -40,7 +40,7 @@ public class GcsSelectMessage implements CustomPacketPayload {
         return new GcsSelectMessage(buf.readBlockPos(), buf.readUUID());
     }
 
-    public static void handle(GcsSelectMessage message, IPayloadContext ctx) {
+    public static void handle(GcsSelectMessage message, ServerPlayNetworking.Context ctx) {
         ServerPlayer player = (ServerPlayer) ctx.player();
         if (player != null) {
             VsrRemote.selectFromGcs(player, message.pos, message.drone);

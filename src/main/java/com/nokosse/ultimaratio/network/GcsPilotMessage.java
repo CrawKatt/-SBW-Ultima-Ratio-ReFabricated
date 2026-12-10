@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.nokosse.ultimaratio.UltimaRatio;
 
 
@@ -34,7 +34,7 @@ public class GcsPilotMessage implements CustomPacketPayload {
         return new GcsPilotMessage(buf.readUtf());
     }
 
-    public static void handle(GcsPilotMessage message, IPayloadContext ctx) {
+    public static void handle(GcsPilotMessage message, ClientPlayNetworking.Context ctx) {
         VsrClientEvents.setGcsDrone(message.drone);
     }
 }

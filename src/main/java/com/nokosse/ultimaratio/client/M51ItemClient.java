@@ -16,13 +16,11 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.InteractionHand;
-import net.neoforged.fml.common.asm.enumextension.EnumProxy;
-import net.neoforged.neoforge.client.IArmPoseTransformer;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import com.nokosse.ultimaratio.client.event.ArmPoseCallback;
 import com.nokosse.ultimaratio.init.ModBlocks;
+import fuzs.extensibleenums.api.v2.core.EnumAppender;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 
 /** Client side of the M51 item: it is drawn with the missile's own model, and carried in both arms. */
 public final class M51ItemClient {
@@ -38,15 +36,25 @@ public final class M51ItemClient {
      * adds 0.4 to each arm after the pose, so this is that much short of the -3.05 wanted.
      */
     /** Added to HumanoidModel.ArmPose by META-INF/enumextensions.json (two-handed, this transform). */
-    public static final EnumProxy<HumanoidModel.ArmPose> CARRY = new EnumProxy<>(HumanoidModel.ArmPose.class, true,
-            (IArmPoseTransformer) (model, entity, arm) -> {
+    public static final HumanoidModel.ArmPose CARRY;
+
+    static {
+        EnumAppender.create(HumanoidModel.ArmPose.class, boolean.class)
+                .addEnumConstant("ULTIMARATIO_M51", true)
+                .applyTo(HumanoidModel.class);
+        CARRY = HumanoidModel.ArmPose.valueOf("ULTIMARATIO_M51");
+    }
+
+    private static void poseCarry(HumanoidModel<?> model) {
         model.rightArm.xRot = -3.45F;
         model.leftArm.xRot = -3.45F;
         model.rightArm.yRot = 0;
         model.leftArm.yRot = 0;
         model.rightArm.zRot = 0;
         model.leftArm.zRot = 0;
-    });
+    }
+
+    private static final ResourceLocation GO12_GUI_MODEL = ResourceLocation.fromNamespaceAndPath("ultimaratio", "item/go12_gui");
 
     private static BlockEntityWithoutLevelRenderer renderer;
     private static BakedBedrockModel baked;
@@ -96,24 +104,28 @@ public final class M51ItemClient {
     }
 
     /** In the hand: the missile carried across both arms; the GO12 folded (Go12ItemClient). */
-    public static void registerItems(RegisterClientExtensionsEvent event) {
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return renderer();
+    public static void registerItems() {
+        BuiltinItemRendererRegistry.INSTANCE.register(ModBlocks.M51_ITEM, (stack, context, poseStack, buffer, light, overlay) ->
+                renderer().renderByItem(stack, context, poseStack, buffer, light, overlay));
+        ArmPoseCallback.GET.register((entity, hand, stack) -> stack.is(ModBlocks.M51_ITEM) ? CARRY : null);
+        ArmPoseCallback.APPLY.register((pose, model, entity, arm) -> {
+            if (pose == CARRY) {
+                poseCarry(model);
             }
-
-            @Override
-            public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
-                return CARRY.getValue();
+        });
+        ModelLoadingPlugin.register(context -> context.addModels(GO12_GUI_MODEL));
+        BuiltinItemRendererRegistry.INSTANCE.register(ModBlocks.GO12_ITEM, (stack, context, poseStack, buffer, light, overlay) -> {
+            if (context == ItemDisplayContext.GUI) {
+                Minecraft mc = Minecraft.getInstance();
+                poseStack.pushPose();
+                poseStack.translate(0.5F, 0.5F, 0.5F);
+                mc.getItemRenderer().render(stack, context, false, poseStack, buffer, light, overlay,
+                        mc.getModelManager().getModel(GO12_GUI_MODEL));
+                poseStack.popPose();
+                return;
             }
-        }, ModBlocks.M51_ITEM.get());
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return Go12ItemClient.renderer();
-            }
-        }, ModBlocks.GO12_ITEM.get());
+            Go12ItemClient.renderer().renderByItem(stack, context, poseStack, buffer, light, overlay);
+        });
     }
 
     private M51ItemClient() {

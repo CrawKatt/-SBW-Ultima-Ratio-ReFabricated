@@ -1,5 +1,6 @@
 package com.nokosse.ultimaratio.client;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -8,7 +9,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -26,7 +26,7 @@ import java.util.concurrent.Executors;
 public final class LaserTrace {
     /** Covers the Hellfire's 12 km guided range with margin; the LOD answers nothing beyond its own distance anyway. */
     private static final int LOD_RANGE = 16000;
-    private static final boolean DH = ModList.get().isLoaded("distanthorizons");
+    private static final boolean DH = FabricLoader.getInstance().isModLoaded("distanthorizons");
     /** Voxy through Superb Voxy; Distant Horizons wins if both were ever installed. */
     private static final boolean VOXY = !DH && VoxyFar.AVAILABLE;
     /** One thread per lane: the lock must not queue behind a slow readout trace. */

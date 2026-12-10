@@ -1,7 +1,6 @@
 plugins {
-    id 'java-library'
-    id 'idea'
-    id 'net.neoforged.moddev' version '2.0.91'
+    id 'fabric-loom' version '1.17.20'
+    id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
 }
 
 group = mod_group_id
@@ -11,76 +10,151 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+loom {
+    runs {
+        configureEach {
+            runDir 'run-1.21.1'
+            property 'mixin.dumpTargetOnFailure', 'true'
+        }
+        client {
+            if (project.hasProperty('quickPlay')) programArgs '--quickPlaySingleplayer', project.quickPlay
+        }
+        server {
+            programArgs '--nogui'
+        }
+    }
+}
 
 repositories {
-    mavenCentral()
-    flatDir { dir 'libs' }
+    flatDir {
+        dirs 'libs'
+    }
     maven {
-        name = 'Kotlin for Forge'
-        url = 'https://thedarkcolour.github.io/KotlinForForge/'
-        content { includeGroup 'thedarkcolour' }
+        name = 'ParchmentMC'
+        url = 'https://maven.parchmentmc.org'
+        content {
+            includeGroup 'org.parchmentmc.data'
+        }
     }
     maven {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
-        content { includeGroup 'maven.modrinth' }
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroupByRegex 'software\\.bernie.*'
+            includeGroup 'com.eliotlash.mclib'
+        }
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+        content {
+            includeGroup 'dev.emi'
+        }
+    }
+    maven {
+        name = 'Ladysnake'
+        url = 'https://maven.ladysnake.org/releases'
+        content {
+            includeGroup 'org.ladysnake.cardinal-components-api'
+        }
+    }
+    maven {
+        name = 'Shedaniel'
+        url = 'https://maven.shedaniel.me/'
+        content {
+            includeGroup 'me.shedaniel.cloth'
+        }
+    }
+    maven {
+        name = 'CreateMod'
+        url = 'https://maven.createmod.net/'
+        content {
+            includeGroup 'net.createmod.ponder'
+            includeGroup 'dev.engine-room.flywheel'
+        }
+    }
+    maven {
+        name = 'Fuzs Mod Resources'
+        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+        content {
+            includeGroup 'fuzs.forgeconfigapiport'
+            includeGroup 'fuzs.extensibleenums'
+        }
     }
 }
-
-neoForge {
-    version = neo_version
-
-    runs {
-        client {
-            client()
-            gameDirectory = project.file('run-1.21.1')
-            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
-            // ./gradlew runClient -PquickPlay="New World" loads straight into that save
-            if (project.hasProperty('quickPlay')) programArguments.addAll '--quickPlaySingleplayer', project.quickPlay
-        }
-        server {
-            server()
-            gameDirectory = project.file('run-1.21.1')
-            programArgument '--nogui'
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
-        }
-    }
-}
-
-sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
-    implementation "thedarkcolour:kotlinforforge-neoforge:5.10.0"
-    implementation 'maven.modrinth:superb-warfare:bl7W8fjU' // 0.8.9.2
-    // Not on Modrinth: kept in libs/ like mae
-    implementation name: 'SimpleBedrockModel-2.5.1.1-neoforge-mc1.21.1'
-    implementation 'maven.modrinth:geckolib:TSeTaM0B' // 4.7.5
-    implementation 'maven.modrinth:curios:DWBpfpw1' // 9.2.0+1.21.1
-    implementation name: 'mae-1.1.4'
-    // Optional at runtime: the code is guarded by ModList.isLoaded("distanthorizons")
-    implementation 'maven.modrinth:distanthorizons:9w34y8ai' // 3.3.3-1.21.1
-    // Dev client only: reproduces the Sodium rewrite of LevelRenderer.setupRender (see UltimaRatioMixinPlugin)
-    runtimeOnly 'maven.modrinth:sodium:uMOpc5uV' // mc1.21.1-0.8.13-neoforge
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment "org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip"
+    }
+
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modImplementation "net.fabricmc:fabric-language-kotlin:${fabric_kotlin_version}"
+
+    modImplementation "maven.modrinth:superb-warfare-refabricated:${superbwarfare_version}"
+    modImplementation "blank:simplebedrockmodel-fabric:${simplebedrockmodel_version}"
+    implementation "blank:mae:1.1.4"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
+    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}"
+    modImplementation "teamreborn:energy:${energy_version}"
+    modImplementation "fuzs.extensibleenums:extensibleenums-fabric:${extensibleenums_version}"
+    modRuntimeOnly "dev.emi:trinkets:${trinkets_version}"
+    modRuntimeOnly "me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}"
+
+    modLocalRuntime("net.createmod.ponder:Ponder-Fabric-${minecraft_version}:${ponder_version}") { transitive = false }
+    modLocalRuntime "org.ladysnake.cardinal-components-api:cardinal-components-base:${cardinal_components_version}"
+    modLocalRuntime "org.ladysnake.cardinal-components-api:cardinal-components-entity:${cardinal_components_version}"
+    modLocalRuntime "blank:modernkeybinding:${modernkeybinding_version}"
+    localRuntime "blank:rhino:1.8.1-SNAPSHOT"
+
+    modImplementation "maven.modrinth:distanthorizons:${distanthorizons_version}"
+    modLocalRuntime "maven.modrinth:sodium:${sodium_version}"
 }
 
-tasks.withType(ProcessResources).configureEach {
-    var replaceProperties = [minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
-                             neo_version: neo_version, neo_version_range: neo_version_range,
-                             loader_version_range: loader_version_range,
-                             mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
-                             mod_authors: mod_authors, mod_description: mod_description]
+processResources {
+    def replaceProperties = [
+            version                   : project.version,
+            minecraft_version         : minecraft_version,
+            loader_version            : loader_version,
+            fabric_api_version        : fabric_api_version,
+            mod_id                    : mod_id,
+            mod_name                  : mod_name,
+            mod_license               : mod_license,
+            mod_authors               : mod_authors,
+            mod_description           : mod_description,
+            forgeconfigapiport_version: forgeconfigapiport_version,
+            energy_version            : energy_version,
+            extensibleenums_version   : extensibleenums_version
+    ]
     inputs.properties replaceProperties
-    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+
+    filesMatching(['fabric.mod.json', 'pack.mcmeta']) {
         expand replaceProperties
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${mod_id}" }
+    }
 }

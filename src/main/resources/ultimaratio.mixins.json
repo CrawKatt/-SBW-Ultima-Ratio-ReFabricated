@@ -18,7 +18,8 @@
     "VehicleEntityMixin",
     "RadarScannerMixin",
     "VssServerViewMixin",
-    "DistantPlayersViewMixin"
+    "DistantPlayersViewMixin",
+    "PlayerTickMixin"
   ],
   "client": [
     "ClientLevelMixin",
@@ -33,7 +34,15 @@
     "TacticalMapScreenMixin",
     "MapEntityRendererMixin",
     "ContainerBlockItemRendererMixin",
-    "VssClientViewMixin"
+    "VssClientViewMixin",
+    "LivingEntityRendererMixin",
+    "PlayerRendererArmPoseMixin",
+    "HumanoidModelArmPoseMixin",
+    "MinecraftInteractionKeyMixin",
+    "GuiHudElementMixin",
+    "GuiGraphicsDecorationMixin",
+    "ClickEventHandlerMixin",
+    "ClientEventHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
