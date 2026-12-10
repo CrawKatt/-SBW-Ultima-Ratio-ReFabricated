@@ -41,6 +41,7 @@ public final class ModNetwork {
         toServer("hold_load", HoldLoadMessage.class, HoldLoadMessage::encode, HoldLoadMessage::decode, HoldLoadMessage::handle);
         toServer("fighter_radar_toggle", FighterRadarToggleMessage.class, FighterRadarToggleMessage::encode, FighterRadarToggleMessage::decode, FighterRadarToggleMessage::handle);
         toClient("fighter_radar_contacts", FighterRadarContactsMessage.class, FighterRadarContactsMessage::encode, FighterRadarContactsMessage::decode);
+        toServer("radar_block_toggle", RadarBlockToggleMessage.class, RadarBlockToggleMessage::encode, RadarBlockToggleMessage::decode, RadarBlockToggleMessage::handle);
     }
 
     @SuppressWarnings("unchecked")

@@ -9,6 +9,7 @@ import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
 import com.nokosse.ultimaratio.block.Gf300Block;
 import com.nokosse.ultimaratio.client.MotorSounds;
+import com.nokosse.ultimaratio.entity.RadarTracks;
 import com.nokosse.ultimaratio.inventory.Gf300Menu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,6 +53,9 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
 
     private FuncType funcType = FuncType.NORMAL;
     private boolean powered;
+    /** The on/off button of its screen (saved; on by default, as before the button). */
+    private boolean enabled = true;
+    private final RadarTracks tracks = new RadarTracks();
     private int tick;
     private @Nullable UUID ownerUUID;
 
@@ -119,6 +123,23 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         return tick;
     }
 
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void toggle() {
+        this.enabled = !this.enabled;
+        this.sync();
+    }
+
+    public Gf300Block radarBlock() {
+        return radar();
+    }
+
+    public boolean isWider() {
+        return funcType == FuncType.WIDER;
+    }
+
     // --- client ------------------------------------------------------------------------------------------------
 
     /** The antenna's motor: it turns while the block is POWERED (GF300, GM400, Giraffe 1X). */
@@ -147,7 +168,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         int cost = be.radar().energyCost * (be.funcType == FuncType.WIDER
                 ? FuMO25BlockEntity.MAX_ENERGY_COST / FuMO25BlockEntity.DEFAULT_ENERGY_COST : 1);
 
-        if (stored < cost) {
+        if (stored < cost || !be.enabled) {
             if (on) {
                 level.setBlockAndUpdate(pos, state.setValue(Gf300Block.POWERED, false));
                 level.playSound(null, pos, ModSounds.RADAR_SEARCH_END, SoundSource.BLOCKS, 1f, 1f);
@@ -172,6 +193,12 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
                 Player owner = level.getPlayerByUUID(be.ownerUUID);
                 if (owner != null) scanEntities(serverLevel, pos, be, owner);
             }
+        }
+        if (level instanceof ServerLevel serverLevel) {
+            if (!be.powered) be.tracks.clear();
+            // the scope of whoever has this radar's screen open
+            be.tracks.send(serverLevel, cycle, serverLevel.players().stream()
+                    .filter(p -> p.containerMenu instanceof Gf300Menu menu && menu.isFor(pos)).toList());
         }
 
         while (be.tick > cycle) be.tick -= cycle;
@@ -198,11 +225,15 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         var vehicles = new RadarScanner.RadarConfig(player, center, (wider ? 2 : 1) * radar.range.get(), SWEEP_ANGLE, azimuth, 0.0,
                 RadarScanner.SearchType.VEHICLES, null, null, true, true, sourceId, true);
         RadarScanner.INSTANCE.sendRadarConfig(vehicles, level);
-        radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, vehicles)).sendToClients(player, level, vehicles.getShareWithTeammates());
+        var seen = radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, vehicles));
+        seen.sendToClients(player, level, vehicles.getShareWithTeammates());
+        be.tracks.add(level, seen);
 
         var living = new RadarScanner.RadarConfig(player, center, (wider ? 96 : 128) * radar.livingMult, SWEEP_ANGLE, azimuth, 0.0,
                 RadarScanner.SearchType.LIVING, null, null, true, true, sourceId, true);
-        radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, living)).sendToClients(player, level, living.getShareWithTeammates());
+        seen = radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, living));
+        seen.sendToClients(player, level, living.getShareWithTeammates());
+        be.tracks.add(level, seen);
     }
 
     public void sync() {
@@ -244,6 +275,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         if (tag.contains("Energy")) this.energy.amount = tag.getInt("Energy");
         this.funcType = FuncType.values()[Math.max(0, Math.min(tag.getInt("Type"), FuncType.values().length - 1))];
         this.powered = tag.getBoolean("Powered");
+        this.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         this.tick = tag.getInt("Tick");
         if (tag.hasUUID("OwnerUUID")) this.ownerUUID = tag.getUUID("OwnerUUID");
     }
@@ -254,6 +286,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         tag.putInt("Energy", (int) this.energy.amount);
         tag.putInt("Type", this.funcType.ordinal());
         tag.putBoolean("Powered", this.powered);
+        tag.putBoolean("Enabled", this.enabled);
         tag.putInt("Tick", this.tick);
         if (this.ownerUUID != null) tag.putUUID("OwnerUUID", this.ownerUUID);
     }

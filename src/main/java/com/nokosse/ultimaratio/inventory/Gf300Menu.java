@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.inventory;
 import com.atsuishio.superbwarfare.inventory.menu.FuMO25Menu;
 import com.atsuishio.superbwarfare.network.dataslot.ContainerEnergyData;
 import com.nokosse.ultimaratio.block.Gf300Block;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -11,6 +12,11 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 public class Gf300Menu extends FuMO25Menu {
     public Gf300Menu(int id, Inventory inventory, ContainerLevelAccess access, ContainerEnergyData data) {
         super(id, inventory, access, data);
+    }
+
+    /** Server: this menu is the one of the radar whose controller cell is {@code pos}. */
+    public boolean isFor(BlockPos pos) {
+        return this.getAccess().evaluate((level, at) -> at.equals(pos), false);
     }
 
     @Override
