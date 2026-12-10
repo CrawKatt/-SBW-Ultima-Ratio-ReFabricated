@@ -6,12 +6,12 @@
   "info.ultimaratio.caesar": "The CAESAR Mk1 is the French self-propelled howitzer: a 155 mm/52-calibre gun on a 6x6 truck, built to shoot and move off before counter-battery fire arrives. As soon as the gunner aims, the crew lowers the rear spades and steadies the truck (5 s) before the gun can lay; pressing forward or back packs it up again (5 s). Fires armour-piercing, high-explosive, cluster and white-phosphorus shells, one about every 7 s. Can be laid with an Artillery Indicator.",
 
   "entity.ultimaratio.mamba": "SAMP/T MAMBA",
-  "info.ultimaratio.mamba": "The SAMP/T MAMBA is the Franco-Italian long-range air-defence launcher: eight ASTER-30 missiles that intercept aircraft, drones, cruise and ballistic missiles. With the gunner aboard and the truck stopped, it steadies itself and raises its launcher (about 20 s); it only fires deployed and packs up when driven. Shift + right click it (the first player becomes its owner; their team can switch it too) to switch its automatic mode: unmanned, it then engages enemy aircraft and hostile mobs above it, and every enemy missile a friendly radar sees. Reload: 60 s.",
+  "info.ultimaratio.mamba": "The SAMP/T MAMBA is the Franco-Italian long-range air-defence launcher: eight ASTER-30 missiles that intercept aircraft, drones, cruise and ballistic missiles. With the gunner aboard and the truck stopped, it steadies itself and raises its launcher (about 20 s); it only fires deployed and packs up when driven. The auto fire button under its inventory (the first player becomes its owner; their team can switch it too) switches its automatic mode: unmanned, it then engages enemy aircraft and hostile mobs above it, and every enemy missile a friendly radar sees. Reload: 60 s.",
   "weapon.ultimaratio.aster_30": "ASTER-30",
   "entity.ultimaratio.aster_30_missile": "ASTER-30",
 
   "entity.ultimaratio.vl_mica": "VL MICA",
-  "info.ultimaratio.vl_mica": "The VL MICA is the French short and medium-range air-defence system: four vertically launched MICA missiles on a 6x6 truck, against aircraft, helicopters, drones and missiles. With the gunner aboard and the truck stopped, it steadies itself and raises its container (about 7 s); it only fires deployed and packs up when driven. Shift + right click it (the first player becomes its owner; their team can switch it too) to switch its automatic mode: unmanned, it then engages enemy aircraft and hostile mobs above it, and every enemy missile a friendly radar sees. Reload: 45 s.",
+  "info.ultimaratio.vl_mica": "The VL MICA is the French short and medium-range air-defence system: four vertically launched MICA missiles on a 6x6 truck, against aircraft, helicopters, drones and missiles. With the gunner aboard and the truck stopped, it steadies itself and raises its container (about 7 s); it only fires deployed and packs up when driven. The auto fire button under its inventory (the first player becomes its owner; their team can switch it too) switches its automatic mode: unmanned, it then engages enemy aircraft and hostile mobs above it, and every enemy missile a friendly radar sees. Reload: 45 s.",
   "subtitles.ultimaratio.vl_mica_fire": "MICA launches",
   "entity.ultimaratio.hades": "HADES prototype (2026)",
   "info.ultimaratio.hades": "A what-if: the HADES tactical ballistic missile, withdrawn from French service in 1997, brought back on today's Renault Kerax 8x8. Like the MAMBA it steadies itself and raises its launcher before firing. The gunner locks a target block and the missile flies to it. Two missiles, a 36-block blast each; reload: 20 s.",
@@ -27,10 +27,10 @@
   "info.ultimaratio.triomphant": "Le Triomphant is a French Navy nuclear ballistic missile submarine carrying 16 M51 missiles. Shift to dive, Space to rise; once dived it holds its depth. WORK IN PROGRESS, DO NOT INTEGRATE IN YOUR SERVER",
 
   "entity.ultimaratio.mamba_radar": "Kerax with Arabel",
-  "info.ultimaratio.mamba_radar": "A Renault Kerax carrying the ARABEL, the acquisition and fire-control radar of the SAMP/T family. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 1000 blocks by default (configurable).",
+  "info.ultimaratio.mamba_radar": "A Renault Kerax carrying the ARABEL, the acquisition and fire-control radar of the SAMP/T family. It has no weapons. The radar button under its inventory raises the radar (on) or folds it (off); the radar picture then shows on the right of the screen. It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 1000 blocks by default (configurable).",
 
   "entity.ultimaratio.samp_t_ng": "Kerax with GF300",
-  "info.ultimaratio.samp_t_ng": "A Renault Kerax 8x8 carrying the Ground Fire 300, the radar of the new-generation SAMP/T NG battery, from the SAMP/T family. It has no weapons. Shift + right click it to raise the radar (active) or fold it (inactive). It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 2000 blocks by default (configurable).",
+  "info.ultimaratio.samp_t_ng": "A Renault Kerax 8x8 carrying the Ground Fire 300, the radar of the new-generation SAMP/T NG battery, from the SAMP/T family. It has no weapons. The radar button under its inventory raises the radar (on) or folds it (off); the radar picture then shows on the right of the screen. It needs energy: it will not deploy without it, uses twice a FuMO-25's energy while up and folds by itself once empty. Whatever it sees goes to your side's tactical map, and the MAMBA in automatic mode engages the enemy missiles it tracks. Range: 2000 blocks by default (configurable).",
 
   "entity.ultimaratio.thundart": "THUNDART",
   "info.ultimaratio.thundart": "The THUNDART is a French rocket launcher of the HIMARS class: an 8-round pod of unguided precision rockets on a truck. Designate a target with an Artillery Indicator and the launcher lays itself on the firing solution. The pod stows over the cab while driving and lays again on the current fire mission when you stop. Elevation 0-67°; reload of a full pod: 60 s.",
@@ -184,7 +184,7 @@
   "entity.ultimaratio.renault_logan": "Renault Logan",
   "info.ultimaratio.renault_logan": "The Renault Logan, the Dacia-built family saloon sold by Renault. Five seats: a driver and four passengers. Comes in four colours (grey, red, blue, black): change it with SBW's skin spray.",
   "entity.ultimaratio.logan_swarm": "VCMR",
-  "info.ultimaratio.logan_swarm": "The VCMR is a prototype shown at Eurosatory: a Renault Logan turned into a drone hunter-killer. A Giraffe 1X radar on the roof (Shift + right click to switch it on, it needs energy), a camera turret and a swarm drone hatch, both worked from the front passenger seat. One swarm drone ready to launch, 10 s to reload; load swarm drones into its storage.",
+  "info.ultimaratio.logan_swarm": "The VCMR is a prototype shown at Eurosatory: a Renault Logan turned into a drone hunter-killer. A Giraffe 1X radar on the roof (radar button under its inventory, it needs energy), a camera turret and a swarm drone hatch, both worked from the front passenger seat. One swarm drone ready to launch, 10 s to reload; load swarm drones into its storage.",
   "subtitles.ultimaratio.sampt_deploy": "SAMP/T deploys",
   "subtitles.ultimaratio.sampt_fold": "SAMP/T packs up",
   "subtitles.ultimaratio.vl_mica_deploy": "VL MICA deploys",
@@ -196,7 +196,10 @@
   "subtitles.ultimaratio.caesar_deploy": "CAESAR deploys its spade",
   "subtitles.ultimaratio.caesar_fold": "CAESAR packs up",
   "subtitles.ultimaratio.radar_motor": "Radar antenna turns",
+  "gui.ultimaratio.radar.display": "Radar display",
   "gui.ultimaratio.radar.hud": "3rd person radar",
   "gui.ultimaratio.radar.on": "Radar on",
-  "gui.ultimaratio.radar.off": "Radar off"
+  "gui.ultimaratio.radar.off": "Radar off",
+  "gui.ultimaratio.auto.on": "Auto fire on",
+  "gui.ultimaratio.auto.off": "Auto fire off"
 }

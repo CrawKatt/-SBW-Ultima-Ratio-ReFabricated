@@ -18,8 +18,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import com.nokosse.ultimaratio.init.ModSounds;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,7 +29,6 @@ import com.atsuishio.superbwarfare.entity.projectile.MissileProjectile;
 import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
 import com.atsuishio.superbwarfare.entity.projectile.SwarmDroneEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
-import com.atsuishio.superbwarfare.init.ModTags;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,10 +47,6 @@ public class MambaEntity extends SpArtilleryEntity {
     public static final EntityDataAccessor<Boolean> AUTO =
             SynchedEntityData.defineId(MambaEntity.class, EntityDataSerializers.BOOLEAN);
 
-    /** Aircraft and vehicles are engaged out to this distance (missiles: see MISSILE_RANGE and the radar picture). */
-    private static final double AUTO_RANGE = 512.0;
-    /** Safety net: an enemy missile this close is engaged even with no radar covering it (radar-spotted ones have no limit). */
-    private static final double MISSILE_RANGE = 1000.0;
     private static final int AUTO_COOLDOWN_TICKS = 60;
     private static final int AUTO_RETARGET_TICKS = 200;
     /** The idle search queries a 2 km box: twice a second is enough for a missile battery and spares the server. */
@@ -167,35 +160,36 @@ public class MambaEntity extends SpArtilleryEntity {
     }
 
     /**
-     * Like the CIWS: shift + right click from outside toggles ACTIVE/INACTIVE. The first driver (else the first user) becomes the owner; the
-     * owner and their team may switch it.
+     * The auto button under the inventory (FighterRadarToggleMessage), like the CIWS's switch. The first driver (else the
+     * first user) becomes the owner; the owner and their team may switch it.
      */
-    @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
-        if (this.hasAutoMode() && player.isCrouching() && !this.isWreck() && !this.getLocked()
-                && !player.getMainHandItem().is(ModTags.Items.TOOLS_CROWBAR)) {
-            if (this.owner == null) {
-                this.owner = player.getUUID();
-            }
-            if (!OwnerTeam.canControl(this.level(), this.owner, player)) {
-                if (!this.level().isClientSide) {
-                    player.displayClientMessage(Component.translatable("tips.ultimaratio.auto.other_team")
-                            .withStyle(ChatFormatting.RED), true);
-                }
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
-            }
-            if (!this.level().isClientSide) {
-                boolean auto = !this.isAuto();
-                this.entityData.set(AUTO, auto);
-                player.displayClientMessage(Component.translatable(auto
-                        ? "tips.superbwarfare.auto_aimable_entity.active"
-                        : "tips.superbwarfare.auto_aimable_entity.inactive"), true);
-                this.level().playSound(null, player.blockPosition(), SoundEvents.ARROW_HIT_PLAYER,
-                        SoundSource.PLAYERS, 0.5F, 1.0F);
-            }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+    public void toggleAuto(Player player) {
+        if (!this.hasAutoMode() || this.isWreck() || this.getLocked()) {
+            return;
         }
-        return super.interact(player, hand);
+        if (this.owner == null) {
+            this.owner = player.getUUID();
+        }
+        if (!OwnerTeam.canControl(this.level(), this.owner, player)) {
+            player.displayClientMessage(Component.translatable("tips.ultimaratio.auto.other_team")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        this.entityData.set(AUTO, !this.isAuto());
+        this.level().playSound(null, player.blockPosition(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.5F, 1.0F);
+    }
+
+    /** Has the auto button (the MAMBA, the VL MICA; not the HADES). */
+    public boolean canAutoFire() {
+        return this.hasAutoMode();
+    }
+
+    /**
+     * How far the battery engages on its own, and how far its gunner locks what is beyond view (SeekToolBuilderMixin).
+     * Missiles a friendly radar holds are engaged at any range.
+     */
+    public double autoRange() {
+        return 1000.0;
     }
 
     private void tickAutoFire() {
@@ -212,9 +206,9 @@ public class MambaEntity extends SpArtilleryEntity {
         Stream<Entity> radarMissiles = ownerPlayer == null || !(this.level() instanceof ServerLevel server)
                 ? Stream.empty() : RadarPicture.missilesFor(server, ownerPlayer).stream();
         Entity target = Stream.concat(this.level()
-                        .getEntities(this, this.getBoundingBox().inflate(MISSILE_RANGE),
+                        .getEntities(this, this.getBoundingBox().inflate(this.autoRange()),
                                 e -> this.isAutoTarget(e, ownerPlayer, minY)
-                                        && (!(e instanceof MissileProjectile) || e.distanceToSqr(this) <= MISSILE_RANGE * MISSILE_RANGE))
+                                        && e.distanceToSqr(this) <= this.autoRange() * this.autoRange())
                         .stream(), radarMissiles.filter(e -> this.isAutoTarget(e, ownerPlayer, minY)))
                 .min(Comparator.comparingDouble(this::distanceToSqr))
                 .orElse(null);
@@ -229,7 +223,7 @@ public class MambaEntity extends SpArtilleryEntity {
     private boolean isAutoTarget(Entity e, @Nullable Player ownerPlayer, double minY) {
         // a missile is a threat at any height and range (it dives under minY on the way in)
         if (!e.isAlive() || !(e instanceof MissileProjectile)
-                && (e.getY() < minY || e.distanceToSqr(this) > AUTO_RANGE * AUTO_RANGE)) {
+                && (e.getY() < minY || e.distanceToSqr(this) > this.autoRange() * this.autoRange())) {
             return false;
         }
         // do not stack missiles on a target already engaged

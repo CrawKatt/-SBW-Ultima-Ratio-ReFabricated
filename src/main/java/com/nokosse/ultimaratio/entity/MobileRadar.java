@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.RadarScanner;
 import com.nokosse.ultimaratio.init.ModGameRules;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
@@ -28,6 +29,7 @@ final class MobileRadar {
     private final int cycleTicks;
     private final int energyCost;
     private final RealisticRadar kind;
+    private final RadarTracks tracks = new RadarTracks();
     private boolean active;
 
     /** Truck radar: one turn every 5 s, twice the FuMO-25's cost, sees everything. */
@@ -47,22 +49,35 @@ final class MobileRadar {
         return active;
     }
 
+    double range() {
+        return this.range.get();
+    }
+
+    int cycleTicks() {
+        return this.cycleTicks;
+    }
+
     /** Scans only while {@code deployed}; {@link #isActive()} turns false once energy runs out. */
     void tick(VehicleEntity vehicle, boolean deployed, Player fallback) {
         if (!(vehicle.level() instanceof ServerLevel level)) return;
         if (!deployed || vehicle.isWreck()) {
             active = false;
-            return;
+            tracks.clear();
+        } else if (!drain(vehicle)) {
+            tracks.clear();
+        } else {
+            if (vehicle.tickCount % 5 == 0 && level.getGameRules().getBoolean(ModGameRules.RADAR_CHUNK_LOADING)) {
+                ChunkPos here = vehicle.chunkPosition();
+                level.getChunkSource().addRegionTicket(RADAR_TICKET, here, 3, here);
+            }
+            // recipient of the scan: operator seat, then driver, then whoever switched the radar on
+            Player player = vehicle.getNthEntity(OPERATOR_SEAT) instanceof Player p ? p
+                    : vehicle.getNthEntity(0) instanceof Player d ? d : fallback;
+            if (player != null) scan(vehicle, level, player);
         }
-        if (!drain(vehicle)) return;
-        if (vehicle.tickCount % 5 == 0 && level.getGameRules().getBoolean(ModGameRules.RADAR_CHUNK_LOADING)) {
-            ChunkPos here = vehicle.chunkPosition();
-            level.getChunkSource().addRegionTicket(RADAR_TICKET, here, 3, here);
-        }
-        // recipient of the scan: operator seat, then driver, then whoever switched the radar on
-        Player player = vehicle.getNthEntity(OPERATOR_SEAT) instanceof Player p ? p
-                : vehicle.getNthEntity(0) instanceof Player d ? d : fallback;
-        if (player != null) scan(vehicle, level, player);
+        // the scope of everyone aboard (RadarScopeClient)
+        tracks.send(level, cycleTicks, vehicle.getPassengers().stream()
+                .filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast).toList());
     }
 
     private boolean drain(VehicleEntity vehicle) {
@@ -75,7 +90,8 @@ final class MobileRadar {
     private void scan(VehicleEntity vehicle, ServerLevel level, Player player) {
         double range = this.range.get();
         double yRot = (vehicle.tickCount % cycleTicks) * (360.0 / cycleTicks);
-        scan(level, player, vehicle.position().add(0, 3.5, 0), range, Math.min(128.0, range), yRot, "vehicle_" + vehicle.getId(), kind);
+        scan(level, player, vehicle.position().add(0, 3.5, 0), range, Math.min(128.0, range), yRot, "vehicle_" + vehicle.getId(), kind,
+                tracks);
     }
 
     /** One sweep step of SBW's radar scan (150 degree sector) for {@code player}, vehicles then living things. */
@@ -87,14 +103,24 @@ final class MobileRadar {
     /** {@code kind} null: no realisticRadar filter (truck radars). */
     static void scan(ServerLevel level, Player player, Vec3 center, double range, double livingRange, double yRot,
                      String sourceId, RealisticRadar kind) {
+        scan(level, player, center, range, livingRange, yRot, sourceId, kind, null);
+    }
+
+    /** {@code tracks}: also keeps what it saw for the radar's scope (null: none). */
+    static void scan(ServerLevel level, Player player, Vec3 center, double range, double livingRange, double yRot,
+                     String sourceId, RealisticRadar kind, RadarTracks tracks) {
         var vehicles = new RadarScanner.RadarConfig(player, center, range, SWEEP_ANGLE, yRot, 0.0,
                 RadarScanner.SearchType.VEHICLES, null, null, true, true, sourceId, true);
         RadarScanner.INSTANCE.sendRadarConfig(vehicles, level);
-        filter(kind, level, RadarScanner.INSTANCE.scan(level, vehicles)).sendToClients(player, level, vehicles.getShareWithTeammates());
+        var seen = filter(kind, level, RadarScanner.INSTANCE.scan(level, vehicles));
+        seen.sendToClients(player, level, vehicles.getShareWithTeammates());
+        if (tracks != null) tracks.add(level, seen);
 
         var living = new RadarScanner.RadarConfig(player, center, livingRange, SWEEP_ANGLE, yRot, 0.0,
                 RadarScanner.SearchType.LIVING, null, null, true, true, sourceId, true);
-        filter(kind, level, RadarScanner.INSTANCE.scan(level, living)).sendToClients(player, level, living.getShareWithTeammates());
+        seen = filter(kind, level, RadarScanner.INSTANCE.scan(level, living));
+        seen.sendToClients(player, level, living.getShareWithTeammates());
+        if (tracks != null) tracks.add(level, seen);
     }
 
     private static RadarScanner.ScanResult filter(RealisticRadar kind, ServerLevel level, RadarScanner.ScanResult r) {

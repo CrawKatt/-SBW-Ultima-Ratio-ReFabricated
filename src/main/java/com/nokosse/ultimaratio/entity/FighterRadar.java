@@ -33,18 +33,18 @@ import java.util.Map;
  * whose narrow beam sweeps left and right inside a cone ahead of the jet.
  */
 public final class FighterRadar {
-    public static final double RANGE = 1000;
+    public static final double RANGE = 2000;
     /** Half angle of the swept cone, and half width of the beam, in degrees. */
     public static final float CONE = 30F, BEAM = 4F;
-    /** Degrees the beam travels per tick: one way across the cone in 1 s. */
-    private static final float SWEEP_SPEED = 3F;
+    /** Degrees the beam travels per tick: one way across the cone in 0.5 s. */
+    private static final float SWEEP_SPEED = 6F;
     /** A contact lives until the beam has had the time to come back (a full left-right-left cycle). */
     private static final int TTL = (int) (4 * CONE / SWEEP_SPEED) + 10;
     public static final byte HOSTILE = 0, NEUTRAL = 1, FRIENDLY = 2;
     /** The pilot's own weapons in flight; IMPACT follows its BOMB in the list and has its id. */
     public static final byte MISSILE = 3, BOMB = 4, IMPACT = 5;
 
-    public record Contact(int id, byte kind, float x, float z, long seen) {}
+    public record Contact(int id, byte kind, float x, float y, float z, long seen) {}
 
     private final Map<Integer, Contact> contacts = new HashMap<>();
 
@@ -129,23 +129,26 @@ public final class FighterRadar {
     private static void addOwnWeapons(ServerLevel level, ServerPlayer pilot, List<Contact> out, long now) {
         for (var p : level.getEntities(EntityTypeTest.forClass(FastThrowableProjectile.class), p -> p.getOwner() == pilot)) {
             if (p instanceof MissileProjectile) {
-                out.add(new Contact(p.getId(), MISSILE, (float) p.getX(), (float) p.getZ(), now));
+                out.add(new Contact(p.getId(), MISSILE, (float) p.getX(), (float) p.getY(), (float) p.getZ(), now));
             } else if (p instanceof AerialBombEntity) {
                 Vec3 motion = p.getDeltaMovement();
                 Vec3 hit = ProjectileCalculator.calculatePreciseImpactPoint(level, p.position(), motion, motion.length(),
                         -p.getCustomGravity());
-                out.add(new Contact(p.getId(), BOMB, (float) p.getX(), (float) p.getZ(), now));
-                out.add(new Contact(p.getId(), IMPACT, (float) hit.x, (float) hit.z, now));
+                out.add(new Contact(p.getId(), BOMB, (float) p.getX(), (float) p.getY(), (float) p.getZ(), now));
+                out.add(new Contact(p.getId(), IMPACT, (float) hit.x, (float) hit.y, (float) hit.z, now));
             }
         }
     }
 
-    /** The beam is flat in SBW's scan; the cone also limits how far above or below the nose a target can be. */
+    /**
+     * The beam is flat in SBW's scan; the cone also limits how far above or below the nose a target can be. Air to air
+     * only: what is on the ground or the water is lost in the clutter.
+     */
     private void paint(ServerLevel level, VehicleEntity jet, Vec3 nose, int id, byte kind, long now) {
         Entity e = level.getEntity(id);
-        if ((e instanceof VehicleEntity || e instanceof MissileProjectile)
+        if ((e instanceof VehicleEntity || e instanceof MissileProjectile) && RealisticRadar.airborne(e)
                 && e.position().subtract(jet.position()).normalize().dot(nose) >= Mth.cos(CONE * Mth.DEG_TO_RAD)) {
-            this.contacts.put(id, new Contact(id, kind, (float) e.getX(), (float) e.getZ(), now));
+            this.contacts.put(id, new Contact(id, kind, (float) e.getX(), (float) e.getY(), (float) e.getZ(), now));
         }
     }
 

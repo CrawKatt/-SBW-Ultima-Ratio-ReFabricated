@@ -5,7 +5,6 @@ import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationContext;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
-import com.atsuishio.superbwarfare.init.ModTags;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.common.animation.BedrockAnimation;
 import com.nokosse.ultimaratio.client.MotorSounds;
 import net.minecraft.ChatFormatting;
@@ -17,8 +16,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -29,8 +26,8 @@ import java.util.HashMap;
 import java.util.UUID;
 
 /**
- * A radar truck of the SAMP/T battery (ARABEL, NG): no weapons; shift + right click deploys the radar (it then scans
- * through {@link MobileRadar}) or folds it. It needs energy to deploy and folds by itself once the energy runs out.
+ * A radar truck of the SAMP/T battery (ARABEL, NG) or the VCMR: the button under its inventory deploys the radar (it
+ * then scans through {@link MobileRadar}) or folds it. It needs energy to deploy and folds by itself once the energy runs out.
  */
 public abstract class RadarVehicleEntity extends VehicleEntity {
     public static final EntityDataAccessor<Boolean> DEPLOYED =
@@ -69,29 +66,29 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
         this.entityData.set(DEPLOYED, deployed);
     }
 
-    /** Shift + right click toggles the radar: active = deployed, inactive = folded. Needs energy to deploy. */
-    @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
-        if (!player.isCrouching() || this.isWreck() || this.getLocked()
-                || player.getMainHandItem().is(ModTags.Items.TOOLS_CROWBAR)) {
-            return super.interact(player, hand);
+    /** Picture range and antenna turn time, for the scope. */
+    public double radarRange() {
+        return this.mobileRadar.range();
+    }
+
+    public int radarCycleTicks() {
+        return this.mobileRadar.cycleTicks();
+    }
+
+    /** The radar button under the inventory (FighterRadarToggleMessage): on = deployed, off = folded. Needs energy to deploy. */
+    public void toggleRadar(Player player) {
+        if (this.isWreck() || this.getLocked()) {
+            return;
         }
-        if (!this.level().isClientSide) {
-            boolean deploy = !this.isRadarDeployed();
-            if (deploy && this.getEnergy() < FuMO25BlockEntity.DEFAULT_MIN_ENERGY) {
-                player.displayClientMessage(Component.translatable("tips.ultimaratio.radar.no_energy")
-                        .withStyle(ChatFormatting.RED), true);
-                return InteractionResult.CONSUME;
-            }
-            this.setRadarDeployed(deploy);
-            this.radarActivator = deploy ? player.getUUID() : null;
-            player.displayClientMessage(Component.translatable(deploy
-                    ? "tips.superbwarfare.auto_aimable_entity.active"
-                    : "tips.superbwarfare.auto_aimable_entity.inactive"), true);
-            this.level().playSound(null, player.blockPosition(), SoundEvents.ARROW_HIT_PLAYER,
-                    SoundSource.PLAYERS, 0.5F, 1.0F);
+        boolean deploy = !this.isRadarDeployed();
+        if (deploy && this.getEnergy() < FuMO25BlockEntity.DEFAULT_MIN_ENERGY) {
+            player.displayClientMessage(Component.translatable("tips.ultimaratio.radar.no_energy")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
         }
-        return InteractionResult.sidedSuccess(this.level().isClientSide);
+        this.setRadarDeployed(deploy);
+        this.radarActivator = deploy ? player.getUUID() : null;
+        this.level().playSound(null, player.blockPosition(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.5F, 1.0F);
     }
 
     @Override
