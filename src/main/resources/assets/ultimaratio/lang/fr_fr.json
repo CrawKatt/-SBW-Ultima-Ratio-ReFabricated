@@ -6,12 +6,12 @@
   "info.ultimaratio.caesar": "Le CAESAR Mk1 est le canon automoteur français : un obusier de 155 mm/52 calibres sur camion 6x6, conçu pour tirer et quitter la position avant la riposte de contre-batterie. Dès que le tireur vise, l'équipage abaisse les bêches arrière et stabilise le camion (5 s) avant que la pièce puisse pointer ; avancer ou reculer le replie (5 s). Tire des obus perforants, explosifs, à sous-munitions et au phosphore blanc, un toutes les 7 s environ. Peut être pointé avec un indicateur d'artillerie.",
 
   "entity.ultimaratio.mamba": "SAMP/T MAMBA",
-  "info.ultimaratio.mamba": "Le SAMP/T MAMBA est le lanceur de défense aérienne longue portée franco-italien : huit missiles ASTER-30 qui interceptent avions, drones, missiles de croisière et missiles balistiques. Tireur à bord et camion à l'arrêt, il se stabilise puis dresse son lanceur (20 s environ) ; il ne tire que déployé et se replie dès qu'on roule. Shift + clic droit (le premier joueur en devient le propriétaire ; son équipe peut aussi le basculer) bascule le mode automatique : sans tireur, il engage alors les aéronefs ennemis et les monstres au-dessus de lui, ainsi que tout missile ennemi vu par un radar allié. Rechargement : 60 s.",
+  "info.ultimaratio.mamba": "Le SAMP/T MAMBA est le lanceur de défense aérienne longue portée franco-italien : huit missiles ASTER-30 qui interceptent avions, drones, missiles de croisière et missiles balistiques. Tireur à bord et camion à l'arrêt, il se stabilise puis dresse son lanceur (20 s environ) ; il ne tire que déployé et se replie dès qu'on roule. Le bouton de tir auto sous son inventaire (le premier joueur en devient le propriétaire ; son équipe peut aussi le basculer) bascule le mode automatique : sans tireur, il engage alors les aéronefs ennemis et les monstres au-dessus de lui, ainsi que tout missile ennemi vu par un radar allié. Rechargement : 60 s.",
   "weapon.ultimaratio.aster_30": "ASTER-30",
   "entity.ultimaratio.aster_30_missile": "ASTER-30",
 
   "entity.ultimaratio.vl_mica": "VL MICA",
-  "info.ultimaratio.vl_mica": "Le VL MICA est le système français de défense aérienne courte et moyenne portée : quatre missiles MICA à lancement vertical sur camion 6x6, contre les avions, hélicoptères, drones et missiles. Tireur à bord et camion à l'arrêt, il se stabilise puis dresse son conteneur (7 s environ) ; il ne tire que déployé et se replie dès qu'on roule. Shift + clic droit (le premier joueur en devient le propriétaire ; son équipe peut aussi le basculer) bascule le mode automatique : sans tireur, il engage alors les aéronefs ennemis et les monstres au-dessus de lui, ainsi que tout missile ennemi vu par un radar allié. Rechargement : 45 s.",
+  "info.ultimaratio.vl_mica": "Le VL MICA est le système français de défense aérienne courte et moyenne portée : quatre missiles MICA à lancement vertical sur camion 6x6, contre les avions, hélicoptères, drones et missiles. Tireur à bord et camion à l'arrêt, il se stabilise puis dresse son conteneur (7 s environ) ; il ne tire que déployé et se replie dès qu'on roule. Le bouton de tir auto sous son inventaire (le premier joueur en devient le propriétaire ; son équipe peut aussi le basculer) bascule le mode automatique : sans tireur, il engage alors les aéronefs ennemis et les monstres au-dessus de lui, ainsi que tout missile ennemi vu par un radar allié. Rechargement : 45 s.",
   "subtitles.ultimaratio.vl_mica_fire": "Départ de MICA",
   "entity.ultimaratio.hades": "HADES prototype (2026)",
   "info.ultimaratio.hades": "Une uchronie : le missile balistique tactique HADES, retiré du service en 1997, remis en œuvre sur le Renault Kerax 8x8 actuel. Comme le MAMBA, il se stabilise et dresse son lanceur avant de tirer. Le tireur verrouille un bloc cible et le missile s'y rend. Deux missiles, 36 blocs de rayon d'explosion chacun ; rechargement : 20 s.",
@@ -27,10 +27,10 @@
   "info.ultimaratio.triomphant": "Le Triomphant est un sous-marin nucléaire lanceur d'engins (SNLE) de la Marine nationale, porteur de 16 missiles balistiques M51. Shift pour plonger, Espace pour remonter ; en plongée il tient son immersion. WORK IN PROGRESS, DO NOT INTEGRATE IN YOUR SERVER",
 
   "entity.ultimaratio.mamba_radar": "Kerax with Arabel",
-  "info.ultimaratio.mamba_radar": "Un Renault Kerax qui porte l'ARABEL, le radar d'acquisition et de conduite de tir de la famille SAMP/T. Il n'a pas d'armement. Shift + clic droit pour dresser le radar (actif) ou le replier (inactif). Il lui faut de l'énergie : sans elle il ne se déploie pas, il consomme deux fois plus qu'un FuMO-25 une fois dressé et se replie seul quand elle est épuisée. Ce qu'il voit s'affiche sur la carte tactique de votre camp, et le MAMBA en mode automatique engage les missiles ennemis qu'il suit. Portée : 1000 blocs par défaut (configurable).",
+  "info.ultimaratio.mamba_radar": "Un Renault Kerax qui porte l'ARABEL, le radar d'acquisition et de conduite de tir de la famille SAMP/T. Il n'a pas d'armement. Le bouton radar sous son inventaire dresse le radar (allumé) ou le replie (éteint) ; l'image radar s'affiche alors à droite de l'écran. Il lui faut de l'énergie : sans elle il ne se déploie pas, il consomme deux fois plus qu'un FuMO-25 une fois dressé et se replie seul quand elle est épuisée. Ce qu'il voit s'affiche sur la carte tactique de votre camp, et le MAMBA en mode automatique engage les missiles ennemis qu'il suit. Portée : 1000 blocs par défaut (configurable).",
 
   "entity.ultimaratio.samp_t_ng": "Kerax with GF300",
-  "info.ultimaratio.samp_t_ng": "Un Renault Kerax 8x8 qui porte le Ground Fire 300, le radar de la batterie SAMP/T NG nouvelle génération. Il n'a pas d'armement. Shift + clic droit pour dresser le radar (actif) ou le replier (inactif). Il lui faut de l'énergie : sans elle il ne se déploie pas, il consomme deux fois plus qu'un FuMO-25 une fois dressé et se replie seul quand elle est épuisée. Ce qu'il voit s'affiche sur la carte tactique de votre camp, et le MAMBA en mode automatique engage les missiles ennemis qu'il suit. Portée : 2000 blocs par défaut (configurable).",
+  "info.ultimaratio.samp_t_ng": "Un Renault Kerax 8x8 qui porte le Ground Fire 300, le radar de la batterie SAMP/T NG nouvelle génération. Il n'a pas d'armement. Le bouton radar sous son inventaire dresse le radar (allumé) ou le replie (éteint) ; l'image radar s'affiche alors à droite de l'écran. Il lui faut de l'énergie : sans elle il ne se déploie pas, il consomme deux fois plus qu'un FuMO-25 une fois dressé et se replie seul quand elle est épuisée. Ce qu'il voit s'affiche sur la carte tactique de votre camp, et le MAMBA en mode automatique engage les missiles ennemis qu'il suit. Portée : 2000 blocs par défaut (configurable).",
 
   "entity.ultimaratio.thundart": "THUNDART",
   "info.ultimaratio.thundart": "Le THUNDART est un lance-roquettes français de la classe du HIMARS : un pod de 8 roquettes non guidées de précision sur camion. Désignez une cible avec un indicateur d'artillerie et le lanceur se pointe seul sur la solution de tir. Le pod se range au-dessus de la cabine en roulant et se repointe sur la mission en cours à l'arrêt. Site 0-67° ; rechargement d'un pod complet : 60 s.",
@@ -184,7 +184,7 @@
   "entity.ultimaratio.renault_logan": "Renault Logan",
   "info.ultimaratio.renault_logan": "La Renault Logan, la berline familiale construite par Dacia et vendue par Renault. Cinq places : un conducteur et quatre passagers. Quatre coloris (gris, rouge, bleu, noir) : on en change avec la bombe de peinture de SBW.",
   "entity.ultimaratio.logan_swarm": "VCMR",
-  "info.ultimaratio.logan_swarm": "Le VCMR est un prototype présenté à Eurosatory : une Renault Logan transformée en chasseuse de drones. Un radar Giraffe 1X sur le toit (Maj + clic droit pour l'allumer, il consomme de l'énergie), une tourelle caméra et une trappe de drones swarm, toutes deux servies depuis la place passager avant. Un drone swarm prêt à partir, 10 s pour recharger ; charger les drones swarm dans son coffre.",
+  "info.ultimaratio.logan_swarm": "Le VCMR est un prototype présenté à Eurosatory : une Renault Logan transformée en chasseuse de drones. Un radar Giraffe 1X sur le toit (bouton radar sous son inventaire, il consomme de l'énergie), une tourelle caméra et une trappe de drones swarm, toutes deux servies depuis la place passager avant. Un drone swarm prêt à partir, 10 s pour recharger ; charger les drones swarm dans son coffre.",
   "subtitles.ultimaratio.sampt_deploy": "Le SAMP/T se déploie",
   "subtitles.ultimaratio.sampt_fold": "Le SAMP/T se replie",
   "subtitles.ultimaratio.vl_mica_deploy": "Le VL MICA se déploie",
@@ -196,7 +196,10 @@
   "subtitles.ultimaratio.caesar_deploy": "Le CAESAR se met en batterie",
   "subtitles.ultimaratio.caesar_fold": "Le CAESAR sort de batterie",
   "subtitles.ultimaratio.radar_motor": "L'antenne radar tourne",
+  "gui.ultimaratio.radar.display": "Écran radar",
   "gui.ultimaratio.radar.hud": "Radar 3PP",
   "gui.ultimaratio.radar.on": "Activer le radar",
-  "gui.ultimaratio.radar.off": "Désactiver le radar"
+  "gui.ultimaratio.radar.off": "Désactiver le radar",
+  "gui.ultimaratio.auto.on": "Activer le tir auto",
+  "gui.ultimaratio.auto.off": "Désactiver le tir auto"
 }

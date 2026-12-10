@@ -44,6 +44,11 @@ public class VlMicaEntity extends MambaEntity {
     }
 
     @Override
+    public double autoRange() {
+        return 500.0;
+    }
+
+    @Override
     protected double siloLength() {
         return 3.7;
     }
