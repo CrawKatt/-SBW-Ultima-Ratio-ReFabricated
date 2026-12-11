@@ -8,9 +8,6 @@ import com.nokosse.ultimaratio.network.ArmTargetMessage;
 import com.nokosse.ultimaratio.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -142,28 +139,9 @@ public final class ArmClient {
         for (var g : inField) {
             Vec3 point = VectorToolKt.worldToScreen(new Vec3(g.x(), g.y(), g.z()));
             if (g.source().equals(picked) && point.z > 0) {
-                graphics.drawCenteredString(minecraft.font, name(g.source()), (int) Math.round(point.x),
+                graphics.drawCenteredString(minecraft.font, g.name(), (int) Math.round(point.x),
                         (int) Math.round(point.y) - 6 - minecraft.font.lineHeight - 2, WHITE);
             }
         }
-    }
-
-    /** What the radar is: the vehicle's name, or the radar block's. */
-    private static Component name(String source) {
-        var level = Minecraft.getInstance().level;
-        try {
-            if (source.startsWith("vehicle_")) {
-                Entity e = level.getEntity(Integer.parseInt(source.substring(8)));
-                return e != null ? e.getDisplayName() : Component.literal("?");
-            }
-            if (source.startsWith("block_")) {
-                String[] xyz = source.substring(6).split("_");
-                BlockPos pos = new BlockPos(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2]));
-                return level.getBlockState(pos).getBlock().getName();
-            }
-        } catch (RuntimeException ignored) {
-            // another mod's id scheme
-        }
-        return Component.literal("?");
     }
 }
