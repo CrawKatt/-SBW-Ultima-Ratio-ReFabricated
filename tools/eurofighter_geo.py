@@ -146,4 +146,15 @@ anim['animations'] = {k.replace('eurofighter', 'rafale').replace('-', '_'): v fo
 assert set(anim['animations']) == {'animation.rafale.gear_up', 'animation.rafale.gear_down'}, list(anim['animations'])
 json.dump(anim, open(RES + 'assets/ultimaratio/animations/bedrock/vehicle/eurofighter.animation.json', 'w'), indent='\t')
 shutil.copy(SRC + 'eurofighter.png', RES + 'assets/ultimaratio/textures/bedrock/vehicle/eurofighter.png')
+
+# Liveries: the livery bone maps the first fin flag (23x14 at 1,478) and roundel (18x18 at 1,493), the German ones;
+# the British and Italian ones sit right of them, every 24 px (flags) and 19 px (roundels). Each skin is the texture with its pair copied over the German pair.
+from PIL import Image
+tex = Image.open(SRC + 'eurofighter.png').convert('RGBA')
+FLAG, ROUNDEL = (1, 478, 24, 492), (1, 493, 19, 511)
+for k, name in ((1, 'raf'), (2, 'aeronautica_militare')):
+    skin = tex.copy()
+    for (x0, y0, x1, y1), step in ((FLAG, 24), (ROUNDEL, 19)):
+        skin.paste(tex.crop((x0 + k * step, y0, x1 + k * step, y1)), (x0, y0))
+    skin.save(RES + f'assets/ultimaratio/textures/bedrock/vehicle/eurofighter_{name}.png')
 print(len(bones), 'bones,', len(obb), 'OBBs')
