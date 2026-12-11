@@ -7,6 +7,8 @@ import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.network.ModNetwork;
 import com.nokosse.ultimaratio.network.RwrMessage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceKey;
@@ -61,7 +63,7 @@ public final class Rwr {
     private static final Map<java.util.UUID, String> ARM_CHOICE = new HashMap<>();
 
     /** A radar on the ground that transmits: what an anti-radiation missile can be aimed at. */
-    public record Ground(String source, float x, float y, float z) {}
+    public record Ground(String source, Component name, float x, float y, float z) {}
 
     private record Transmitting(Vec3 at, long last) {}
 
@@ -117,6 +119,25 @@ public final class Rwr {
      * Where ground radar {@code source} is, if it transmits: a radar block, or a vehicle on the ground (an aircraft
      * parked with its radar on counts, one in the air does not). Null otherwise.
      */
+    /** What the radar is, named on the server: past the client's tracking range the vehicle is not there to name. */
+    private static Component groundName(ServerLevel level, String source) {
+        try {
+            if (source.startsWith("vehicle_")) {
+                Entity e = level.getEntity(Integer.parseInt(source.substring(8)));
+                if (e != null) {
+                    return e.getDisplayName();
+                }
+            } else if (source.startsWith("block_")) {
+                String[] xyz = source.substring(6).split("_");
+                return level.getBlockState(new BlockPos(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]),
+                        Integer.parseInt(xyz[2]))).getBlock().getName();
+            }
+        } catch (RuntimeException ignored) {
+            // another mod's id scheme
+        }
+        return Component.literal("?");
+    }
+
     public static Vec3 groundEmitter(ServerLevel level, String source) {
         Vec3 at = emitting(level, source);
         if (at == null || source.startsWith("block_")) {
@@ -213,7 +234,7 @@ public final class Rwr {
                 for (String source : map.keySet()) {
                     Vec3 at = groundEmitter(player.serverLevel(), source);
                     if (at != null && at.distanceToSqr(player.position()) < ARM_RANGE * ARM_RANGE) {
-                        grounds.add(new Ground(source, (float) at.x, (float) at.y, (float) at.z));
+                        grounds.add(new Ground(source, groundName(player.serverLevel(), source), (float) at.x, (float) at.y, (float) at.z));
                     }
                 }
             }

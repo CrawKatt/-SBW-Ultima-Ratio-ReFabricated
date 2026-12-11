@@ -24,6 +24,7 @@ public record RwrMessage(List<Rwr.Emitter> emitters, List<Rwr.Ground> grounds) {
         });
         buf.writeCollection(message.grounds, (b, g) -> {
             b.writeUtf(g.source());
+            b.writeComponent(g.name());
             b.writeFloat(g.x());
             b.writeFloat(g.y());
             b.writeFloat(g.z());
@@ -32,7 +33,7 @@ public record RwrMessage(List<Rwr.Emitter> emitters, List<Rwr.Ground> grounds) {
 
     public static RwrMessage decode(FriendlyByteBuf buf) {
         return new RwrMessage(buf.readList(b -> new Rwr.Emitter(b.readInt(), b.readByte(), b.readFloat(), b.readFloat())),
-                buf.readList(b -> new Rwr.Ground(b.readUtf(), b.readFloat(), b.readFloat(), b.readFloat())));
+                buf.readList(b -> new Rwr.Ground(b.readUtf(), b.readComponent(), b.readFloat(), b.readFloat(), b.readFloat())));
     }
 
     public static void handle(RwrMessage message, Supplier<NetworkEvent.Context> context) {
