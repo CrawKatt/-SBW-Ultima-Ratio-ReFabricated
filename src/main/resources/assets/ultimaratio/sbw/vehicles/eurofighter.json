@@ -1,0 +1,9 @@
+{
+  "Animation": "ultimaratio:animations/bedrock/vehicle/eurofighter.animation.json",
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/eurofighter.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/eurofighter.png"
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import com.nokosse.ultimaratio.client.renderer.LeclercAzurRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercXlrRenderer;
 import com.nokosse.ultimaratio.client.renderer.MambaRenderer;
 import com.nokosse.ultimaratio.client.renderer.Mq9ReaperRenderer;
+import com.nokosse.ultimaratio.client.renderer.EurofighterRenderer;
 import com.nokosse.ultimaratio.client.renderer.F35Renderer;
 import com.nokosse.ultimaratio.client.renderer.RafaleRenderer;
 import com.nokosse.ultimaratio.client.renderer.A400mRenderer;
@@ -75,6 +76,7 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.LECLERC_AZUR.get(), LeclercAzurRenderer::new);
         event.registerEntityRenderer(ModEntities.RAFALE_C.get(), RafaleRenderer::new);
         event.registerEntityRenderer(ModEntities.F35A.get(), F35Renderer::new);
+        event.registerEntityRenderer(ModEntities.EUROFIGHTER.get(), EurofighterRenderer::new);
         event.registerEntityRenderer(ModEntities.A400M.get(), A400mRenderer::new);
         event.registerEntityRenderer(ModEntities.AIRDROP_CRATE.get(), com.nokosse.ultimaratio.client.renderer.AirdropCrateRenderer::new);
         event.registerEntityRenderer(ModEntities.VEHICLE_CHUTE.get(), com.nokosse.ultimaratio.client.renderer.VehicleChuteRenderer::new);

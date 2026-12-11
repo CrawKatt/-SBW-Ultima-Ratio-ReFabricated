@@ -93,7 +93,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
     ) {
         super.renderCustomPart(entity, instance, poseStack, entityYaw, partialTicks, buffer, packedLight);
 
-        BakedBedrockModel baked = this.hasCommands() ? VehicleModelReloadListener.INSTANCE.getModel(COMMANDS_MODEL) : null;
+        BakedBedrockModel baked = this.hasCommands() ? VehicleModelReloadListener.INSTANCE.getModel(this.commandsModel()) : null;
         if (baked != null) {
             if (baked != this.commandsBaked) {
                 this.commandsBaked = baked;
@@ -131,6 +131,11 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
             this.afterburner(instance, "move_reactor_left_rotation", poseStack, vc, reheat, speed, time);
             this.afterburner(instance, "move_reactor_right_rotation", poseStack, vc, reheat, speed, time + 17.3F);
         }
+    }
+
+    /** Dashboard model, drawn with rafale_commands.png (the Eurofighter's has the same UV layout). */
+    protected ResourceLocation commandsModel() {
+        return COMMANDS_MODEL;
     }
 
     /** The Rafale's separate dashboard model; the F-35A has none. */
