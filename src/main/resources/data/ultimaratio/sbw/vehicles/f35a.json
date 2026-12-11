@@ -349,6 +349,84 @@
           }
         },
         {
+          "Ammo": "superbwarfare:large_anti_ground_missile",
+          "AmmoSlot": "HARM",
+          "Override": {
+            "Projectile": "ultimaratio:agm_88",
+            "Name": "weapon.ultimaratio.agm_88",
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/agm_65.png",
+            "DefaultFireMode": "Semi",
+            "Gravity": 0,
+            "Damage": 800,
+            "ExplosionDamage": 350,
+            "ExplosionRadius": 10,
+            "ExplosionDestroy": true,
+            "ProjectileLife": 1300,
+            "Velocity": 3,
+            "ShootDelayTime": 2,
+            "Crosshair": "@AirCraftCommon",
+            "ProjectileDummyInfo": {
+              "Offset": [
+                0,
+                0,
+                0
+              ],
+              "Rotate": [
+                0,
+                0,
+                0
+              ],
+              "Scale": [
+                0.6,
+                0.6,
+                0.6
+              ],
+              "HideDummyWhileZooming": false
+            },
+            "SoundInfo": {
+              "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
+              "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
+              "VehicleReload3p": "superbwarfare:bomb_reload",
+              "VehicleReloadSoundTime": 11,
+              "Change": "superbwarfare:into_missile"
+            },
+            "ShootPos": {
+              "Transform": "Vehicle",
+              "ShootPositionForHud": [
+                0,
+                1.0,
+                0
+              ],
+              "Positions": [
+                [
+                  1.0,
+                  1.0,
+                  -0.188
+                ],
+                [
+                  -1.0,
+                  1.0,
+                  -0.188
+                ],
+                [
+                  1.0,
+                  1.0,
+                  -0.188
+                ],
+                [
+                  -1.0,
+                  1.0,
+                  -0.188
+                ]
+              ],
+              "BoundUpWithAmmoAmount": true
+            },
+            "AddShooterDeltaMovement": true,
+            "Spread": 0,
+            "DefaultZoom": 1.5
+          }
+        },
+        {
           "Ammo": "superbwarfare:medium_aerial_bomb",
           "AmmoSlot": "Mk82"
         },

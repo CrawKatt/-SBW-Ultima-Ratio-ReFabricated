@@ -4,6 +4,7 @@ import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.client.renderer.Aster30MissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.MeteorRenderer;
 import com.nokosse.ultimaratio.client.renderer.MicaRenderer;
+import com.nokosse.ultimaratio.client.renderer.Agm88Renderer;
 import com.nokosse.ultimaratio.client.renderer.ScalpEgRenderer;
 import com.nokosse.ultimaratio.client.renderer.CaesarRenderer;
 import com.nokosse.ultimaratio.client.renderer.Gf300BlockEntityRenderer;
@@ -88,6 +89,7 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.MICA.get(), MicaRenderer::new);
         event.registerEntityRenderer(ModEntities.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(ModEntities.SCALP_EG.get(), ScalpEgRenderer::new);
+        event.registerEntityRenderer(ModEntities.AGM_88.get(), Agm88Renderer::new);
         event.registerEntityRenderer(ModEntities.THUNDART_ROCKET.get(), ThundartRocketRenderer::new);
         event.registerEntityRenderer(ModEntities.HADES_MISSILE.get(), HadesMissileRenderer::new);
         event.registerEntityRenderer(ModEntities.M51_MISSILE.get(), HadesMissileRenderer::new); // same assets as the HADES for now
@@ -105,6 +107,7 @@ public class ModEntityRenderers {
     @SubscribeEvent
     public static void registerKeys(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
         event.register(com.nokosse.ultimaratio.client.A400mClientEvents.CARGO_RAMP);
+        event.register(com.nokosse.ultimaratio.client.FighterRadarClient.RADAR_KEY);
     }
 
     @SubscribeEvent

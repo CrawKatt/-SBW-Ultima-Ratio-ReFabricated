@@ -42,6 +42,7 @@ public final class ModNetwork {
         toServer(FighterRadarToggleMessage.class, FighterRadarToggleMessage::encode, FighterRadarToggleMessage::decode, FighterRadarToggleMessage::handle);
         toClient(FighterRadarContactsMessage.class, FighterRadarContactsMessage::encode, FighterRadarContactsMessage::decode, FighterRadarContactsMessage::handle);
         toServer(RadarBlockToggleMessage.class, RadarBlockToggleMessage::encode, RadarBlockToggleMessage::decode, RadarBlockToggleMessage::handle);
+        toClient(RwrMessage.class, RwrMessage::encode, RwrMessage::decode, RwrMessage::handle);
     }
 
     private static <M> void toServer(Class<M> type, BiConsumer<M, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, M> decoder,

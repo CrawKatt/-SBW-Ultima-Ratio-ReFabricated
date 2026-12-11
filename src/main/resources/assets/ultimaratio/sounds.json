@@ -285,5 +285,14 @@
         "stream": false
       }
     ]
+  },
+  "rwr_appear_on_radar": {
+    "subtitle": "subtitles.ultimaratio.rwr_appear_on_radar",
+    "sounds": [
+      {
+        "name": "ultimaratio:rwr_appear_on_radar",
+        "stream": false
+      }
+    ]
   }
 }

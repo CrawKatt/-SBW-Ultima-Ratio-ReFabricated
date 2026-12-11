@@ -167,4 +167,10 @@ public class ModSounds {
             "radar_motor_stop",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "radar_motor_stop"))
     );
+
+    /** RWR beep, once a second while a radar that is not a friend sees the aircraft (RwrClient). */
+    public static final RegistryObject<SoundEvent> RWR_APPEAR_ON_RADAR = REGISTRY.register(
+            "rwr_appear_on_radar",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rwr_appear_on_radar"))
+    );
 }

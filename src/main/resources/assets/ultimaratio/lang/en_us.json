@@ -70,13 +70,14 @@
   "weapon.ultimaratio.mg_7_62": "7.62 mm",
 
   "entity.ultimaratio.rafale_c": "Rafale C F3",
-  "info.ultimaratio.rafale_c": "The Rafale C is the single-seat multirole fighter of the French Air and Space Force, in its F3 standard: a twin-engine delta-canard airframe. Weapons: 30 mm DEFA cannon (1), MICA medium-range or METEOR long-range air-to-air missiles (2, switch ammo with the fire-mode key), Mk 82 bombs (3), Mk 84 bombs (4) and a SCALP-EG cruise missile (5). Sprint for the afterburner; the landing-gear key retracts the gear.",
+  "info.ultimaratio.rafale_c": "The Rafale C is the single-seat multirole fighter of the French Air and Space Force, in its F3 standard: a twin-engine delta-canard airframe. Weapons: 30 mm DEFA cannon (1), MICA medium-range or METEOR long-range air-to-air missiles or AGM-88 HARM anti-radiation missiles (2, switch ammo with the fire-mode key), Mk 82 bombs (3), Mk 84 bombs (4) and a SCALP-EG cruise missile (5). Sprint for the afterburner; the landing-gear key retracts the gear.",
   "entity.ultimaratio.f35a": "F-35A Lightning II",
-  "info.ultimaratio.f35a": "The F-35A Lightning II is the single-engine stealth multirole fighter of the US Air Force. With its landing gear up and its bays closed it is invisible to enemy and neutral radars and on their tactical map (allies still see it); lowering the gear or opening a bay makes it visible again. Two weapon slots: 25 mm GAU-22/A cannon (1) and an internal bay (2) holding 4 rounds, AIM-120 air-to-air missiles, Mk 82 or Mk 84 bombs (switch with the ammo key, 10 s reload each). The bay opens when slot 2 is selected. Sprint for the afterburner; the landing-gear key retracts the gear.",
+  "info.ultimaratio.f35a": "The F-35A Lightning II is the single-engine stealth multirole fighter of the US Air Force. With its landing gear up and its bays closed it is invisible to enemy and neutral radars and on their tactical map (allies still see it); lowering the gear or opening a bay makes it visible again. Two weapon slots: 25 mm GAU-22/A cannon (1) and an internal bay (2) holding 4 rounds, AIM-120 air-to-air missiles, AGM-88 HARM anti-radiation missiles, Mk 82 or Mk 84 bombs (switch with the ammo key, 10 s reload each). The bay opens when slot 2 is selected. Sprint for the afterburner; the landing-gear key retracts the gear.",
   "entity.ultimaratio.a400m": "A400M Atlas",
   "info.ultimaratio.a400m": "The A400M Atlas is the tactical and strategic airlifter of the French Air and Space Force: four TP400 turboprops with counter-rotating propellers. Unarmed, with flares. Two pilots and eight troops on the side benches. The pilot or co-pilot opens and closes the rear cargo ramp with the cargo ramp key (G); troops leave by the ramp, in flight too. The landing-gear key retracts the gear.",
   "key.categories.ultimaratio": "Ultima Ratio",
   "key.ultimaratio.cargo_ramp": "A400M cargo ramp",
+  "key.ultimaratio.fighter_radar": "Radar screen (hold: radar on/off, hold + wheel: zoom)",
   "entity.ultimaratio.airdrop_crate": "Airdrop crate",
   "gui.ultimaratio.airdrop.title": "Airdrop",
   "gui.ultimaratio.airdrop.drop": "DROP",
@@ -118,6 +119,8 @@
   "weapon.ultimaratio.aim120": "AIM-120 AMRAAM",
   "entity.ultimaratio.meteor": "METEOR",
   "weapon.ultimaratio.meteor": "METEOR",
+  "entity.ultimaratio.agm_88": "AGM-88 HARM",
+  "weapon.ultimaratio.agm_88": "AGM-88 HARM",
   "entity.ultimaratio.scalp_eg": "SCALP-EG",
   "weapon.ultimaratio.scalp_eg": "SCALP-EG",
 
@@ -197,9 +200,13 @@
   "subtitles.ultimaratio.caesar_fold": "CAESAR packs up",
   "subtitles.ultimaratio.radar_motor": "Radar antenna turns",
   "gui.ultimaratio.radar.display": "Radar display",
-  "gui.ultimaratio.radar.hud": "3rd person radar",
   "gui.ultimaratio.radar.on": "Radar on",
   "gui.ultimaratio.radar.off": "Radar off",
   "gui.ultimaratio.auto.on": "Auto fire on",
-  "gui.ultimaratio.auto.off": "Auto fire off"
+  "gui.ultimaratio.auto.off": "Auto fire off",
+  "gui.ultimaratio.screen": "Screen",
+  "gui.ultimaratio.screen.none": "Off",
+  "gui.ultimaratio.screen.radar": "Radar",
+  "gui.ultimaratio.screen.rwr": "RWR",
+  "subtitles.ultimaratio.rwr_appear_on_radar": "RWR: painted by a radar"
 }
