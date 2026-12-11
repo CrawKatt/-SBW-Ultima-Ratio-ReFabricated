@@ -188,7 +188,7 @@
     "HasThermalImaging": true,
     "Weapons": [
       "Cannon",
-      "MICA",
+      "Meteor",
       "Bomb82",
       "Bomb84",
       "SCALP"
@@ -243,10 +243,10 @@
         ]
       }
     },
-    "MICA": {
+    "Meteor": {
       "AmmoType": [
         {
-          "Ammo": "superbwarfare:medium_anti_air_missile"
+          "Ammo": "superbwarfare:large_anti_air_missile"
         },
         {
           "Ammo": "superbwarfare:large_anti_ground_missile",
@@ -331,21 +331,21 @@
       "AvailableFireModes": "Semi",
       "Magazine": 2,
       "EmptyReloadTime": 300,
-      "Projectile": "ultimaratio:mica",
-      "Name": "weapon.ultimaratio.mica",
-      "ProjectileLife": 1200,
-      "Damage": 600,
-      "ExplosionDamage": 250,
+      "Projectile": "ultimaratio:meteor",
+      "Name": "weapon.ultimaratio.meteor",
+      "ProjectileLife": 1800,
+      "Damage": 700,
+      "ExplosionDamage": 300,
       "ExplosionRadius": 9,
       "AddShooterDeltaMovement": true,
-      "Velocity": 3,
+      "Velocity": 4,
       "ShootDelayTime": 2,
       "SeekWeaponInfo": {
         "SeekDirection": "Default",
         "CanGuidedByRadar": true,
         "AffectedByStealthTarget": true,
-        "MaxGuidedRange": 15000,
-        "SeekRange": 1024,
+        "MaxGuidedRange": 30000,
+        "SeekRange": 2048,
         "SeekAngle": 30,
         "SeekTime": 15,
         "MinTargetSize": 0.1,
