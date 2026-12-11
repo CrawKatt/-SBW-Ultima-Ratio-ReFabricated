@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import com.nokosse.ultimaratio.init.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -176,7 +175,6 @@ public class MambaEntity extends SpArtilleryEntity {
             return;
         }
         this.entityData.set(AUTO, !this.isAuto());
-        this.level().playSound(null, player.blockPosition(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.5F, 1.0F);
     }
 
     /** Has the auto button (the MAMBA, the VL MICA; not the HADES). */

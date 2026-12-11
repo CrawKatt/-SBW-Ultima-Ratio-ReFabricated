@@ -96,6 +96,8 @@ public class ModEntities {
     public static final RegistryObject<EntityType<com.nokosse.ultimaratio.entity.VehicleChuteEntity>> VEHICLE_CHUTE =
             projectile("vehicle_chute", com.nokosse.ultimaratio.entity.VehicleChuteEntity::new, 0.5F);
     public static final RegistryObject<EntityType<ScalpEgEntity>> SCALP_EG = projectile("scalp_eg", ScalpEgEntity::new, 1.0F);
+    public static final RegistryObject<EntityType<com.nokosse.ultimaratio.entity.projectile.Agm88Entity>> AGM_88 =
+            projectile("agm_88", com.nokosse.ultimaratio.entity.projectile.Agm88Entity::new, 0.5F);
 
     /** Every vehicle, in the order of the creative tab (by role: artillery and air defence, land, air, drones, sea). */
     public static final List<RegistryObject<? extends EntityType<?>>> VEHICLES = List.of(

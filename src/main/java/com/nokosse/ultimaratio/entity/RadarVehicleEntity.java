@@ -14,8 +14,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -40,6 +38,8 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
     private final int deployAnimTicks;
     /** Whoever switched the radar on (saved): the scan goes to them when nobody sits in the truck. */
     private UUID radarActivator;
+    /** Server: ticks since deployed; the radar only transmits once the deploy clip is over. Not saved: a reload replays it. */
+    private int deployedTicks;
     private boolean clientDeployed;
     private int clientDeployStartTick = -1;
     private boolean clientSpinning;
@@ -88,7 +88,6 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
         }
         this.setRadarDeployed(deploy);
         this.radarActivator = deploy ? player.getUUID() : null;
-        this.level().playSound(null, player.blockPosition(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.5F, 1.0F);
     }
 
     @Override
@@ -120,9 +119,12 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
         super.baseTick();
         if (!this.level().isClientSide) {
             Player activator = this.radarActivator == null ? null : this.level().getPlayerByUUID(this.radarActivator);
-            this.mobileRadar.tick(this, this.isRadarDeployed(), activator);
-            if (this.isRadarDeployed() && !this.mobileRadar.isActive()) {
-                this.setRadarDeployed(false);
+            this.deployedTicks = this.isRadarDeployed() ? this.deployedTicks + 1 : 0;
+            if (!this.isRadarDeployed() || this.deployedTicks > this.deployAnimTicks) {
+                this.mobileRadar.tick(this, this.isRadarDeployed(), activator);
+                if (this.isRadarDeployed() && !this.mobileRadar.isActive()) {
+                    this.setRadarDeployed(false);
+                }
             }
         } else {
             this.tickDeployAnimation();
@@ -181,6 +183,18 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
         return this.isRadarDeployed()
                 && this.clientDeployStartTick >= 0
                 && this.tickCount - this.clientDeployStartTick >= this.deployAnimTicks;
+    }
+
+    /** Client: share of the deploy clip played while the radar is coming up (its scope's boot screen), else -1. */
+    public float radarBootProgress(float partialTick) {
+        if (!this.isRadarDeployed() || this.clientDeployStartTick < 0 || this.isRadarDishSpinning()) {
+            return -1F;
+        }
+        return Math.min(1F, (this.tickCount - this.clientDeployStartTick + partialTick) / Math.max(1, this.deployAnimTicks));
+    }
+
+    public int deployAnimTicks() {
+        return this.deployAnimTicks;
     }
 
     /** Client: antenna yaw, one turn every 20 ticks from the moment it is up. */

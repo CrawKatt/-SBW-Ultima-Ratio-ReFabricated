@@ -9,5 +9,8 @@ public interface RadarCarrier {
 
     boolean ultimaratio$radarOn();
 
+    /** Switched on, still warming up (FighterRadar.WARMUP): not transmitting yet. */
+    boolean ultimaratio$radarWarming();
+
     void ultimaratio$toggleRadar();
 }
