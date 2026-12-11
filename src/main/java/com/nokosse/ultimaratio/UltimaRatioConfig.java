@@ -15,6 +15,8 @@ public final class UltimaRatioConfig {
     public static final ForgeConfigSpec.BooleanValue REALISTIC_RADAR;
     public static final ForgeConfigSpec.BooleanValue RADAR_ON_NON_UR_JETS;
     public static final ForgeConfigSpec.DoubleValue JET_CANNON_AIR_MULTIPLIER;
+    public static final ForgeConfigSpec.BooleanValue AIR_TO_AIR_NO_GROUND_LOCK;
+    public static final ForgeConfigSpec.IntValue MISSILE_SELF_DESTRUCT_SECONDS;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -61,6 +63,14 @@ public final class UltimaRatioConfig {
                         "At 3, a 400 health jet goes down in about 19 hits of the Rafale's or F-35A's cannon instead of 55.",
                         "Read by the server: on a multiplayer server, set it there.")
                 .defineInRange("jetCannonAirDamageMultiplier", 3.0, 0.0, 100.0);
+        AIR_TO_AIR_NO_GROUND_LOCK = b
+                .comment("true: an airplane's air-to-air missiles (anti-air ammo, any mod) cannot lock anything on the ground or the water.",
+                        "Air-to-ground and anti-radiation missiles are not affected. Read by each player's game, where the lock happens.")
+                .define("airToAirNoGroundLock", true);
+        MISSILE_SELF_DESTRUCT_SECONDS = b
+                .comment("Every guided missile (Superb Warfare's and the addons' built on it) blows itself up this many seconds after launch,",
+                        "so lost missiles do not fly on forever. 0 = off. Read by the server: on a multiplayer server, set it there.")
+                .defineInRange("missileSelfDestructSeconds", 120, 0, 3600);
         SPEC = b.build();
     }
 

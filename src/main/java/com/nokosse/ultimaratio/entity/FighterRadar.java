@@ -61,11 +61,11 @@ public final class FighterRadar {
     }
 
     /**
-     * Who carries it: the Rafale and F-35A, and (config) every modern jet of SBW and other mods. UR's other aircraft
-     * (A400M, MQ-9) do not.
+     * Who carries it: the Rafale, F-35A and A400M (its weather and ground-mapping radar), and (config) every modern jet
+     * of SBW and other mods. The MQ-9 does not.
      */
     public static boolean fitted(VehicleEntity vehicle) {
-        if (vehicle instanceof RafaleEntity) {
+        if (vehicle instanceof RafaleEntity || vehicle instanceof A400mEntity) {
             return true;
         }
         var type = ForgeRegistries.ENTITY_TYPES.getKey(vehicle.getType());

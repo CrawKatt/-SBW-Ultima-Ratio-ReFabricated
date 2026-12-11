@@ -21,4 +21,10 @@ public class SampTNgEntity extends RadarVehicleEntity {
     protected SoundEvent foldSound() {
         return ModSounds.GF300_FOLD.get();
     }
+
+    /** The Ground Fire 300's face is at the back of its "rolling" bone. */
+    @Override
+    protected float dishFrontOffset() {
+        return 180F;
+    }
 }

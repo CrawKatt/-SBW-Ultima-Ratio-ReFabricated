@@ -16,25 +16,28 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * AGM-88 HARM, anti-radiation missile: SBW's AGM-65 (model, flight, lofted homing on a position) aimed at a radar's
- * emission. At launch it takes the emitter the launching aircraft's RWR hears nearest its nose (Rwr.armTarget) and
- * follows it while it transmits. Once it stops (switched off, destroyed, unloaded) the missile never takes it back: it
- * climbs away straight ahead. It self-destructs 60 s after launch. Passive: nothing warns the target of the lock, only
- * SBW's missile warning once it is close. Ignores flares.
+ * AGM-88 HARM, anti-radiation missile: SBW's AGM-65 (model, trail, explosion) flown its own way: fast and stiff, it
+ * turns only ~1.2 degrees a tick. It goes for the ground emitter its pilot picked in its seeker field (ArmClient,
+ * Rwr.armTarget) and follows it while it transmits; once the radar stops (switched off, destroyed, unloaded) it carries
+ * on to where it last was. Fired with nothing picked, it flies straight on. Passive: nothing warns the target of the
+ * lock, only SBW's missile warning once it is close. Ignores flares.
  */
 public class Agm88Entity extends Agm65Entity {
     private static final ResourceLocation MODEL =
             new ResourceLocation("superbwarfare", "models/bedrock/projectile/agm_65.geo.json");
-    private static final int LIFE = 1200;
-    /** Proximity fuse: radar antennas are small, and a jet's moves fast. */
+    /** Blocks a tick: about 1.5 times the AGM-65's. */
+    private static final double SPEED = 11;
+    /** Degrees a tick it can turn. */
+    private static final float TURN = 1.2F;
+    /** Proximity fuse, measured along the path flown this tick (it moves 11 blocks a tick). */
     private static final double FUSE = 4;
 
-    /** sourceId of the radar followed; null before the choice and once it is lost. */
+    /** The radar followed (Rwr sourceId); null without a target and once it stops transmitting. */
     private String emitter;
     private boolean chosen;
-    /** Once lost: the level direction it keeps, and the height it climbs to (300 blocks over where it lost the radar). */
+    /** Where the radar last was: aimed at once it goes silent. Null: no target, straight on. */
+    private Vec3 lastKnown;
     private Vec3 ahead;
-    private double ceiling;
 
     public Agm88Entity(EntityType<? extends Agm88Entity> type, Level level) {
         super(type, level);
@@ -42,56 +45,55 @@ public class Agm88Entity extends Agm65Entity {
 
     @Override
     public void tick() {
+        Vec3 from = this.position();
         if (this.level() instanceof ServerLevel level) {
-            // a position-guided missile: no SBW lock on an entity overrides what it follows
-            this.setGuideType(1);
-            this.setTargetUUID("none");
             if (!this.chosen) {
                 this.chosen = true;
-                this.emitter = this.getOwner() == null ? null : Rwr.armTarget(this.getOwner().getRootVehicle());
+                this.emitter = Rwr.armTarget(level, this.getOwner());
             }
             if (this.emitter != null) {
-                Vec3 at = Rwr.emitting(level, this.emitter);
+                Vec3 at = Rwr.groundEmitter(level, this.emitter);
                 if (at == null) {
                     this.emitter = null;
                 } else {
-                    this.setTargetPos(at);
-                    double distance = this.position().distanceTo(at);
-                    if (distance < 400 && this.tickCount % 20 == 0) {
+                    this.lastKnown = at;
+                    if (this.position().distanceTo(at) < 400 && this.tickCount % 20 == 0) {
                         level.playSound(null, BlockPos.containing(at), ModSounds.MISSILE_WARNING.get(), SoundSource.PLAYERS, 2F, 1F);
-                    }
-                    if (distance < FUSE) {
-                        this.discard();
-                        this.causeExplode(this.position());
-                        return;
                     }
                 }
             }
-            if (this.emitter == null) {
-                flyOn();
+            if (this.ahead == null) {
+                Vec3 look = this.getLookAngle();
+                this.ahead = look.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : look.normalize();
             }
+            // SBW's AGM-65 homing (guide type 1, lofted) aimed so that it keeps the missile's own heading: this class steers
+            this.setGuideType(1);
+            this.setTargetUUID("none");
+            Vec3 far = this.position().add(this.getLookAngle().scale(1000));
+            double flat = far.subtract(this.position()).horizontalDistance();
+            this.setTargetPos(far.subtract(0, flat > 30 ? 0.4 * (flat - 30) : 0, 0));
         }
         super.tick();
-        // SBW blows a missile up after 5 s without a target: this one flies on to its own 60 s
+        // SBW blows a missile up after 5 s without a target: this one flies on (missileSelfDestructSeconds ends it)
         this.setLostTargetTick(0);
-        if (!this.level().isClientSide && this.tickCount > LIFE && this.isAlive()) {
+        if (this.level().isClientSide || !this.isAlive() || this.tickCount <= 8) {
+            return;
+        }
+        Vec3 aim = this.lastKnown != null ? this.lastKnown.subtract(this.position()) : this.ahead;
+        if (aim.lengthSqr() > 1.0E-4) {
+            this.turn(aim.normalize(), TURN);
+        }
+        this.setDeltaMovement(this.getLookAngle().scale(SPEED));
+        if (this.lastKnown != null && distanceToSegment(this.lastKnown, from, this.position()) < FUSE) {
             this.discard();
             this.causeExplode(this.position());
         }
     }
 
-    /**
-     * No emission to follow: straight on, climbing 300 blocks then level. The aim point stays 3000 blocks ahead, lowered
-     * by the AGM-65's loft (0.4 x (distance - 30)) so that what it really flies at is the ceiling.
-     */
-    private void flyOn() {
-        if (this.ahead == null) {
-            Vec3 flat = new Vec3(this.getLookAngle().x, 0, this.getLookAngle().z);
-            this.ahead = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
-            this.ceiling = this.getY() + 300;
-        }
-        Vec3 aim = this.position().add(this.ahead.scale(3000));
-        this.setTargetPos(new Vec3(aim.x, this.ceiling - 0.4 * (3000 - 30), aim.z));
+    private static double distanceToSegment(Vec3 point, Vec3 a, Vec3 b) {
+        Vec3 ab = b.subtract(a);
+        double t = ab.lengthSqr() < 1.0E-6 ? 0 : Math.max(0, Math.min(1, point.subtract(a).dot(ab) / ab.lengthSqr()));
+        return point.distanceTo(a.add(ab.scale(t)));
     }
 
     @Override
@@ -112,6 +114,11 @@ public class Agm88Entity extends Agm65Entity {
         if (this.emitter != null) {
             tag.putString("UrEmitter", this.emitter);
         }
+        if (this.lastKnown != null) {
+            tag.putDouble("UrLastX", this.lastKnown.x);
+            tag.putDouble("UrLastY", this.lastKnown.y);
+            tag.putDouble("UrLastZ", this.lastKnown.z);
+        }
     }
 
     @Override
@@ -119,5 +126,7 @@ public class Agm88Entity extends Agm65Entity {
         super.readAdditionalSaveData(tag);
         this.chosen = tag.getBoolean("UrChosen");
         this.emitter = tag.contains("UrEmitter") ? tag.getString("UrEmitter") : null;
+        this.lastKnown = tag.contains("UrLastX")
+                ? new Vec3(tag.getDouble("UrLastX"), tag.getDouble("UrLastY"), tag.getDouble("UrLastZ")) : null;
     }
 }

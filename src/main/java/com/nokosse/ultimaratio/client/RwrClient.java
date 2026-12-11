@@ -1,5 +1,6 @@
 package com.nokosse.ultimaratio.client;
 
+import com.atsuishio.superbwarfare.data.gun.GunProp;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -38,7 +39,11 @@ public final class RwrClient {
     /** An emitter is "new" this long after it first lit the aircraft up. */
     private static final int NEW_TICKS = 60;
 
+    /** Projectile of the AGM-88 HARM. */
+    public static final String ARM = "ultimaratio:agm_88";
+
     private static List<Rwr.Emitter> emitters = List.of();
+    private static List<Rwr.Ground> grounds = List.of();
     private static long receivedAt;
     /** Game time each emitter (by key) was first seen; forgotten once it is gone. */
     private static final Map<Integer, Long> firstSeen = new HashMap<>();
@@ -47,13 +52,14 @@ public final class RwrClient {
     private RwrClient() {
     }
 
-    public static void setEmitters(List<Rwr.Emitter> list) {
+    public static void setEmitters(List<Rwr.Emitter> list, List<Rwr.Ground> ground) {
         var level = Minecraft.getInstance().level;
         if (level == null) {
             return;
         }
         long now = level.getGameTime();
         emitters = list;
+        grounds = ground;
         receivedAt = now;
         firstSeen.keySet().removeIf(key -> list.stream().noneMatch(e -> e.key() == key));
         list.forEach(e -> firstSeen.putIfAbsent(e.key(), now));
@@ -67,8 +73,17 @@ public final class RwrClient {
 
     /** What the server last sent, unless it went quiet (the player got out, changed dimension). */
     private static List<Rwr.Emitter> live() {
+        return isFresh() ? emitters : List.of();
+    }
+
+    /** Ground radars transmitting within the anti-radiation missile's reach (ArmClient). */
+    static List<Rwr.Ground> grounds() {
+        return isFresh() ? grounds : List.of();
+    }
+
+    private static boolean isFresh() {
         var level = Minecraft.getInstance().level;
-        return level != null && level.getGameTime() - receivedAt <= 20 && aircraft() != null ? emitters : List.of();
+        return level != null && level.getGameTime() - receivedAt <= 20 && aircraft() != null;
     }
 
     @SubscribeEvent
@@ -101,18 +116,6 @@ public final class RwrClient {
             }
         }
 
-        // AGM-88 selected: the radar it would go for (Rwr.armTarget's choice), boxed
-        boolean arm = armSelected();
-        Rwr.Emitter armed = null;
-        float armOff = Rwr.ARM_CONE;
-        for (var e : arm ? list : List.<Rwr.Emitter>of()) {
-            float off = Math.abs(Rwr.offNose(at.x, at.z, yaw, e.x(), e.z()));
-            if (off <= armOff && distance(at, e) <= Rwr.ARM_RANGE) {
-                armed = e;
-                armOff = off;
-            }
-        }
-
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -136,13 +139,6 @@ public final class RwrClient {
             if (now - firstSeen.getOrDefault(e.key(), now) < NEW_TICKS) {
                 arc(buffer, x, y, r, FighterRadarClient.GREEN);
             }
-            if (e == armed) {
-                float b = r * 1.5F;
-                FighterRadarClient.line(buffer, x - b, y - b, x + b, y - b, FighterRadarClient.GREEN);
-                FighterRadarClient.line(buffer, x + b, y - b, x + b, y + b, FighterRadarClient.GREEN);
-                FighterRadarClient.line(buffer, x + b, y + b, x - b, y + b, FighterRadarClient.GREEN);
-                FighterRadarClient.line(buffer, x - b, y + b, x - b, y - b, FighterRadarClient.GREEN);
-            }
             if (e.kind() == Rwr.AIRBORNE) {
                 // the "hat" of an airborne emitter
                 FighterRadarClient.line(buffer, x - 3 * ui, y - 5.5F * ui, x, y - 8 * ui, FighterRadarClient.GREEN);
@@ -162,15 +158,16 @@ public final class RwrClient {
             float y = y(e, at, yaw, mid, radius) - (font.lineHeight - 1) * scale / 2;
             FighterRadarClient.text(buffers, symbol, x, y, scale);
         }
-        FighterRadarClient.text(buffers, arm ? (armed != null ? "RWR  ARM LOCK" : "RWR  ARM") : "RWR", 6 * ui, 6 * ui, 1.2F * ui);
+        FighterRadarClient.text(buffers, armSelected() ? "RWR  ARM" : "RWR", 6 * ui, 6 * ui, 1.2F * ui);
         buffers.endBatch();
     }
 
     /** The weapon this client has selected in its aircraft fires the AGM-88. */
-    private static boolean armSelected() {
+    static boolean armSelected() {
         VehicleEntity aircraft = aircraft();
         var gun = aircraft == null ? null : aircraft.getGunData(Minecraft.getInstance().player);
-        return gun != null && "ultimaratio:agm_88".equals(gun.compute(true).projectile().getItemId());
+        // get(), not compute(): compute() ignores the selected ammo's override (the HARM is the jets' third ammo)
+        return gun != null && ARM.equals(gun.get(GunProp.PROJECTILE).getItemId());
     }
 
     private static double distance(Vec3 at, Rwr.Emitter e) {

@@ -19,6 +19,11 @@ public class Gf300Menu extends FuMO25Menu {
         return this.getAccess().evaluate((level, at) -> at.equals(pos), false);
     }
 
+    /** Server: the controller cell of the radar this menu is for. */
+    public BlockPos pos() {
+        return this.getAccess().evaluate((level, at) -> at, null);
+    }
+
     @Override
     public boolean stillValid(Player player) {
         // 12 blocks: the radar is 6 long, so the controller cell can be far from the player

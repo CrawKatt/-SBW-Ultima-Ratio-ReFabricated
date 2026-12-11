@@ -1,5 +1,7 @@
 package com.nokosse.ultimaratio.entity;
 
+import com.atsuishio.superbwarfare.inventory.menu.AbstractVehicleContainerMenu;
+import net.minecraft.world.entity.Entity;
 import com.atsuishio.superbwarfare.block.entity.FuMO25BlockEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.RadarScanner;
@@ -76,8 +78,9 @@ final class MobileRadar {
             if (player != null) scan(vehicle, level, player);
         }
         // the scope of everyone aboard (RadarScopeClient)
-        tracks.send(level, cycleTicks, vehicle.getPassengers().stream()
-                .filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast).toList());
+        // and of whoever has its inventory open (the picture on its left)
+        tracks.send(level, cycleTicks, level.players().stream().filter(p -> p.getVehicle() == vehicle
+                || p.containerMenu instanceof AbstractVehicleContainerMenu menu && menu.getVehicle() == vehicle).toList());
     }
 
     private boolean drain(VehicleEntity vehicle) {
@@ -89,8 +92,11 @@ final class MobileRadar {
 
     private void scan(VehicleEntity vehicle, ServerLevel level, Player player) {
         double range = this.range.get();
-        double yRot = (vehicle.tickCount % cycleTicks) * (360.0 / cycleTicks);
-        scan(level, player, vehicle.position().add(0, 3.5, 0), range, Math.min(128.0, range), yRot, "vehicle_" + vehicle.getId(), kind,
+        Vec3 center = vehicle.position().add(0, 3.5, 0);
+        Entity locked = vehicle instanceof RadarVehicleEntity truck ? truck.lockedEntity() : null;
+        double yRot = locked != null ? RadarTracks.scanYaw(center, locked.position())
+                : (vehicle.tickCount % cycleTicks) * (360.0 / cycleTicks);
+        scan(level, player, center, range, Math.min(128.0, range), yRot, "vehicle_" + vehicle.getId(), kind,
                 tracks);
     }
 
