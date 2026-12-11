@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.entity;
 import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.RadarScanner;
+import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.network.ModNetwork;
 import com.nokosse.ultimaratio.network.RwrMessage;
@@ -52,16 +53,26 @@ public final class Rwr {
     private static final Map<ResourceKey<Level>, Map<String, Transmitting>> TRANSMITTING = new HashMap<>();
     /** A radar that has not scanned for this long is off (or gone, or no longer loaded). */
     private static final int SILENT = 40;
-    /** Anti-radiation lock: emitters heard within this range and this half angle off the nose. */
+    /** Anti-radiation missile: ground emitters it can be aimed at, within this range of the aircraft. */
     public static final double ARM_RANGE = 2000;
-    public static final float ARM_CONE = 30F;
+    /** Anti-radiation missile: half angle of its seeker's field, either side of the nose, across and up/down. */
+    public static final float ARM_FIELD = 20F;
+    /** The ground emitter each player has picked for their next anti-radiation missile (ArmTargetMessage). */
+    private static final Map<java.util.UUID, String> ARM_CHOICE = new HashMap<>();
+
+    /** A radar on the ground that transmits: what an anti-radiation missile can be aimed at. */
+    public record Ground(String source, float x, float y, float z) {}
 
     private record Transmitting(Vec3 at, long last) {}
 
     private Rwr() {
     }
 
+    /** Airplanes and helicopters, except the AS350 Ecureuil (a utility helicopter with no RWR). */
     public static boolean fitted(VehicleEntity vehicle) {
+        if (vehicle instanceof As350Entity) {
+            return false;
+        }
         var type = vehicle.computed().getType();
         return type == VehicleType.AIRPLANE || type == VehicleType.HELICOPTER;
     }
@@ -103,25 +114,43 @@ public final class Rwr {
     }
 
     /**
-     * The radar an anti-radiation missile launched from {@code aircraft} goes for: among those its RWR hears, the
-     * nearest the nose within ARM_CONE and ARM_RANGE (RwrClient marks the same one). Null if none.
+     * Where ground radar {@code source} is, if it transmits: a radar block, or a vehicle on the ground (an aircraft
+     * parked with its radar on counts, one in the air does not). Null otherwise.
      */
-    public static String armTarget(Entity aircraft) {
-        var paints = LIT.get(aircraft);
-        if (paints == null) {
+    public static Vec3 groundEmitter(ServerLevel level, String source) {
+        Vec3 at = emitting(level, source);
+        if (at == null || source.startsWith("block_")) {
+            return at;
+        }
+        if (!source.startsWith("vehicle_")) {
             return null;
         }
-        String best = null;
-        float bestOff = ARM_CONE;
-        for (var entry : paints.entrySet()) {
-            Paint p = entry.getValue();
-            float off = Math.abs(offNose(aircraft.getX(), aircraft.getZ(), aircraft.getYRot(), p.x, p.z));
-            if (off <= bestOff && Mth.length(p.x - aircraft.getX(), p.z - aircraft.getZ()) <= ARM_RANGE) {
-                best = entry.getKey();
-                bestOff = off;
+        try {
+            if (!(level.getEntity(Integer.parseInt(source.substring(8))) instanceof VehicleEntity v) || !v.isAlive()) {
+                return null;
             }
+            var type = v.computed().getType();
+            boolean flies = type == VehicleType.AIRPLANE || type == VehicleType.HELICOPTER;
+            return flies && !SeekTool.ON_GROUND_HEIGHT.test(v, 2.0) ? null : v.getBoundingBox().getCenter();
+        } catch (NumberFormatException e) {
+            return null;
         }
-        return best;
+    }
+
+    public static void chooseArmTarget(ServerPlayer player, String source) {
+        if (source.isEmpty()) {
+            ARM_CHOICE.remove(player.getUUID());
+        } else {
+            ARM_CHOICE.put(player.getUUID(), source);
+        }
+    }
+
+    /** The ground emitter {@code shooter} has picked, if it still transmits within reach; null otherwise. */
+    public static String armTarget(ServerLevel level, Entity shooter) {
+        String source = shooter == null ? null : ARM_CHOICE.get(shooter.getUUID());
+        Vec3 at = source == null ? null : groundEmitter(level, source);
+        // a little slack: the choice was made on the client a few ticks ago
+        return at != null && at.distanceTo(shooter.position()) <= ARM_RANGE + 100 ? source : null;
     }
 
     /** Degrees from the nose (Minecraft yaw {@code yaw}) to the point x, z; positive to the right. */
@@ -162,21 +191,33 @@ public final class Rwr {
         var it = LIT.entrySet().iterator();
         while (it.hasNext()) {
             var entry = it.next();
-            Entity aircraft = entry.getKey();
-            long now = aircraft.level().getGameTime();
+            long now = entry.getKey().level().getGameTime();
             entry.getValue().values().removeIf(p -> now - p.last > p.hold || now < p.last);
-            List<Emitter> emitters = new ArrayList<>();
-            entry.getValue().forEach((source, p) -> emitters.add(new Emitter(source.hashCode(), p.kind, p.x, p.z)));
-            // an empty list too, once: the scope and the beep stop at once
-            var message = new RwrMessage(emitters);
-            for (Entity passenger : aircraft.getPassengers()) {
-                if (passenger instanceof ServerPlayer player) {
-                    ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
-                }
-            }
-            if (emitters.isEmpty() || aircraft.isRemoved()) {
+            if (entry.getValue().isEmpty() || entry.getKey().isRemoved()) {
                 it.remove();
             }
+        }
+        // every crew gets its emitters, an empty list too (the scope and the beep stop), and the transmitting vehicles
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            if (!(player.getRootVehicle() instanceof VehicleEntity aircraft) || !fitted(aircraft)) {
+                continue;
+            }
+            List<Emitter> emitters = new ArrayList<>();
+            var paints = LIT.get(aircraft);
+            if (paints != null) {
+                paints.forEach((source, p) -> emitters.add(new Emitter(source.hashCode(), p.kind, p.x, p.z)));
+            }
+            List<Ground> grounds = new ArrayList<>();
+            var map = TRANSMITTING.get(player.level().dimension());
+            if (map != null) {
+                for (String source : map.keySet()) {
+                    Vec3 at = groundEmitter(player.serverLevel(), source);
+                    if (at != null && at.distanceToSqr(player.position()) < ARM_RANGE * ARM_RANGE) {
+                        grounds.add(new Ground(source, (float) at.x, (float) at.y, (float) at.z));
+                    }
+                }
+            }
+            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RwrMessage(emitters, grounds));
         }
     }
 }

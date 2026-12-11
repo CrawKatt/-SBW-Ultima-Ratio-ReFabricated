@@ -1,5 +1,8 @@
 package com.nokosse.ultimaratio.client.renderer;
 
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Entity;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedBedrockModel;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
 import com.atsuishio.superbwarfare.resource.model.BlockModelReloadListener;
@@ -37,8 +40,8 @@ public class Gf300BlockEntityRenderer implements BlockEntityRenderer<Gf300BlockE
         boolean powered = state.getValue(Gf300Block.POWERED);
         instance.resetPose();
         BoneState rolling = instance.getBone("rolling");
-        if (rolling != null && powered) {
-            rolling.rotation.mul(Axis.YN.rotationDegrees((be.getTick() + partialTick) * be.degreesPerTick()));
+        if (rolling != null) {
+            rolling.rotation.mul(Axis.YN.rotationDegrees(be.antennaDeg(partialTick)));
         }
 
         // Giraffe 1X console: two screens on the same spot (geo screen1 / screen5), one shown at a time

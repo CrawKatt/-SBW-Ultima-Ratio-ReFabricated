@@ -294,5 +294,32 @@
         "stream": false
       }
     ]
+  },
+  "radar_switch": {
+    "subtitle": "subtitles.ultimaratio.radar_switch",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_switch",
+        "stream": false
+      }
+    ]
+  },
+  "radar_contact": {
+    "subtitle": "subtitles.ultimaratio.radar_contact",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_contact",
+        "stream": false
+      }
+    ]
+  },
+  "radar_missile": {
+    "subtitle": "subtitles.ultimaratio.radar_missile",
+    "sounds": [
+      {
+        "name": "ultimaratio:radar_missile",
+        "stream": false
+      }
+    ]
   }
 }

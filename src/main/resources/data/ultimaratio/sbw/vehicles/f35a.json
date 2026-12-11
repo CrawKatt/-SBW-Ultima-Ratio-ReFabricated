@@ -423,7 +423,18 @@
             },
             "AddShooterDeltaMovement": true,
             "Spread": 0,
-            "DefaultZoom": 1.5
+            "DefaultZoom": 1.5,
+            "SeekWeaponInfo": {
+              "SeekDirection": "Default",
+              "CanGuidedByRadar": false,
+              "AffectedByStealthTarget": true,
+              "MaxGuidedRange": 1,
+              "SeekRange": 1,
+              "SeekAngle": 1,
+              "SeekTime": 15,
+              "MinTargetSize": 1000,
+              "OnlyLockEntity": true
+            }
           }
         },
         {

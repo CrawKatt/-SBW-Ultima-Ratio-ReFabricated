@@ -28,6 +28,7 @@ public final class ModNetwork {
 
     /** Message ids follow this order: append new messages at the end. */
     public static void register() {
+        toServer(ArmTargetMessage.class, ArmTargetMessage::encode, ArmTargetMessage::decode, ArmTargetMessage::handle);
         toServer(VbmrDecoyMessage.class, VbmrDecoyMessage::encode, VbmrDecoyMessage::decode, VbmrDecoyMessage::handle);
         toServer(VsrReleaseMessage.class, VsrReleaseMessage::encode, VsrReleaseMessage::decode, VsrReleaseMessage::handle);
         toServer(VsrMarkMessage.class, VsrMarkMessage::encode, VsrMarkMessage::decode, VsrMarkMessage::handle);
@@ -42,6 +43,7 @@ public final class ModNetwork {
         toServer(FighterRadarToggleMessage.class, FighterRadarToggleMessage::encode, FighterRadarToggleMessage::decode, FighterRadarToggleMessage::handle);
         toClient(FighterRadarContactsMessage.class, FighterRadarContactsMessage::encode, FighterRadarContactsMessage::decode, FighterRadarContactsMessage::handle);
         toServer(RadarBlockToggleMessage.class, RadarBlockToggleMessage::encode, RadarBlockToggleMessage::decode, RadarBlockToggleMessage::handle);
+        toServer(RadarLockMessage.class, RadarLockMessage::encode, RadarLockMessage::decode, RadarLockMessage::handle);
         toClient(RwrMessage.class, RwrMessage::encode, RwrMessage::decode, RwrMessage::handle);
     }
 

@@ -153,6 +153,24 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "caesar_fold"))
     );
 
+    /** OPEX aircraft_gui alarm, looped while a radar's screen shows an enemy or neutral missile. */
+    public static final RegistryObject<SoundEvent> RADAR_MISSILE = REGISTRY.register(
+            "radar_missile",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "radar_missile"))
+    );
+
+    /** OPEX aircraft_gui chime: a radar's screen picks up a new enemy aircraft. */
+    public static final RegistryObject<SoundEvent> RADAR_CONTACT = REGISTRY.register(
+            "radar_contact",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "radar_contact"))
+    );
+
+    /** OPEX aircraft_gui button click: the radar's on/off switch, for whoever presses it. */
+    public static final RegistryObject<SoundEvent> RADAR_SWITCH = REGISTRY.register(
+            "radar_switch",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "radar_switch"))
+    );
+
     public static final RegistryObject<SoundEvent> RADAR_MOTOR_START = REGISTRY.register(
             "radar_motor_start",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "radar_motor_start"))

@@ -45,6 +45,10 @@ public class MambaEntity extends SpArtilleryEntity {
 
     public static final EntityDataAccessor<Boolean> AUTO =
             SynchedEntityData.defineId(MambaEntity.class, EntityDataSerializers.BOOLEAN);
+    /** What auto fire engages: AUTO_BOTH, AUTO_AIRCRAFT or AUTO_MISSILES. */
+    public static final EntityDataAccessor<Integer> AUTO_TARGETS =
+            SynchedEntityData.defineId(MambaEntity.class, EntityDataSerializers.INT);
+    public static final int AUTO_BOTH = 0, AUTO_AIRCRAFT = 1, AUTO_MISSILES = 2;
 
     private static final int AUTO_COOLDOWN_TICKS = 60;
     private static final int AUTO_RETARGET_TICKS = 200;
@@ -114,10 +118,20 @@ public class MambaEntity extends SpArtilleryEntity {
         this.entityData.define(PHASE_TICKS, 0);
         this.entityData.define(DEPLOYED, false);
         this.entityData.define(AUTO, false);
+        this.entityData.define(AUTO_TARGETS, AUTO_BOTH);
     }
 
     public boolean isAuto() {
         return this.entityData.get(AUTO);
+    }
+
+    public int autoTargets() {
+        return this.hasTargetFilter() ? this.entityData.get(AUTO_TARGETS) : AUTO_AIRCRAFT;
+    }
+
+    /** Auto fire picks aircraft and/or missiles (the MAMBA); without it, aircraft only (the VL MICA). */
+    protected boolean hasTargetFilter() {
+        return true;
     }
 
     /** Launchers that can fire on their own (the MAMBA); the HADES is a surface-to-surface missile and cannot. */
@@ -159,8 +173,9 @@ public class MambaEntity extends SpArtilleryEntity {
     }
 
     /**
-     * The auto button under the inventory (FighterRadarToggleMessage), like the CIWS's switch. The first driver (else the
-     * first user) becomes the owner; the owner and their team may switch it.
+     * The auto button under the inventory (FighterRadarToggleMessage), like the CIWS's switch. Each press steps off,
+     * aircraft and missiles, aircraft only, missiles only, off. The first driver (else the first user) becomes the owner;
+     * the owner and their team may switch it.
      */
     public void toggleAuto(Player player) {
         if (!this.hasAutoMode() || this.isWreck() || this.getLocked()) {
@@ -174,7 +189,14 @@ public class MambaEntity extends SpArtilleryEntity {
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
-        this.entityData.set(AUTO, !this.isAuto());
+        if (!this.isAuto()) {
+            this.entityData.set(AUTO, true);
+            this.entityData.set(AUTO_TARGETS, AUTO_BOTH);
+        } else if (this.hasTargetFilter() && this.autoTargets() < AUTO_MISSILES) {
+            this.entityData.set(AUTO_TARGETS, this.autoTargets() + 1);
+        } else {
+            this.entityData.set(AUTO, false);
+        }
     }
 
     /** Has the auto button (the MAMBA, the VL MICA; not the HADES). */
@@ -224,6 +246,10 @@ public class MambaEntity extends SpArtilleryEntity {
                 && (e.getY() < minY || e.distanceToSqr(this) > this.autoRange() * this.autoRange())) {
             return false;
         }
+        int targets = this.autoTargets();
+        if (targets == AUTO_AIRCRAFT && e instanceof MissileProjectile || targets == AUTO_MISSILES && !(e instanceof MissileProjectile)) {
+            return false;
+        }
         // do not stack missiles on a target already engaged
         if (e.getUUID().equals(this.lastAutoTarget) && this.tickCount - this.lastAutoShotTick < AUTO_RETARGET_TICKS) {
             return false;
@@ -257,6 +283,7 @@ public class MambaEntity extends SpArtilleryEntity {
         compound.putInt("Phase", this.getPhase());
         compound.putInt("PhaseTicks", this.getPhaseTicks());
         compound.putBoolean("Auto", this.isAuto());
+        compound.putInt("AutoTargets", this.autoTargets());
         if (this.owner != null) {
             compound.putUUID("AutoOwner", this.owner);
         }
@@ -269,6 +296,7 @@ public class MambaEntity extends SpArtilleryEntity {
             this.setPhase(compound.getInt("Phase"));
         }
         this.entityData.set(AUTO, compound.getBoolean("Auto"));
+        this.entityData.set(AUTO_TARGETS, compound.getInt("AutoTargets"));
         if (compound.hasUUID("AutoOwner")) {
             this.owner = compound.getUUID("AutoOwner");
         }
