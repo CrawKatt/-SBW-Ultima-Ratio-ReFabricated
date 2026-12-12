@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.entity;
 import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationContext;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance;
+import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleMotionUtils;
 import com.nokosse.ultimaratio.inventory.Mq9Menu;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -11,7 +12,9 @@ import net.minecraft.world.entity.Marker;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
@@ -30,6 +33,9 @@ public class Mq9ReaperEntity extends Vsr700Entity {
     private boolean passengerStandIn;
     @Nullable
     private Marker standIn;
+    /** Box around every OBB (wings, tail), relative to the position; null until the first tick. */
+    @Nullable
+    private AABB obbBox;
 
     public Mq9ReaperEntity(EntityType<? extends Mq9ReaperEntity> type, Level level) {
         super(type, level);
@@ -71,6 +77,21 @@ public class Mq9ReaperEntity extends Vsr700Entity {
             motion = motion.scale(Math.max(limit / motion.length(), 0.97));
         }
         setDeltaMovement(motion);
+        // OBBs where the plane now is (SBW placed them before it moved)
+        updateOBB();
+        obbBox = VehicleMotionUtils.calculateCombinedAABBOptimized(this).move(position().reverse());
+        setBoundingBox(makeBoundingBox());
+    }
+
+    /**
+     * With no Collision OBB, SBW leaves the entity box at its 3 x 2.5 size, and projectiles only test the OBBs of
+     * entities whose box they cross: shots at the 26-block wings went through. The box spans every OBB (keeping its
+     * bottom at the wheels).
+     */
+    @Override
+    protected @NotNull AABB makeBoundingBox() {
+        AABB base = super.makeBoundingBox();
+        return obbBox == null ? base : base.minmax(obbBox.move(position()));
     }
 
     @Override

@@ -20,7 +20,10 @@ public abstract class FighterRadarVehicleMixin implements RadarCarrier {
     private static final EntityDataAccessor<Byte> ULTIMARATIO$RADAR =
             SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BYTE);
     @Unique
-    private static final byte ULTIMARATIO$NONE = 0, ULTIMARATIO$OFF = 1, ULTIMARATIO$ON = 2;
+    private static final byte ULTIMARATIO$NONE = 0, ULTIMARATIO$OFF = 1, ULTIMARATIO$ON = 2, ULTIMARATIO$WARMING = 3;
+    /** Ticks a radar takes from switch-on to transmitting (server only, not saved: a reload restarts it). */
+    @Unique
+    private int ultimaratio$warmup;
     @Unique
     private final FighterRadar ultimaratio$radar = new FighterRadar();
 
@@ -38,6 +41,9 @@ public abstract class FighterRadarVehicleMixin implements RadarCarrier {
         byte state = vehicle.getEntityData().get(ULTIMARATIO$RADAR);
         byte wanted = !FighterRadar.fitted(vehicle) ? ULTIMARATIO$NONE
                 : state == ULTIMARATIO$NONE ? ULTIMARATIO$OFF : state;
+        if (wanted == ULTIMARATIO$WARMING && --this.ultimaratio$warmup <= 0) {
+            wanted = ULTIMARATIO$ON;
+        }
         if (wanted != state) {
             vehicle.getEntityData().set(ULTIMARATIO$RADAR, wanted);
         }
@@ -59,10 +65,17 @@ public abstract class FighterRadarVehicleMixin implements RadarCarrier {
     }
 
     @Override
+    public boolean ultimaratio$radarWarming() {
+        return ((VehicleEntity) (Object) this).getEntityData().get(ULTIMARATIO$RADAR) == ULTIMARATIO$WARMING;
+    }
+
+    /** Off: starts the warm-up (FighterRadar.WARMUP ticks, then on). On or warming: off at once. */
+    @Override
     public void ultimaratio$toggleRadar() {
         if (this.ultimaratio$hasRadar()) {
-            ((VehicleEntity) (Object) this).getEntityData()
-                    .set(ULTIMARATIO$RADAR, this.ultimaratio$radarOn() ? ULTIMARATIO$OFF : ULTIMARATIO$ON);
+            boolean off = !this.ultimaratio$radarOn() && !this.ultimaratio$radarWarming();
+            this.ultimaratio$warmup = FighterRadar.WARMUP;
+            ((VehicleEntity) (Object) this).getEntityData().set(ULTIMARATIO$RADAR, off ? ULTIMARATIO$WARMING : ULTIMARATIO$OFF);
         }
     }
 }

@@ -28,6 +28,7 @@ public final class ModNetwork {
     }
 
     public static void register() {
+        toServer("arm_target", ArmTargetMessage.class, ArmTargetMessage::encode, ArmTargetMessage::decode, ArmTargetMessage::handle);
         toServer("vbmr_decoy", VbmrDecoyMessage.class, VbmrDecoyMessage::encode, VbmrDecoyMessage::decode, VbmrDecoyMessage::handle);
         toServer("vsr_release", VsrReleaseMessage.class, VsrReleaseMessage::encode, VsrReleaseMessage::decode, VsrReleaseMessage::handle);
         toServer("vsr_mark", VsrMarkMessage.class, VsrMarkMessage::encode, VsrMarkMessage::decode, VsrMarkMessage::handle);
@@ -42,6 +43,8 @@ public final class ModNetwork {
         toServer("fighter_radar_toggle", FighterRadarToggleMessage.class, FighterRadarToggleMessage::encode, FighterRadarToggleMessage::decode, FighterRadarToggleMessage::handle);
         toClient("fighter_radar_contacts", FighterRadarContactsMessage.class, FighterRadarContactsMessage::encode, FighterRadarContactsMessage::decode);
         toServer("radar_block_toggle", RadarBlockToggleMessage.class, RadarBlockToggleMessage::encode, RadarBlockToggleMessage::decode, RadarBlockToggleMessage::handle);
+        toServer("radar_lock", RadarLockMessage.class, RadarLockMessage::encode, RadarLockMessage::decode, RadarLockMessage::handle);
+        toClient("rwr", RwrMessage.class, RwrMessage::encode, RwrMessage::decode);
     }
 
     @SuppressWarnings("unchecked")

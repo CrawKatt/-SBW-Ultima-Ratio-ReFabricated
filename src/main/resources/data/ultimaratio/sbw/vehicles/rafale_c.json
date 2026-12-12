@@ -188,7 +188,7 @@
     "HasThermalImaging": true,
     "Weapons": [
       "Cannon",
-      "MICA",
+      "Meteor",
       "Bomb82",
       "Bomb84",
       "SCALP"
@@ -243,36 +243,28 @@
         ]
       }
     },
-    "MICA": {
+    "Meteor": {
       "AmmoType": [
         {
-          "Ammo": "superbwarfare:medium_anti_air_missile"
+          "Ammo": "superbwarfare:large_anti_air_missile"
         },
         {
-          "Ammo": "superbwarfare:large_anti_air_missile",
-          "AmmoSlot": "Meteor",
+          "Ammo": "superbwarfare:large_anti_ground_missile",
+          "AmmoSlot": "HARM",
           "Override": {
-            "Projectile": "ultimaratio:meteor",
-            "Name": "weapon.ultimaratio.meteor",
+            "Projectile": "ultimaratio:agm_88",
+            "Name": "weapon.ultimaratio.agm_88",
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/agm_65.png",
             "DefaultFireMode": "Semi",
             "Gravity": 0,
-            "Damage": 700,
-            "ExplosionDamage": 300,
-            "ExplosionRadius": 9,
-            "ProjectileLife": 1800,
-            "Velocity": 4,
+            "Damage": 800,
+            "ExplosionDamage": 350,
+            "ExplosionRadius": 10,
+            "ExplosionDestroy": true,
+            "ProjectileLife": 1300,
+            "Velocity": 3,
             "ShootDelayTime": 2,
-            "SeekWeaponInfo": {
-              "SeekDirection": "Default",
-              "CanGuidedByRadar": true,
-              "AffectedByStealthTarget": true,
-              "MaxGuidedRange": 30000,
-              "SeekRange": 2048,
-              "SeekAngle": 30,
-              "SeekTime": 15,
-              "MinTargetSize": 0.1,
-              "OnlyLockEntity": true
-            },
+            "Crosshair": "@AirCraftCommon",
             "ProjectileDummyInfo": {
               "Offset": [
                 0,
@@ -290,6 +282,24 @@
                 0.6
               ],
               "HideDummyWhileZooming": false
+            },
+            "SoundInfo": {
+              "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
+              "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
+              "VehicleReload3p": "superbwarfare:bomb_reload",
+              "VehicleReloadSoundTime": 11,
+              "Change": "superbwarfare:into_missile"
+            },
+            "SeekWeaponInfo": {
+              "SeekDirection": "Default",
+              "CanGuidedByRadar": false,
+              "AffectedByStealthTarget": true,
+              "MaxGuidedRange": 1,
+              "SeekRange": 1,
+              "SeekAngle": 1,
+              "SeekTime": 15,
+              "MinTargetSize": 1000,
+              "OnlyLockEntity": true
             },
             "ShootPos": {
               "Transform": "Vehicle",
@@ -311,18 +321,7 @@
                 ]
               ],
               "BoundUpWithAmmoAmount": true
-            },
-            "SoundInfo": {
-              "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
-              "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
-              "VehicleReload3p": "superbwarfare:bomb_reload",
-              "VehicleReloadSoundTime": 11,
-              "Change": "superbwarfare:into_missile",
-              "Locking": "superbwarfare:missile_locking",
-              "Locked": "superbwarfare:missile_locked"
-            },
-            "Crosshair": "@VehicleCommonSeekMissile",
-            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png"
+            }
           }
         }
       ],
@@ -332,21 +331,21 @@
       "AvailableFireModes": "Semi",
       "Magazine": 2,
       "EmptyReloadTime": 300,
-      "Projectile": "ultimaratio:mica",
-      "Name": "weapon.ultimaratio.mica",
-      "ProjectileLife": 1200,
-      "Damage": 600,
-      "ExplosionDamage": 250,
+      "Projectile": "ultimaratio:meteor",
+      "Name": "weapon.ultimaratio.meteor",
+      "ProjectileLife": 1800,
+      "Damage": 700,
+      "ExplosionDamage": 300,
       "ExplosionRadius": 9,
       "AddShooterDeltaMovement": true,
-      "Velocity": 3,
+      "Velocity": 4,
       "ShootDelayTime": 2,
       "SeekWeaponInfo": {
         "SeekDirection": "Default",
         "CanGuidedByRadar": true,
         "AffectedByStealthTarget": true,
-        "MaxGuidedRange": 15000,
-        "SeekRange": 1024,
+        "MaxGuidedRange": 30000,
+        "SeekRange": 2048,
         "SeekAngle": 30,
         "SeekTime": 15,
         "MinTargetSize": 0.1,

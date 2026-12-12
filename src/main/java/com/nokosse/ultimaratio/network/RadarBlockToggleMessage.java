@@ -1,5 +1,7 @@
 package com.nokosse.ultimaratio.network;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import com.nokosse.ultimaratio.block.entity.Gf300BlockEntity;
 import com.nokosse.ultimaratio.inventory.Gf300Menu;
 import net.minecraft.core.BlockPos;
@@ -21,6 +23,10 @@ public record RadarBlockToggleMessage(BlockPos pos) {
         if (player.containerMenu instanceof Gf300Menu menu && menu.isFor(message.pos)
                 && player.level().getBlockEntity(message.pos) instanceof Gf300BlockEntity radar) {
             radar.toggle();
+            if (radar.isEnabled() && !radar.hasSky()) {
+                player.displayClientMessage(Component.translatable("tips.ultimaratio.radar.no_sky")
+                        .withStyle(ChatFormatting.RED), true);
+            }
         }
     }
 }

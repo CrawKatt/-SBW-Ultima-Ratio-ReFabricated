@@ -2,13 +2,15 @@ package com.nokosse.ultimaratio.client;
 
 import com.atsuishio.superbwarfare.client.ClientSyncedEntityHandler;
 import com.atsuishio.superbwarfare.client.map.TacticalMapCache;
-import com.atsuishio.superbwarfare.client.screens.TacticalMapScreen;
 import com.atsuishio.superbwarfare.client.screens.FuMO25Screen;
 import com.atsuishio.superbwarfare.tools.VectorToolKt;
 import com.nokosse.ultimaratio.block.Gf300Block;
 import com.nokosse.ultimaratio.block.entity.Gf300BlockEntity;
 import com.nokosse.ultimaratio.entity.MambaEntity;
 import com.nokosse.ultimaratio.network.RadarBlockToggleMessage;
+import com.nokosse.ultimaratio.network.RadarLockMessage;
+import com.nokosse.ultimaratio.entity.RadarTracks;
+import java.util.function.IntSupplier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -17,7 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import java.util.Locale;
 import java.util.function.Supplier;
-import com.atsuishio.superbwarfare.config.server.MapConfig;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.inventory.menu.AbstractVehicleContainerMenu;
@@ -37,11 +38,14 @@ import com.nokosse.ultimaratio.entity.FighterRadar;
 import com.nokosse.ultimaratio.entity.Go12Entity;
 import com.nokosse.ultimaratio.entity.RadarCarrier;
 import com.nokosse.ultimaratio.entity.RadarVehicleEntity;
+import com.nokosse.ultimaratio.entity.RafaleEntity;
 import com.nokosse.ultimaratio.mixin.OptionsAccessor;
 import com.nokosse.ultimaratio.network.FighterRadarToggleMessage;
 import com.nokosse.ultimaratio.client.event.RenderTickCallback;
 import com.nokosse.ultimaratio.mixin.ContainerScreenAccessor;
 import com.nokosse.ultimaratio.network.ModClientNetwork;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
@@ -59,11 +63,15 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import com.atsuishio.superbwarfare.event.custom.MouseScrollCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.event.Event;
+import org.lwjgl.glfw.GLFW;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -73,26 +81,31 @@ import java.util.List;
  * Radar scopes, client side. Fighter: the button under the jet's inventory, and the picture (heading up, own jet at the
  * bottom centre, SBW's tactical map under it out to the radar range) drawn on the Rafale's radar_display and on the HUD
  * (see onRenderGui), with a green box on screen over each track. Radar trucks (ARABEL, NG, VCMR) and radar blocks
- * (GF300, GM400, Giraffe 1X): the same picture, north up with the radar in the middle, on the HUD or in the block's
+ * (GF300, GM400, Giraffe 1X): the same picture, heading up (blocks: north up) with the radar in the middle, on the HUD or in the block's
  * screen, and an on/off button. MAMBA and VL MICA: an auto fire button.
  */
 public final class FighterRadarClient {
     public static void register() {
-        ClientTickEvents.END_CLIENT_TICK.register(client -> onClientTick());
+        KeyBindingHelper.registerKeyBinding(RADAR_KEY);
+        ResourceLocation beforeSbw = new ResourceLocation(UltimaRatio.MODID, "before_sbw");
+        MouseScrollCallback.EVENT.addPhaseOrdering(beforeSbw, Event.DEFAULT_PHASE);
+        MouseScrollCallback.EVENT.register(beforeSbw, FighterRadarClient::onScroll);
+        ClientTickEvents.START_CLIENT_TICK.register(client -> onClientTick(true));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> onClientTick(false));
         RenderTickCallback.START.register(FighterRadarClient::onRenderTick);
-        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            onScreenInit(screen);
-            ScreenEvents.beforeRender(screen).register((s, graphics, mouseX, mouseY, tickDelta) -> onScreenRender());
-            ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, tickDelta) -> onScreenRenderPost(s, graphics));
-            ScreenMouseEvents.allowMouseScroll(screen).register((s, mouseX, mouseY, horizontal, vertical) -> onScreenScroll(s, mouseX, mouseY, vertical));
-            ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) -> onScreenClick(s, mouseX, mouseY));
+        ScreenEvents.AFTER_INIT.register((client, opened, width, height) -> {
+            onScreenInit(opened);
+            ScreenEvents.beforeRender(opened).register((s, graphics, mouseX, mouseY, tickDelta) -> onScreenRender());
+            ScreenEvents.afterRender(opened).register((s, graphics, mouseX, mouseY, tickDelta) -> onScreenRenderPost(s, graphics, mouseX, mouseY));
+            ScreenMouseEvents.allowMouseScroll(opened).register((s, mouseX, mouseY, horizontal, vertical) -> onScreenScroll(s, mouseX, mouseY, vertical));
+            ScreenMouseEvents.allowMouseClick(opened).register((s, mouseX, mouseY, button) -> onScreenClick(s, mouseX, mouseY));
         });
         HudRenderCallback.EVENT.register(FighterRadarClient::onRenderGui);
     }
 
     private static final int SIZE = 800;
     /** Symbol sizes are given for a 128 px screen and scaled by this. */
-    private static final float UI = SIZE / 128F;
+    static final float UI = SIZE / 128F;
     private static final int LINE = SIZE / 256;
     private static final int JET_X = SIZE / 2, JET_Y = SIZE - Math.round(4 * UI);
     /** Ground radars: picture centre and radius. */
@@ -100,7 +113,7 @@ public final class FighterRadarClient {
     /** The ground radars' 150 degree sector (MobileRadar, Gf300BlockEntity), half of it. */
     private static final float SECTOR = 75F;
     private static final int DOT = Math.round(11 * UI);
-    private static final int GREEN = 0xFF46FF66;
+    static final int GREEN = 0xFF46FF66;
     private static final ResourceLocation TEXTURE = new ResourceLocation(UltimaRatio.MODID, "fighter_radar");
     /** By FighterRadar kind, then the "_select" versions for the target being locked. */
     private static final String[] DOTS = {"red", "yellow", "green"};
@@ -120,12 +133,99 @@ public final class FighterRadarClient {
     private static float blockZoom = 1F;
     /** Where the radar block's picture sits in the FuMO-25 screen, and its size. */
     private static final int BLOCK_PICTURE_X = 8, BLOCK_PICTURE_Y = 11, BLOCK_PICTURE = 147;
+    /** The last picture drawn, to find what a click on it points at. */
+    private static View lastView;
+    /** The track clicked on a ground radar's picture (entity id), -1: none. */
+    private static int selected = -1;
+    /** The lock button beside a ground radar's picture, and the lock of its radar. */
+    private static Button lockButton;
+    private static IntSupplier lockOf;
+
+    /**
+     * Registered in ModEntityRenderers (mod bus). F, free in SBW (vanilla's swap hands is held back in a radar jet):
+     * a tap switches the fighter radar, held with the wheel it zooms the picture instead of switching weapons.
+     */
+    public static final KeyMapping RADAR_KEY = new KeyMapping("key.ultimaratio.fighter_radar",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, "key.categories.ultimaratio");
+    /** F is down; the wheel turned or the long press fired while it was (then its release does not switch the radar). */
+    private static boolean radarHeld, scrolled;
+    /** Ticks F has been held; at HOLD_TICKS it switches the radar. */
+    private static int heldTicks;
+    private static final int HOLD_TICKS = 15;
+    /** Share of the fighter's or radar truck's range its picture shows, 1 = all of it. */
+    private static float vehicleZoom = 1F;
+    /** Game time the piloted jet's radar was seen warming up from, else -1. */
+    private static long warmStart = -1;
 
     private FighterRadarClient() {
     }
 
+    /** Enemy aircraft on the picture at the last update: one that was not chimes (a track that left and came back too). */
+    private static java.util.Set<Integer> enemyAircraft = java.util.Set.of();
+
     public static void setContacts(List<FighterRadar.Contact> list) {
         contacts = list;
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        java.util.Set<Integer> now = new java.util.HashSet<>();
+        boolean missile = false;
+        for (var c : list) {
+            // own missiles come as MISSILE (datalink): only red and grey tracks count
+            if (c.kind() != FighterRadar.HOSTILE && c.kind() != FighterRadar.NEUTRAL) {
+                continue;
+            }
+            Entity e = level.getEntity(c.id());
+            if (e == null) {
+                var entry = ClientSyncedEntityHandler.getSyncedEntry(level, c.id());
+                e = entry != null ? entry.getEntity() : null;
+            }
+            if (e instanceof com.atsuishio.superbwarfare.entity.projectile.MissileProjectile) {
+                missile = true;
+                continue;
+            }
+            if (c.kind() != FighterRadar.HOSTILE) {
+                continue;
+            }
+            // airborne vehicles only (aircraft, not ground vehicles or troops)
+            if (e instanceof VehicleEntity && !com.atsuishio.superbwarfare.tools.SeekTool.ON_GROUND_HEIGHT.test(e, 2.0)) {
+                now.add(c.id());
+            }
+        }
+        if (!enemyAircraft.containsAll(now)) {
+            Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    com.nokosse.ultimaratio.init.ModSounds.RADAR_CONTACT, 1F));
+        }
+        enemyAircraft = now;
+        missileTracked = missile;
+        if (missile && (missileAlarm == null || !Minecraft.getInstance().getSoundManager().isActive(missileAlarm))) {
+            missileAlarm = new MissileAlarm();
+            Minecraft.getInstance().getSoundManager().play(missileAlarm);
+        }
+    }
+
+    /** An enemy or neutral missile is on the picture; the alarm loops while it is (and the picture is shown). */
+    private static boolean missileTracked;
+    private static MissileAlarm missileAlarm;
+
+    private static final class MissileAlarm extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
+        MissileAlarm() {
+            super(com.nokosse.ultimaratio.init.ModSounds.RADAR_MISSILE, net.minecraft.sounds.SoundSource.MASTER,
+                    net.minecraft.util.RandomSource.create());
+            this.looping = true;
+            this.delay = 0;
+            this.relative = true;
+            this.attenuation = Attenuation.NONE;
+        }
+
+        @Override
+        public void tick() {
+            // contacts empties when no radar screen is in use (onClientTick)
+            if (!missileTracked || contacts.isEmpty()) {
+                this.stop();
+            }
+        }
     }
 
     /** The radar-fitted jet whose pilot is this client, or null. */
@@ -140,7 +240,7 @@ public final class FighterRadarClient {
      * SBW yaw) and own heading for the arrow ({@code vehicle} false: a block, no arrow).
      */
     private record Scope(Vec3 at, float heading, double range, boolean fighter, boolean on, float beam, float beamHalf,
-                         float ownHeading, boolean vehicle) {}
+                         float ownHeading, boolean vehicle, float boot, int bootTicks, int lock) {}
 
     /** The scope this client looks at: its fighter, its radar truck, or the radar block whose screen is open. */
     private static Scope scope(float partialTick) {
@@ -151,25 +251,125 @@ public final class FighterRadarClient {
         VehicleEntity jet = pilotedJet();
         if (jet != null) {
             float heading = jet.getViewYRot(partialTick) + 180F;
-            return new Scope(jet.getPosition(partialTick), heading, FighterRadar.RANGE, true, radarOn(jet),
-                    heading + FighterRadar.beamOffset(jet.level().getGameTime() + partialTick), FighterRadar.BEAM, heading, true);
+            float boot = warmStart < 0 ? -1F
+                    : Mth.clamp((jet.level().getGameTime() - warmStart + partialTick) / FighterRadar.WARMUP, 0F, 1F);
+            return new Scope(jet.getPosition(partialTick), heading, FighterRadar.RANGE * vehicleZoom, true, radarOn(jet),
+                    heading + FighterRadar.beamOffset(jet.level().getGameTime() + partialTick), FighterRadar.BEAM, heading, true,
+                    boot, FighterRadar.WARMUP, -1);
         }
-        if (minecraft.player.getVehicle() instanceof RadarVehicleEntity truck) {
+        RadarVehicleEntity truck = screenTruck();
+        if (truck != null) {
             int cycle = truck.radarCycleTicks();
-            return new Scope(truck.getPosition(partialTick), 0F, truck.radarRange(), false, truck.isRadarDeployed(),
-                    (truck.tickCount % cycle + partialTick) * 360F / cycle, SECTOR, truck.getViewYRot(partialTick) + 180F, true);
+            // heading up, like the fighter: the picture turns with the truck
+            float heading = truck.getViewYRot(partialTick) + 180F;
+            Vec3 at = truck.getPosition(partialTick);
+            return new Scope(at, heading, truck.radarRange() * vehicleZoom, false, truck.isRadarDishSpinning(),
+                    lockedBeam(at, truck.lockTarget(), (truck.tickCount % cycle + partialTick) * 360F / cycle), SECTOR, heading, true,
+                    truck.radarBootProgress(partialTick), truck.deployAnimTicks(), truck.lockTarget());
         }
         if (blockRadar != null && minecraft.screen instanceof FuMO25Screen
                 && minecraft.player.level().getBlockEntity(blockRadar) instanceof Gf300BlockEntity radar) {
             return new Scope(Vec3.atCenterOf(blockRadar), 0F, radar.radarBlock().range.get() * (radar.isWider() ? 2 : 1) * blockZoom, false,
-                    radar.getBlockState().getValue(Gf300Block.POWERED), (radar.getTick() + partialTick) * radar.degreesPerTick(),
-                    SECTOR, 0F, false);
+                    radar.getBlockState().getValue(Gf300Block.POWERED),
+                    lockedBeam(radar.scanCenter(), radar.lockTarget(), (radar.getTick() + partialTick) * radar.degreesPerTick()),
+                    SECTOR, 0F, false, -1F, 0, radar.lockTarget());
         }
         return null;
     }
 
+    /** The radar truck this client rides, or whose inventory it has open (from outside). */
+    private static RadarVehicleEntity screenTruck() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player.getVehicle() instanceof RadarVehicleEntity truck) {
+            return truck;
+        }
+        return minecraft.screen instanceof AbstractContainerScreen<?> screen && screen.getMenu() instanceof AbstractVehicleContainerMenu menu
+                && menu.getVehicle() instanceof RadarVehicleEntity truck ? truck : null;
+    }
+
+    /** A locked ground radar's sector points at its target (SBW yaw), else {@code turning}. */
+    private static float lockedBeam(Vec3 center, int lock, float turning) {
+        if (lock < 0) {
+            return turning;
+        }
+        Entity e = Minecraft.getInstance().level.getEntity(lock);
+        if (e != null) {
+            return (float) RadarTracks.scanYaw(center, e.position());
+        }
+        for (var c : contacts) {
+            if (c.id() == lock) {
+                return (float) RadarTracks.scanYaw(center, new Vec3(c.x(), c.y(), c.z()));
+            }
+        }
+        return turning;
+    }
+
     private static boolean radarOn(VehicleEntity jet) {
         return ((RadarCarrier) jet).ultimaratio$radarOn();
+    }
+
+    /** What F works on: the radar jet this client pilots, or the radar truck it rides in any seat. */
+    private static VehicleEntity radarVehicle() {
+        VehicleEntity jet = pilotedJet();
+        return jet != null ? jet
+                : Minecraft.getInstance().player != null
+                && Minecraft.getInstance().player.getVehicle() instanceof RadarVehicleEntity truck ? truck : null;
+    }
+
+    private static boolean radarWarming(VehicleEntity jet) {
+        return ((RadarCarrier) jet).ultimaratio$radarWarming();
+    }
+
+    /** F: a tap (released without the wheel) steps the aircraft's screen (truck: picture on/off), a 0.75 s hold switches the radar. Before vanilla reads its own swap-hands key. */
+    private static void radarKey() {
+        boolean clicked = false;
+        while (RADAR_KEY.consumeClick()) {
+            clicked = true;
+        }
+        VehicleEntity radar = radarVehicle();
+        VehicleEntity jet = radar != null ? radar : RwrClient.aircraft();
+        if (jet == null) {
+            radarHeld = false;
+            return;
+        }
+        var swap = Minecraft.getInstance().options.keySwapOffhand;
+        if (swap.same(RADAR_KEY)) {
+            while (swap.consumeClick()) {
+                // swapping hands in the cockpit is never what F means here
+            }
+        }
+        boolean down = RADAR_KEY.isDown();
+        if ((clicked || down) && !radarHeld) {
+            radarHeld = true;
+            scrolled = false;
+            heldTicks = 0;
+        }
+        // held 0.75 s without the wheel: the radar switch (only what has a radar)
+        if (radarHeld && down && !scrolled && ++heldTicks == HOLD_TICKS && radar != null) {
+            ModClientNetwork.sendToServer(new FighterRadarToggleMessage(radar.getId()));
+            switchClick();
+            scrolled = true;
+        }
+        // a tap: next screen (aircraft) or picture on/off (truck)
+        if (radarHeld && !down) {
+            radarHeld = false;
+            if (!scrolled && heldTicks < HOLD_TICKS) {
+                if (jet instanceof RadarVehicleEntity) {
+                    groundDisplay = !groundDisplay;
+                } else {
+                    nextScreen();
+                }
+            }
+        }
+    }
+
+    /** F held in a radar jet or truck: wheel up zooms the radar picture in, down out (all of the range to an eighth of it). */
+    private static void onScroll(MouseScrollCallback.Event event) {
+        if ((radarHeld || RADAR_KEY.isDown()) && radarVehicle() != null) {
+            vehicleZoom = Mth.clamp(vehicleZoom * (event.getScrollDelta() > 0 ? 0.8F : 1.25F), 0.125F, 1F);
+            scrolled = true;
+            event.setCanceled(true); // SBW's weapon switch never sees it
+        }
     }
 
     /** Neutral tracks beyond view: SBW only hands hostile ones to its seekers (SeekToolBuilderMixin adds these). */
@@ -210,9 +410,21 @@ public final class FighterRadarClient {
         return TEXTURE;
     }
 
-    private static void onClientTick() {
+    private static void onClientTick(boolean start) {
+        if (start) {
+            radarKey();
+            return;
+        }
         if (Minecraft.getInstance().isPaused()) {
             return;
+        }
+        VehicleEntity jet = pilotedJet();
+        if (jet != null && radarWarming(jet)) {
+            if (warmStart < 0) {
+                warmStart = jet.level().getGameTime();
+            }
+        } else {
+            warmStart = -1;
         }
         Scope scope = scope(1F);
         if (scope == null) {
@@ -230,8 +442,15 @@ public final class FighterRadarClient {
 
     private static void onRenderTick(float partialTick) {
         long now = System.nanoTime();
-        Scope scope = now - drawnAt < 33_000_000L ? null : scope(partialTick);
-        if (scope == null) {
+        if (now - drawnAt < 33_000_000L) {
+            return;
+        }
+        // an aircraft's screen: RWR, or blank, or (radar jet) the radar
+        VehicleEntity aircraft = RwrClient.aircraft();
+        boolean rwr = aircraft != null && screen == SCREEN_RWR;
+        boolean blank = aircraft != null && !rwr && (screen == SCREEN_NONE || pilotedJet() == null);
+        Scope scope = rwr || blank ? null : scope(partialTick);
+        if (!rwr && !blank && scope == null) {
             return;
         }
         drawnAt = now;
@@ -255,7 +474,12 @@ public final class FighterRadarClient {
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO,
                 GlStateManager.DestFactor.ONE);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        draw(scope);
+        if (rwr) {
+            RwrClient.draw(SIZE, aircraft.getPosition(partialTick), aircraft.getViewYRot(partialTick),
+                    aircraft.level().getGameTime());
+        } else if (!blank) {
+            draw(scope);
+        }
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();
         RenderSystem.enableCull();
@@ -280,12 +504,21 @@ public final class FighterRadarClient {
     }
 
     private static void draw(Scope scope) {
+        if (scope.boot() >= 0) {
+            boot(scope.boot(), scope.bootTicks());
+            return;
+        }
+        if (!scope.on()) {
+            off();
+            return;
+        }
         float yaw = (scope.heading() - 180F) * Mth.DEG_TO_RAD;
         Vec3 at = scope.at();
         float ox = scope.fighter() ? JET_X : MID, oy = scope.fighter() ? JET_Y : MID;
         float radius = scope.fighter() ? JET_Y : GROUND_RADIUS;
         float blocksPerPixel = (float) scope.range() / radius;
         View view = new View(at.x, at.z, Mth.sin(yaw), Mth.cos(yaw), ox, oy, blocksPerPixel);
+        lastView = view;
         drawMap(view, scope.range());
         textured(overlay(scope.fighter(), scope.on()), 0, 0, SIZE, SIZE);
 
@@ -344,11 +577,11 @@ public final class FighterRadarClient {
             compass(buffer, scope.heading());
         }
         frame(buffer);
-        if (scope.fighter()) {
-            // own jet: a small white arrow head
-            float nose = SIZE - 8 * UI;
-            quad(buffer, 0xFFFFFFFF, JET_X, nose, JET_X - 3.5F * UI, nose + 7 * UI, JET_X + 3.5F * UI, nose + 7 * UI,
-                    JET_X, nose);
+        if (scope.vehicle()) {
+            // own vehicle, GTA style: a white arrow head notched at the back, nose up (the picture is heading up)
+            float h = 2.5F * UI, w = 1.75F * UI, o = 0.5F * UI, y = scope.fighter() ? oy - 0.6F * h : oy;
+            quad(buffer, 0xFF000000, ox, y - h - o, ox - w - o, y + h + 0.6F * o, ox, y + 0.4F * h, ox + w + o, y + h + 0.6F * o);
+            quad(buffer, 0xFFFFFFFF, ox, y - h, ox - w, y + h, ox, y + 0.4F * h, ox + w, y + h);
         } else {
             // ground radar: a small white dot
             for (int deg = 0; deg < 360; deg += 30) {
@@ -365,13 +598,86 @@ public final class FighterRadarClient {
         for (var c : contacts) {
             if (c.kind() <= FighterRadar.FRIENDLY) {
                 float x = view.screenX(c.x(), c.z()) - DOT / 2F, y = view.screenY(c.x(), c.z()) - DOT / 2F;
-                textured(dot(c.kind() + (locked != null && locked.getId() == c.id() ? DOTS.length : 0)), x, y, DOT, DOT);
+                boolean held = locked != null && locked.getId() == c.id() || c.id() == scope.lock();
+                textured(dot(c.kind() + (held ? DOTS.length : 0)), x, y, DOT, DOT);
+            }
+        }
+        // the track picked with the mouse (ground radars): a white square around it
+        for (var c : contacts) {
+            if (c.id() == selected && !scope.fighter()) {
+                RenderSystem.setShader(GameRenderer::getPositionColorShader);
+                buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+                float x = view.screenX(c.x(), c.z()), y = view.screenY(c.x(), c.z()), h = 0.8F * DOT;
+                line(buffer, x - h, y - h, x + h, y - h, 0xFFFFFFFF);
+                line(buffer, x + h, y - h, x + h, y + h, 0xFFFFFFFF);
+                line(buffer, x + h, y + h, x - h, y + h, 0xFFFFFFFF);
+                line(buffer, x - h, y + h, x - h, y - h, 0xFFFFFFFF);
+                BufferUploader.drawWithShader(buffer.end());
             }
         }
         if (scope.vehicle()) {
             position(at);
         }
         graduation(scope.range(), ox, oy, radius, scope.fighter() ? -30F : -45F);
+    }
+
+    /** Radar off: nothing but the frame and "RADAR OFF" in the top left corner. */
+    private static void off() {
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        frame(buffer);
+        BufferUploader.drawWithShader(buffer.end());
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        FogRenderer.setupNoFog();
+        text(buffers, "RADAR OFF", 6 * UI, 6 * UI, 1.2F * UI);
+        buffers.endBatch();
+    }
+
+    /** Self test lines of the warm-up screen, each with its status column. */
+    private static final String[] BOOT_LINES = {"POWER", "CPU", "MEMORY", "ANTENNA", "TX / RX", "COOLING", "IFF"};
+
+    /**
+     * Warm-up screen ({@code progress} 0 to 1 over {@code ticks}: the fighter's warm-up, a truck's deploy clip): a flash at power on, the self test lines
+     * coming one by one, a bar and the seconds left.
+     */
+    private static void boot(float progress, int ticks) {
+        Minecraft minecraft = Minecraft.getInstance();
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        if (progress < 0.04F) {
+            rect(buffer, 0, 0, SIZE, SIZE, (int) ((1 - progress / 0.04F) * 160) << 24 | GREEN & 0xFFFFFF);
+        }
+        float barX = 16 * UI, barY = 110 * UI, barW = SIZE - 32 * UI, barH = 4 * UI;
+        rect(buffer, barX, barY, barX + barW, barY + barH, 0x40000000 | GREEN & 0xFFFFFF);
+        rect(buffer, barX, barY, barX + barW * progress, barY + barH, GREEN);
+        frame(buffer);
+        BufferUploader.drawWithShader(buffer.end());
+
+        boolean blink = System.currentTimeMillis() / 400 % 2 == 0;
+        float scale = 0.9F * UI;
+        var buffers = minecraft.renderBuffers().bufferSource();
+        FogRenderer.setupNoFog();
+        text(buffers, "RADAR", 16 * UI, 8 * UI, 1.2F * UI);
+        for (int i = 0; i < BOOT_LINES.length; i++) {
+            float shown = 0.05F + i * 0.12F;
+            if (progress < shown) {
+                break;
+            }
+            float y = (24 + i * 10) * UI;
+            text(buffers, BOOT_LINES[i], 16 * UI, y, scale);
+            text(buffers, progress >= shown + 0.08F ? "OK" : blink ? "..." : "", 88 * UI, y, scale);
+        }
+        int left = Mth.ceil((1 - progress) * ticks / 20F);
+        text(buffers, progress >= 0.95F ? (blink ? "READY" : "") : "STANDBY  " + left + " s", 16 * UI, 100 * UI, scale);
+        buffers.endBatch();
+    }
+
+    static void text(net.minecraft.client.renderer.MultiBufferSource buffers, String text, float x, float y, float scale) {
+        Matrix4f pose = new Matrix4f().translation(x, y, 0).scale(scale, scale, 1);
+        Minecraft.getInstance().font.drawInBatch(text, 0, 0, GREEN, true, pose, buffers, Font.DisplayMode.NORMAL, 0,
+                LightTexture.FULL_BRIGHT);
     }
 
     /** The distance of each range ring, written where the ring meets a line {@code bearing} degrees off the picture's up. */
@@ -412,7 +718,7 @@ public final class FighterRadarClient {
     }
 
     /** Ace Combat style outline: a thin light green border, the same all around. */
-    private static void frame(BufferBuilder buffer) {
+    static void frame(BufferBuilder buffer) {
         int color = 0x80A0FFB0;
         float thin = UI;
         rect(buffer, 0, 0, SIZE, thin, color);
@@ -550,7 +856,7 @@ public final class FighterRadarClient {
         }
     }
 
-    private static void line(BufferBuilder buffer, float x0, float y0, float x1, float y1, int argb) {
+    static void line(BufferBuilder buffer, float x0, float y0, float x1, float y1, int argb) {
         float length = Math.max(0.001F, Mth.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)));
         float nx = (y0 - y1) / length * LINE / 2F, ny = (x1 - x0) / length * LINE / 2F;
         quad(buffer, argb, x0 + nx, y0 + ny, x0 - nx, y0 - ny, x1 - nx, y1 - ny, x1 + nx, y1 + ny);
@@ -574,17 +880,19 @@ public final class FighterRadarClient {
     }
 
     /** Hollow diamond of radius r. */
-    private static void diamond(BufferBuilder buffer, float x, float y, float r, int argb) {
+    static void diamond(BufferBuilder buffer, float x, float y, float r, int argb) {
         line(buffer, x - r, y, x, y - r, argb);
         line(buffer, x, y - r, x + r, y, argb);
         line(buffer, x + r, y, x, y + r, argb);
         line(buffer, x, y + r, x - r, y, argb);
     }
 
-    /** shortcut: the third-person choice lasts until the game closes, move it to a client config if that annoys. */
-    private static boolean thirdPerson = true;
-    /** shortcut: like thirdPerson, the radar trucks' picture on/off lasts until the game closes. */
-    private static boolean groundDisplay = true;
+    /** What an aircraft's screen (cockpit display, HUD picture) shows; F held steps through them. */
+    private static final int SCREEN_NONE = 0, SCREEN_RADAR = 1, SCREEN_RWR = 2;
+    /** shortcut: the choice lasts until the game closes, move it to a client config if that annoys. */
+    private static int screen = SCREEN_RADAR;
+    /** shortcut: like screen, the radar trucks' picture on/off lasts until the game closes. */
+    private static boolean groundDisplay = false;
 
     /**
      * Where the A400M's ramp button is, under a vehicle's inventory: radar switch and third-person picture for the jet
@@ -594,6 +902,7 @@ public final class FighterRadarClient {
     private static void onScreenInit(Screen opened) {
         toggle = null;
         toggleLabel = null;
+        lockButton = null;
         blockRadar = opened instanceof FuMO25Screen ? lookedAtRadar() : null;
         if (!(opened instanceof AbstractContainerScreen<?> screen)) {
             return;
@@ -601,59 +910,56 @@ public final class FighterRadarClient {
         List<Button> row = new ArrayList<>();
         // every label a button can show, so the row keeps one width whatever the state
         List<Component> labels = new ArrayList<>();
+        boolean below = false;
         if (blockRadar != null) {
             BlockPos pos = blockRadar;
-            row.add(toggleButton(() -> ModClientNetwork.sendToServer(new RadarBlockToggleMessage(pos)),
+            row.add(toggleButton(() -> {
+                        ModClientNetwork.sendToServer(new RadarBlockToggleMessage(pos));
+                        switchClick();
+                    },
                     () -> radarLabel(Minecraft.getInstance().level.getBlockEntity(pos) instanceof Gf300BlockEntity radar
                             && radar.isEnabled())));
             labels.add(radarLabel(true));
             labels.add(radarLabel(false));
+            row.add(lockButton(() -> Minecraft.getInstance().level.getBlockEntity(pos) instanceof Gf300BlockEntity radar
+                    ? radar.lockTarget() : -1));
+            labels.add(lockLabel(true));
+            labels.add(lockLabel(false));
+            row.add(skyButton(() -> RadarSkyClient.shown(pos), () -> RadarSkyClient.toggle(pos)));
+            labels.add(skyLabel(true));
+            labels.add(skyLabel(false));
         } else if (screen.getMenu() instanceof AbstractVehicleContainerMenu menu && menu.getVehicle() != null) {
             VehicleEntity vehicle = menu.getVehicle();
-            Runnable send = () -> ModClientNetwork.sendToServer(new FighterRadarToggleMessage(vehicle.getId()));
-            if (vehicle == pilotedJet()) {
-                row.add(toggleButton(send, () -> radarLabel(radarOn(vehicle))));
-            } else if (vehicle instanceof RadarVehicleEntity truck) {
-                row.add(toggleButton(send, () -> radarLabel(truck.isRadarDeployed())));
+            // radar on/off and the picture or screen are on F (hold / tap); the picture's tooltip says so
+            if (vehicle instanceof RadarVehicleEntity truck) {
+                row.add(lockButton(truck::lockTarget));
+                labels.add(lockLabel(true));
+                labels.add(lockLabel(false));
+                row.add(skyButton(() -> RadarSkyClient.shown(truck), () -> RadarSkyClient.toggle(truck)));
+                labels.add(skyLabel(true));
+                labels.add(skyLabel(false));
+                // its picture takes the left side
+                below = true;
             } else if (vehicle instanceof MambaEntity battery && battery.canAutoFire()) {
-                row.add(toggleButton(send, () -> autoLabel(battery.isAuto())));
-                labels.add(autoLabel(true));
-                labels.add(autoLabel(false));
-            }
-            if (vehicle == pilotedJet() || vehicle instanceof RadarVehicleEntity) {
-                labels.add(radarLabel(true));
-                labels.add(radarLabel(false));
-            }
-            if (wantsMap(vehicle)) {
-                Button map = mapButton();
-                row.add(map);
-                labels.add(map.getMessage());
-            }
-            if (vehicle == pilotedJet() || vehicle instanceof RadarVehicleEntity) {
-                String key = vehicle == pilotedJet() ? "gui.ultimaratio.radar.hud" : "gui.ultimaratio.radar.display";
-                row.add(Button.builder(displayLabel(key), b -> {
-                    if (vehicle == pilotedJet()) {
-                        thirdPerson = !thirdPerson;
-                    } else {
-                        groundDisplay = !groundDisplay;
-                    }
-                    b.setMessage(displayLabel(key));
-                }).build());
-                labels.add(CommonComponents.optionStatus(Component.translatable(key), true));
-                labels.add(CommonComponents.optionStatus(Component.translatable(key), false));
+                Runnable send = () -> ModClientNetwork.sendToServer(new FighterRadarToggleMessage(vehicle.getId()));
+                row.add(toggleButton(send, () -> autoLabel(battery.isAuto() ? battery.autoTargets() : -1)));
+                for (int mode = -1; mode <= MambaEntity.AUTO_MISSILES; mode++) {
+                    labels.add(autoLabel(mode));
+                }
+                // its label is long: under the inventory rather than beside it
+                below = true;
             }
         }
-        layout(screen, row, labels, screen.getMenu() instanceof AbstractVehicleContainerMenu menu
-                && (menu.getVehicle() instanceof RadarVehicleEntity || menu.getVehicle() instanceof MambaEntity));
+        layout(screen, row, labels, below);
     }
 
     /**
      * Buttons of one width (the widest label + margins, vanilla height) stacked 2 px apart in a column beside the
-     * screen: right of it (radar trucks and launchers: left, the trucks' picture is on the right), else the other side; under it when
-     * neither side has room.
+     * screen: left of it (the HUD picture is on the right), else right; under it when
+     * neither side has room, or when {@code below}.
      */
     private static void layout(AbstractContainerScreen<?> screen, List<Button> buttons,
-                               List<Component> labels, boolean left) {
+                               List<Component> labels, boolean below) {
         if (buttons.isEmpty()) {
             return;
         }
@@ -665,8 +971,8 @@ public final class FighterRadarClient {
         int gap = 2, height = 20;
         int rightX = ((ContainerScreenAccessor) screen).ultimaratio$leftPos() + ((ContainerScreenAccessor) screen).ultimaratio$imageWidth() + 4, leftX = ((ContainerScreenAccessor) screen).ultimaratio$leftPos() - 4 - width;
         boolean rightFits = rightX + width <= screen.width - 2, leftFits = leftX >= 2;
-        int x = left && leftFits || !rightFits ? leftX : rightX, y = ((ContainerScreenAccessor) screen).ultimaratio$topPos();
-        if (!rightFits && !leftFits) {
+        int x = leftFits || !rightFits ? leftX : rightX, y = ((ContainerScreenAccessor) screen).ultimaratio$topPos();
+        if (below || !rightFits && !leftFits) {
             // no side room: a compact column under the screen, centred
             x = ((ContainerScreenAccessor) screen).ultimaratio$leftPos() + (((ContainerScreenAccessor) screen).ultimaratio$imageWidth() - width) / 2;
             y = Math.min(((ContainerScreenAccessor) screen).ultimaratio$topPos() + ((ContainerScreenAccessor) screen).ultimaratio$imageHeight() + 4, screen.height - buttons.size() * (height + gap));
@@ -679,10 +985,42 @@ public final class FighterRadarClient {
         }
     }
 
+    /** The radar's switch, as heard by whoever flips it (on top of the motor and SBW's radar sounds). */
+    private static void switchClick() {
+        Minecraft.getInstance().getSoundManager().play(
+                net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(com.nokosse.ultimaratio.init.ModSounds.RADAR_SWITCH, 1F));
+    }
+
     private static Button toggleButton(Runnable send, Supplier<Component> label) {
         toggleLabel = label;
         toggle = Button.builder(label.get(), b -> send.run()).build();
         return toggle;
+    }
+
+    /** Lock the picked track, or (radar locked) turn again. */
+    private static Button lockButton(IntSupplier lock) {
+        lockOf = lock;
+        lockButton = Button.builder(lockLabel(false),
+                b -> ModClientNetwork.sendToServer(new RadarLockMessage(lock.getAsInt() >= 0 ? -1 : selected))).build();
+        return lockButton;
+    }
+
+    /** Shows or hides the radar's sky cone in the world (RadarSkyClient), with a tooltip saying what it is. */
+    private static Button skyButton(java.util.function.BooleanSupplier shown, Runnable toggle) {
+        Button button = Button.builder(skyLabel(shown.getAsBoolean()), b -> {
+            toggle.run();
+            b.setMessage(skyLabel(shown.getAsBoolean()));
+        }).build();
+        button.setTooltip(Tooltip.create(Component.translatable("gui.ultimaratio.radar.sky.tooltip")));
+        return button;
+    }
+
+    private static Component skyLabel(boolean shown) {
+        return CommonComponents.optionStatus(Component.translatable("gui.ultimaratio.radar.sky"), shown);
+    }
+
+    private static Component lockLabel(boolean locked) {
+        return Component.translatable(locked ? "gui.ultimaratio.radar.unlock" : "gui.ultimaratio.radar.lock");
     }
 
     private static Component radarLabel(boolean on) {
@@ -701,78 +1039,132 @@ public final class FighterRadarClient {
         return null;
     }
 
-    /** Radar trucks, GO12, and vehicles with an SBW "Radar" entry in their data (VSR700); never the fighters or launchers. */
-    private static boolean wantsMap(VehicleEntity vehicle) {
-        if (vehicle instanceof RadarCarrier carrier && carrier.ultimaratio$hasRadar() || vehicle instanceof MambaEntity) {
-            return false;
-        }
-        return vehicle instanceof RadarVehicleEntity || vehicle instanceof Go12Entity
-                || vehicle.computed().getRadar() != null && !vehicle.computed().getRadar().isEmpty();
+    /** Nothing, radar (radar jets only), RWR, nothing again. */
+    private static void nextScreen() {
+        screen = screen == SCREEN_NONE ? (pilotedJet() != null ? SCREEN_RADAR : SCREEN_RWR)
+                : screen == SCREEN_RADAR ? SCREEN_RWR : SCREEN_NONE;
     }
 
-    /** SBW ships the map disabled (server config): the button then stays grey and says so. */
-    private static Button mapButton() {
-        Button map = Button.builder(Component.translatable("gui.ultimaratio.gcs.map"), b -> openMap()).build();
-        if (!MapConfig.ENABLE_TACTICAL_MAP.get()) {
-            map.active = false;
-            map.setTooltip(Tooltip.create(Component.translatable("des.superbwarfare.tactical_terminal.disabled")));
-        }
-        return map;
+    /** The screen as this aircraft shows it: radar without a radar is nothing. */
+    private static int shownScreen() {
+        return screen == SCREEN_RADAR && pilotedJet() == null ? SCREEN_NONE : screen;
     }
 
-    private static Component displayLabel(String key) {
-        return CommonComponents.optionStatus(Component.translatable(key),
-                key.equals("gui.ultimaratio.radar.hud") ? thirdPerson : groundDisplay);
-    }
-
-    private static Component autoLabel(boolean on) {
-        return Component.translatable(on ? "gui.ultimaratio.auto.off" : "gui.ultimaratio.auto.on");
+    /** The battery's auto fire as it stands (-1: off, else MambaEntity.AUTO_*); a press steps to the next. */
+    private static Component autoLabel(int mode) {
+        return Component.translatable("gui.ultimaratio.auto." + switch (mode) {
+            case MambaEntity.AUTO_BOTH -> "both";
+            case MambaEntity.AUTO_AIRCRAFT -> "aircraft";
+            case MambaEntity.AUTO_MISSILES -> "missiles";
+            default -> "none";
+        });
     }
 
     private static void onScreenRender() {
         if (toggle != null && toggleLabel != null) {
             toggle.setMessage(toggleLabel.get());
         }
-    }
-
-    /** A radar block's picture, over the FuMO-25's own scope in the left of its screen. */
-    private static void onScreenRenderPost(Screen opened, GuiGraphics graphics) {
-        if (blockRadar != null && opened instanceof FuMO25Screen screen) {
-            graphics.blit(texture(), ((ContainerScreenAccessor) (Object) screen).ultimaratio$leftPos() + BLOCK_PICTURE_X, ((ContainerScreenAccessor) (Object) screen).ultimaratio$topPos() + BLOCK_PICTURE_Y,
-                    0, 0, BLOCK_PICTURE, BLOCK_PICTURE, BLOCK_PICTURE, BLOCK_PICTURE);
+        if (lockButton != null) {
+            boolean locked = lockOf.getAsInt() >= 0;
+            lockButton.setMessage(lockLabel(locked));
+            lockButton.active = locked || contacts.stream().anyMatch(c -> c.id() == selected);
         }
     }
 
-    private static boolean overBlockPicture(Screen screen, double x, double y) {
-        if (blockRadar == null || !(screen instanceof FuMO25Screen fumo)) {
-            return false;
+    /**
+     * Where a ground radar's picture sits in the open screen ({left, top, size}), else null: over the FuMO-25's own scope
+     * for a radar block, left of the inventory for a radar truck.
+     */
+    private static int[] pictureRect(Screen screen) {
+        if (!(screen instanceof AbstractContainerScreen<?> container)) {
+            return null;
         }
-        double left = ((ContainerScreenAccessor) (Object) fumo).ultimaratio$leftPos() + BLOCK_PICTURE_X, top = ((ContainerScreenAccessor) (Object) fumo).ultimaratio$topPos() + BLOCK_PICTURE_Y;
-        return x >= left && x < left + BLOCK_PICTURE && y >= top && y < top + BLOCK_PICTURE;
+        if (blockRadar != null && screen instanceof FuMO25Screen) {
+            return new int[]{((ContainerScreenAccessor) container).ultimaratio$leftPos() + BLOCK_PICTURE_X, ((ContainerScreenAccessor) container).ultimaratio$topPos() + BLOCK_PICTURE_Y, BLOCK_PICTURE};
+        }
+        if (container.getMenu() instanceof AbstractVehicleContainerMenu menu && menu.getVehicle() instanceof RadarVehicleEntity) {
+            int size = Math.min(((ContainerScreenAccessor) container).ultimaratio$imageHeight(), ((ContainerScreenAccessor) container).ultimaratio$leftPos() - 8);
+            return size < 64 ? null : new int[]{((ContainerScreenAccessor) container).ultimaratio$leftPos() - 4 - size, ((ContainerScreenAccessor) container).ultimaratio$topPos(), size};
+        }
+        return null;
     }
 
-    /** Wheel over a radar block's picture: up zooms in, down zooms out (from all of the range to an eighth of it). */
-    private static boolean onScreenScroll(Screen screen, double mouseX, double mouseY, double scrollDelta) {
-        if (overBlockPicture(screen, mouseX, mouseY)) {
-            blockZoom = Mth.clamp(blockZoom * (scrollDelta > 0 ? 0.8F : 1.25F), 0.125F, 1F);
+    private static boolean overPicture(int[] rect, double x, double y) {
+        return rect != null && x >= rect[0] && x < rect[0] + rect[2] && y >= rect[1] && y < rect[1] + rect[2];
+    }
+
+    private static void onScreenRenderPost(Screen opened, GuiGraphics graphics, int mouseX, int mouseY) {
+        int[] rect = pictureRect(opened);
+        if (rect == null) {
+            return;
+        }
+        graphics.blit(texture(), rect[0], rect[1], 0, 0, rect[2], rect[2], rect[2], rect[2]);
+        RadarVehicleEntity truck = screenTruck();
+        if (truck != null && !truck.isRadarDeployed() && overPicture(rect, mouseX, mouseY)) {
+            // radar truck switched off: what F does, since its buttons are gone
+            var key = RADAR_KEY.getTranslatedKeyMessage();
+            graphics.renderComponentTooltip(Minecraft.getInstance().font, List.of(
+                    Component.translatable("gui.ultimaratio.radar.help.hold", key),
+                    Component.translatable("gui.ultimaratio.radar.help.tap", key),
+                    Component.translatable("gui.ultimaratio.radar.help.zoom", key),
+                    Component.translatable("gui.ultimaratio.radar.help.click")), mouseX, mouseY);
+        }
+        // the picked track's name, in white over its square
+        if (lastView == null || selected < 0) {
+            return;
+        }
+        var minecraft = Minecraft.getInstance();
+        for (var c : contacts) {
+            if (c.id() != selected) {
+                continue;
+            }
+            float scale = (float) rect[2] / SIZE;
+            int x = rect[0] + Math.round(lastView.screenX(c.x(), c.z()) * scale);
+            int y = rect[1] + Math.round((lastView.screenY(c.x(), c.z()) - 0.8F * DOT) * scale) - minecraft.font.lineHeight - 1;
+            Entity e = minecraft.level.getEntity(c.id());
+            Component name = e != null ? e.getDisplayName() : Component.literal("?");
+            graphics.drawCenteredString(minecraft.font, name, x, Math.max(rect[1] + 1, y), 0xFFFFFFFF);
+        }
+    }
+
+    /** Wheel over a ground radar's picture: up zooms in, down zooms out (from all of the range to an eighth of it). */
+    private static boolean onScreenScroll(Screen opened, double mouseX, double mouseY, double scrollDelta) {
+        if (overPicture(pictureRect(opened), mouseX, mouseY)) {
+            float step = scrollDelta > 0 ? 0.8F : 1.25F;
+            if (blockRadar != null) {
+                blockZoom = Mth.clamp(blockZoom * step, 0.125F, 1F);
+            } else {
+                vehicleZoom = Mth.clamp(vehicleZoom * step, 0.125F, 1F);
+            }
             return false;
         }
         return true;
     }
 
-    /** A click on a radar block's picture opens SBW's tactical map. */
-    private static boolean onScreenClick(Screen screen, double mouseX, double mouseY) {
-        if (overBlockPicture(screen, mouseX, mouseY)) {
-            openMap();
+    /** A click on a ground radar's picture picks the enemy or neutral track under the mouse (elsewhere: none). */
+    private static boolean onScreenClick(Screen opened, double mouseX, double mouseY) {
+        int[] rect = pictureRect(opened);
+        if (!overPicture(rect, mouseX, mouseY)) {
+            return true;
+        }
+        if (lastView == null) {
             return false;
         }
-        return true;
-    }
-
-    private static void openMap() {
-        // closes the radar's or vehicle's menu on the server too, not just the screen
-        Minecraft.getInstance().player.closeContainer();
-        Minecraft.getInstance().setScreen(new TacticalMapScreen());
+        // into the picture's own pixels
+        float px = (float) (mouseX - rect[0]) * SIZE / rect[2], py = (float) (mouseY - rect[1]) * SIZE / rect[2];
+        float best = DOT * DOT;
+        selected = -1;
+        for (var c : contacts) {
+            if (c.kind() != FighterRadar.HOSTILE && c.kind() != FighterRadar.NEUTRAL) {
+                continue;
+            }
+            float dx = lastView.screenX(c.x(), c.z()) - px, dy = lastView.screenY(c.x(), c.z()) - py;
+            if (dx * dx + dy * dy < best) {
+                best = dx * dx + dy * dy;
+                selected = c.id();
+            }
+        }
+        return false;
     }
 
     /**
@@ -789,16 +1181,20 @@ public final class FighterRadarClient {
         if (jet != null && radarOn(jet)) {
             trackBoxes(graphics, partialTick);
         }
-        if (!(jet != null && thirdPerson && !options.getCameraType().isFirstPerson()
-                || jet == null && groundDisplay && minecraft.player.getVehicle() instanceof RadarVehicleEntity)) {
-            return;
-        }
+        // aircraft: in first person the Rafale and F-35A show it on their cockpit display instead
+        VehicleEntity aircraft = RwrClient.aircraft();
+        boolean airPicture = aircraft != null && shownScreen() != SCREEN_NONE
+                && (!options.getCameraType().isFirstPerson() || !(aircraft instanceof RafaleEntity));
         int width = graphics.guiWidth(), height = graphics.guiHeight();
         int size = Math.round(height * 0.335F);
+        int left = width - size - Math.round(height * 0.025F), top = Math.round(height * 0.325F);
+        if (!(airPicture
+                || aircraft == null && groundDisplay && minecraft.player.getVehicle() instanceof RadarVehicleEntity)) {
+            return;
+        }
         RenderSystem.enableBlend();
         graphics.setColor(1F, 1F, 1F, 0.75F);
-        graphics.blit(texture(), width - size - Math.round(height * 0.025F), Math.round(height * 0.325F), 0, 0,
-                size, size, size, size);
+        graphics.blit(texture(), left, top, 0, 0, size, size, size, size);
         graphics.setColor(1F, 1F, 1F, 1F);
     }
 

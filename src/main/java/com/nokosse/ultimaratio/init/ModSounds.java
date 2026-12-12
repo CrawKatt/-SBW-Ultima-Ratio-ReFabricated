@@ -24,6 +24,7 @@ public class ModSounds {
 
     public static final SoundEvent SAMPT_FOLD = register("sampt_fold");
 
+
     public static final SoundEvent RAFALE_ENGINE = register("rafale_engine");
 
     public static final SoundEvent RAFALE_ENGINE_START = register("rafale_engine_start");
@@ -64,11 +65,23 @@ public class ModSounds {
 
     public static final SoundEvent CAESAR_FOLD = register("caesar_fold");
 
+    /** OPEX aircraft_gui alarm, looped while a radar's screen shows an enemy or neutral missile. */
+    public static final SoundEvent RADAR_MISSILE = register("radar_missile");
+
+    /** OPEX aircraft_gui chime: a radar's screen picks up a new enemy aircraft. */
+    public static final SoundEvent RADAR_CONTACT = register("radar_contact");
+
+    /** OPEX aircraft_gui button click: the radar's on/off switch, for whoever presses it. */
+    public static final SoundEvent RADAR_SWITCH = register("radar_switch");
+
     public static final SoundEvent RADAR_MOTOR_START = register("radar_motor_start");
 
     public static final SoundEvent RADAR_MOTOR_LOOP = register("radar_motor_loop");
 
     public static final SoundEvent RADAR_MOTOR_STOP = register("radar_motor_stop");
+
+    /** RWR beep, once a second while a radar that is not a friend sees the aircraft (RwrClient). */
+    public static final SoundEvent RWR_APPEAR_ON_RADAR = register("rwr_appear_on_radar");
 
     private static SoundEvent register(String name) {
         ResourceLocation id = new ResourceLocation(UltimaRatio.MODID, name);

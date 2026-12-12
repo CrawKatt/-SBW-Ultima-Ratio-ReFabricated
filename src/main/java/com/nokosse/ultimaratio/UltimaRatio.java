@@ -1,6 +1,7 @@
 package com.nokosse.ultimaratio;
 
 import com.mojang.logging.LogUtils;
+import com.nokosse.ultimaratio.entity.Rwr;
 import com.nokosse.ultimaratio.event.HoldEvents;
 import com.nokosse.ultimaratio.event.RemotePilotInteractEvents;
 import com.nokosse.ultimaratio.event.VsrRemote;
@@ -35,5 +36,6 @@ public class UltimaRatio implements ModInitializer {
         RemotePilotInteractEvents.register();
         VsrRemote.register();
         HoldEvents.register();
+        Rwr.register();
     }
 }

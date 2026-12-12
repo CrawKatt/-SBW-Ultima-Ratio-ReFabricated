@@ -67,6 +67,7 @@ public class ModEntities {
     public static final EntityType<LeclercAzurEntity> LECLERC_AZUR = vehicle("leclerc_azur", LeclercAzurEntity::new, 5.6F, 3.5F);
     public static final EntityType<RafaleEntity> RAFALE_C = vehicle("rafale_c", RafaleEntity::new, 3.375F, 2.625F);
     public static final EntityType<F35Entity> F35A = vehicle("f35a", F35Entity::new, 3.5F, 2.8F);
+    public static final EntityType<RafaleEntity> EUROFIGHTER = vehicle("eurofighter", RafaleEntity::new, 3.5F, 2.8F);
     // same box as SBW's AC-130H
     public static final EntityType<A400mEntity> A400M = vehicle("a400m", A400mEntity::new, 12.5F, 7.5F);
     public static final EntityType<As350Entity> AS350 = vehicle("as350", As350Entity::new, 2.1F, 3.1F);
@@ -93,12 +94,14 @@ public class ModEntities {
     public static final EntityType<com.nokosse.ultimaratio.entity.VehicleChuteEntity> VEHICLE_CHUTE =
             projectile("vehicle_chute", com.nokosse.ultimaratio.entity.VehicleChuteEntity::new, 0.5F);
     public static final EntityType<ScalpEgEntity> SCALP_EG = projectile("scalp_eg", ScalpEgEntity::new, 1.0F);
+    public static final EntityType<com.nokosse.ultimaratio.entity.projectile.Agm88Entity> AGM_88 =
+            projectile("agm_88", com.nokosse.ultimaratio.entity.projectile.Agm88Entity::new, 0.5F);
 
     /** Every vehicle, in the order of the creative tab (by role: artillery and air defence, land, air, drones, sea). */
     public static final List<EntityType<?>> VEHICLES = List.of(
             CAESAR, MAMBA, VL_MICA, HADES, MAMBA_RADAR, SAMP_T_NG, THUNDART, RENAULT_KERAX, RENAULT_LOGAN, LOGAN_SWARM,
             VBMR, VBMR_MEPAC, VAB_P, SERVAL, SERVAL_DSA, SERVAL_LAD, LECLERC_XLR, LECLERC_AZUR,
-            RAFALE_C, F35A, A400M, TIGRE, AS350, VSR700, MQ9_REAPER, TRIOMPHANT
+            RAFALE_C, F35A, EUROFIGHTER, A400M, TIGRE, AS350, VSR700, MQ9_REAPER, TRIOMPHANT
     );
 
     private static <T extends Entity> EntityType<T> vehicle(String name, EntityType.EntityFactory<T> factory,

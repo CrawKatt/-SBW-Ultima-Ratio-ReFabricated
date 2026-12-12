@@ -6,6 +6,7 @@ import com.nokosse.ultimaratio.network.ModNetwork;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,6 +31,17 @@ public final class RadarTracks {
         if (e != null) {
             this.contacts.put(id, new FighterRadar.Contact(id, kind, (float) e.getX(), (float) e.getY(), (float) e.getZ(), now));
         }
+    }
+
+    /** SBW yaw (RadarScanner: 0 north, clockwise) from {@code from} to {@code to}: where a locked radar points. */
+    public static double scanYaw(Vec3 from, Vec3 to) {
+        return Math.toDegrees(Math.atan2(to.x - from.x, -(to.z - from.z)));
+    }
+
+    /** The target a ground radar locks: alive, and within {@code range} of {@code center}; else null. */
+    public static Entity lockable(ServerLevel level, int id, Vec3 center, double range) {
+        Entity e = id < 0 ? null : level.getEntity(id);
+        return e != null && e.isAlive() && e.position().distanceToSqr(center) <= range * range ? e : null;
     }
 
     public void clear() {

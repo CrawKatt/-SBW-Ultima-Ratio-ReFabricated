@@ -33,6 +33,8 @@ import java.util.Map;
  */
 public final class FighterRadar {
     public static final double RANGE = 2000;
+    /** Switch-on to transmitting: 10 s of warm-up and self test. */
+    public static final int WARMUP = 200;
     /** Half angle of the swept cone, and half width of the beam, in degrees. */
     public static final float CONE = 30F, BEAM = 4F;
     /** Degrees the beam travels per tick: one way across the cone in 0.5 s. */
@@ -58,11 +60,11 @@ public final class FighterRadar {
     }
 
     /**
-     * Who carries it: the Rafale and F-35A, and (config) every modern jet of SBW and other mods. UR's other aircraft
-     * (A400M, MQ-9) do not.
+     * Who carries it: the Rafale, F-35A and A400M (its weather and ground-mapping radar), and (config) every modern jet
+     * of SBW and other mods. The MQ-9 does not.
      */
     public static boolean fitted(VehicleEntity vehicle) {
-        if (vehicle instanceof RafaleEntity) {
+        if (vehicle instanceof RafaleEntity || vehicle instanceof A400mEntity) {
             return true;
         }
         var type = BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType());

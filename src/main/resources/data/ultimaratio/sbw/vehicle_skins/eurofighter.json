@@ -1,0 +1,22 @@
+{
+  "Skins": [
+    {
+      "Id": "vanilla",
+      "Name": "Luftwaffe",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/eurofighter.png",
+      "Priority": 1
+    },
+    {
+      "Id": "raf",
+      "Name": "Royal Air Force",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/eurofighter_raf.png",
+      "Priority": 2
+    },
+    {
+      "Id": "aeronautica_militare",
+      "Name": "Aeronautica Militare",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/eurofighter_aeronautica_militare.png",
+      "Priority": 3
+    }
+  ]
+}

@@ -43,6 +43,12 @@ public class VlMicaEntity extends MambaEntity {
         return ModSounds.VL_MICA_FOLD;
     }
 
+    /** Engages aircraft only, never missiles. */
+    @Override
+    protected boolean hasTargetFilter() {
+        return false;
+    }
+
     @Override
     public double autoRange() {
         return 500.0;

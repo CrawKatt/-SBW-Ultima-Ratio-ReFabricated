@@ -4,6 +4,7 @@ import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.client.renderer.Aster30MissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.MeteorRenderer;
 import com.nokosse.ultimaratio.client.renderer.MicaRenderer;
+import com.nokosse.ultimaratio.client.renderer.Agm88Renderer;
 import com.nokosse.ultimaratio.client.renderer.ScalpEgRenderer;
 import com.nokosse.ultimaratio.client.renderer.CaesarRenderer;
 import com.nokosse.ultimaratio.client.renderer.Gf300BlockEntityRenderer;
@@ -18,6 +19,7 @@ import com.nokosse.ultimaratio.client.renderer.LeclercAzurRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercXlrRenderer;
 import com.nokosse.ultimaratio.client.renderer.MambaRenderer;
 import com.nokosse.ultimaratio.client.renderer.Mq9ReaperRenderer;
+import com.nokosse.ultimaratio.client.renderer.EurofighterRenderer;
 import com.nokosse.ultimaratio.client.renderer.F35Renderer;
 import com.nokosse.ultimaratio.client.renderer.RafaleRenderer;
 import com.nokosse.ultimaratio.client.renderer.A400mRenderer;
@@ -77,6 +79,7 @@ public class ModEntityRenderers {
         EntityRendererRegistry.register(ModEntities.LECLERC_AZUR, LeclercAzurRenderer::new);
         EntityRendererRegistry.register(ModEntities.RAFALE_C, RafaleRenderer::new);
         EntityRendererRegistry.register(ModEntities.F35A, F35Renderer::new);
+        EntityRendererRegistry.register(ModEntities.EUROFIGHTER, EurofighterRenderer::new);
         EntityRendererRegistry.register(ModEntities.A400M, A400mRenderer::new);
         EntityRendererRegistry.register(ModEntities.AIRDROP_CRATE, com.nokosse.ultimaratio.client.renderer.AirdropCrateRenderer::new);
         EntityRendererRegistry.register(ModEntities.VEHICLE_CHUTE, com.nokosse.ultimaratio.client.renderer.VehicleChuteRenderer::new);
@@ -91,6 +94,7 @@ public class ModEntityRenderers {
         EntityRendererRegistry.register(ModEntities.MICA, MicaRenderer::new);
         EntityRendererRegistry.register(ModEntities.METEOR, MeteorRenderer::new);
         EntityRendererRegistry.register(ModEntities.SCALP_EG, ScalpEgRenderer::new);
+        EntityRendererRegistry.register(ModEntities.AGM_88, Agm88Renderer::new);
         EntityRendererRegistry.register(ModEntities.THUNDART_ROCKET, ThundartRocketRenderer::new);
         EntityRendererRegistry.register(ModEntities.HADES_MISSILE, HadesMissileRenderer::new);
         EntityRendererRegistry.register(ModEntities.M51_MISSILE, HadesMissileRenderer::new); // same assets as the HADES for now
