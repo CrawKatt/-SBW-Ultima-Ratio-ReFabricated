@@ -48,6 +48,11 @@
   "weapon.ultimaratio.mortar_81": "Mortier de 81 mm",
 
   "entity.ultimaratio.vab_p": "VAB P",
+  "entity.ultimaratio.vab_san": "VAB-SAN",
+  "info.ultimaratio.vab_san": "Le VAB-SAN est la version sanitaire du VAB : un conducteur, un tireur en tourelle et deux places à l'arrière. Dès qu'un passager blessé s'assoit à l'arrière, un medikit du coffre est utilisé pour le soigner.",
+  "gui.ultimaratio.vab_san.info.title": "Véhicule sanitaire",
+  "gui.ultimaratio.vab_san.info.1": "Gardez un medikit dans ce coffre.",
+  "gui.ultimaratio.vab_san.info.2": "Chaque blessé assis à l'arrière (places 3 et 4) utilise un medikit pour être soigné.",
   "info.ultimaratio.vab_p": "Le VAB P est le vÃ©hicule de l'avant blindÃ© 4x4 franÃ§ais : un conducteur, un tireur en tourelle et quatre fantassins Ã  l'arriÃ¨re. La tourelle de toit porte une mitrailleuse de 7,62 mm.",
 
   "entity.ultimaratio.serval": "VBMR-L Serval",

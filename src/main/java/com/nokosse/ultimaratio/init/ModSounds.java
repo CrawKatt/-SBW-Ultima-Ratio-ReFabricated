@@ -11,6 +11,12 @@ public class ModSounds {
     public static final DeferredRegister<SoundEvent> REGISTRY =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, UltimaRatio.MODID);
 
+    /** Half-Life 2 health pickup, played when the VAB-SAN heals a rear passenger. */
+    public static final RegistryObject<SoundEvent> VAB_SAN_HEAL = REGISTRY.register(
+            "vab_san_heal",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "vab_san_heal"))
+    );
+
     public static final RegistryObject<SoundEvent> MORTAR_FIRE = REGISTRY.register(
             "mortar_fire",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "mortar_fire"))

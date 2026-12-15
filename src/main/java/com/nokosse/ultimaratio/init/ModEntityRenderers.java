@@ -68,6 +68,7 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.LOGAN_SWARM.get(), LoganSwarmRenderer::new);
         event.registerEntityRenderer(ModEntities.VBMR.get(), VbmrRenderer::new);
         event.registerEntityRenderer(ModEntities.VAB_P.get(), VabPRenderer::new);
+        event.registerEntityRenderer(ModEntities.VAB_SAN.get(), VabPRenderer::new);
         event.registerEntityRenderer(ModEntities.SERVAL.get(), VbmrRenderer::new);
         event.registerEntityRenderer(ModEntities.SERVAL_DSA.get(), VbmrRenderer::new);
         event.registerEntityRenderer(ModEntities.SERVAL_LAD.get(), VbmrRenderer::new);

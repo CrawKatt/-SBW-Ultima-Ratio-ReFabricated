@@ -1,0 +1,9 @@
+{
+  "Animation": "ultimaratio:animations/bedrock/vehicle/vab_san.animation.json",
+  "Models": [
+    {
+      "Model": "ultimaratio:models/bedrock/vehicle/vab_san.geo.json",
+      "Texture": "ultimaratio:textures/bedrock/vehicle/vab_san.png"
+    }
+  ]
+}

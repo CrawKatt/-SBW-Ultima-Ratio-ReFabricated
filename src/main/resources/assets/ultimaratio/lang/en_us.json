@@ -48,6 +48,11 @@
   "weapon.ultimaratio.mortar_81": "81 mm mortar",
 
   "entity.ultimaratio.vab_p": "VAB P",
+  "entity.ultimaratio.vab_san": "VAB-SAN",
+  "info.ultimaratio.vab_san": "The VAB-SAN is the medical version of the VAB: a driver, a turret gunner and two seats in the rear. Each time a wounded passenger sits in the rear, a medical kit from the trunk is used to heal them.",
+  "gui.ultimaratio.vab_san.info.title": "Medical vehicle",
+  "gui.ultimaratio.vab_san.info.1": "Keep a medical kit in this trunk.",
+  "gui.ultimaratio.vab_san.info.2": "Each wounded passenger in the rear seats (3 and 4) uses one kit to be healed.",
   "info.ultimaratio.vab_p": "The VAB P is the French 4x4 armoured personnel carrier: a driver, a turret gunner and four infantrymen in the rear. The roof turret carries a 7.62 mm machine gun.",
 
   "entity.ultimaratio.serval": "VBMR-L Serval",
