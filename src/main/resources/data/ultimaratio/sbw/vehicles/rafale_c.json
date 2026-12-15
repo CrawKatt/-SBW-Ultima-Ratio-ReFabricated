@@ -325,7 +325,7 @@
           }
         }
       ],
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/meteor.png",
       "DefaultZoom": 1.5,
       "DefaultFireMode": "Semi",
       "AvailableFireModes": "Semi",
@@ -593,7 +593,7 @@
           }
         }
       ],
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/agm_65.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/scalp_eg.png",
       "DefaultZoom": 1.25,
       "UseNacelleCamera": true,
       "DefaultFireMode": "Semi",

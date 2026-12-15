@@ -117,7 +117,7 @@
   ],
   "Weapons": {
     "Main": {
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/thundart_rocket.png",
       "DefaultFireMode": "Semi",
       "AvailableFireModes": [
         "Semi",

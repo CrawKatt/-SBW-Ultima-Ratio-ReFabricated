@@ -331,7 +331,7 @@
     },
     "MICA": {
       "AmmoType": "superbwarfare:medium_anti_air_missile",
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/mica.png",
       "DefaultZoom": 1.5,
       "DefaultFireMode": "Semi",
       "AvailableFireModes": "Semi",
