@@ -103,7 +103,7 @@ public final class FighterRadarClient {
     private static List<FighterRadar.Contact> contacts = List.of();
     /** The picture is drawn by the GPU into this, at most 30 times a second. */
     private static RenderTarget target;
-    private static final ResourceLocation[] OVERLAYS = new ResourceLocation[4];
+    private static final ResourceLocation[] OVERLAYS = new ResourceLocation[8];
     private static ResourceLocation[] dots;
     private static long drawnAt;
 
@@ -236,7 +236,7 @@ public final class FighterRadarClient {
             float boot = warmStart < 0 ? -1F
                     : Mth.clamp((jet.level().getGameTime() - warmStart + partialTick) / FighterRadar.WARMUP, 0F, 1F);
             return new Scope(jet.getPosition(partialTick), heading, FighterRadar.RANGE * vehicleZoom, true, radarOn(jet),
-                    heading + FighterRadar.beamOffset(jet.level().getGameTime() + partialTick), FighterRadar.BEAM, heading, true,
+                    heading + FighterRadar.beamOffset(jet, jet.level().getGameTime() + partialTick), FighterRadar.beamHalf(jet), heading, true,
                     boot, FighterRadar.WARMUP, -1);
         }
         RadarVehicleEntity truck = screenTruck();
@@ -508,7 +508,8 @@ public final class FighterRadarClient {
         View view = new View(at.x, at.z, Mth.sin(yaw), Mth.cos(yaw), ox, oy, blocksPerPixel);
         lastView = view;
         drawMap(view, scope.range());
-        textured(overlay(scope.fighter(), scope.on()), 0, 0, SIZE, SIZE);
+        VehicleEntity piloted = scope.fighter() ? pilotedJet() : null;
+        textured(overlay(scope.fighter(), scope.on(), piloted == null ? FighterRadar.CONE : FighterRadar.cone(piloted)), 0, 0, SIZE, SIZE);
 
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -778,8 +779,8 @@ public final class FighterRadarClient {
      * The fixed shading, drawn once per kind and state: a range ring every quarter; fighter with the radar on, its cone too
      * (darker outside, its two edges, rings only inside it); ground radar on, darker outside the range.
      */
-    private static ResourceLocation overlay(boolean fighter, boolean on) {
-        int state = (fighter ? 2 : 0) + (on ? 1 : 0);
+    private static ResourceLocation overlay(boolean fighter, boolean on, float cone) {
+        int state = (fighter ? 2 : 0) + (on ? 1 : 0) + (cone > FighterRadar.CONE ? 4 : 0);
         if (OVERLAYS[state] != null) {
             return OVERLAYS[state];
         }
@@ -790,11 +791,11 @@ public final class FighterRadarClient {
             float right = i % SIZE - ox, ahead = oy - i / SIZE;
             float range = Mth.sqrt(right * right + ahead * ahead);
             float angle = (float) (Mth.atan2(right, ahead) * Mth.RAD_TO_DEG);
-            boolean inAngle = !fighter || !on || Math.abs(angle) <= FighterRadar.CONE;
+            boolean inAngle = !fighter || !on || Math.abs(angle) <= cone;
             float light = !on || inAngle && range <= radius ? 0.75F : 0.3F;
             boolean line = inAngle && range > width && range <= radius + width && range % (radius / 4) < width
                     || fighter && on && range <= radius
-                    && Math.abs(Math.abs(angle) - FighterRadar.CONE) * Mth.DEG_TO_RAD * range < width / 2;
+                    && Math.abs(Math.abs(angle) - cone) * Mth.DEG_TO_RAD * range < width / 2;
             float alpha = line ? 1 - 0.4F * light : 1 - light;
             float green = line ? 0.6F / alpha : 0F;
             // NativeImage is ABGR

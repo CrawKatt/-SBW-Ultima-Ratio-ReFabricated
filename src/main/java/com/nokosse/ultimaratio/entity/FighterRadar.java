@@ -39,6 +39,9 @@ public final class FighterRadar {
     public static final int WARMUP = 200;
     /** Half angle of the swept cone, and half width of the beam, in degrees. */
     public static final float CONE = 30F, BEAM = 4F;
+    /** AESA (Rafale, F-35A, Eurofighter): no moving antenna, the whole cone is scanned every tick; 30 deg is where its edges reach the corners of the square scope (asin(half width / radius)). */
+    public static final float AESA_CONE = 30F;
+    private static final int AESA_TTL = 10;
     /** Degrees the beam travels per tick: one way across the cone in 0.5 s. */
     private static final float SWEEP_SPEED = 6F;
     /** A contact lives until the beam has had the time to come back (a full left-right-left cycle). */
@@ -61,6 +64,23 @@ public final class FighterRadar {
     public static float beamOffset(double time) {
         float phase = (float) ((time * SWEEP_SPEED) % (4 * CONE));
         return Math.abs(phase - 2 * CONE) - CONE;
+    }
+
+    public static boolean aesa(VehicleEntity jet) {
+        return jet instanceof RafaleEntity;
+    }
+
+    public static float cone(VehicleEntity jet) {
+        return aesa(jet) ? AESA_CONE : CONE;
+    }
+
+    /** Centre and half width of what the radar scans right now, off the nose (degrees). */
+    public static float beamOffset(VehicleEntity jet, double time) {
+        return aesa(jet) ? 0F : beamOffset(time);
+    }
+
+    public static float beamHalf(VehicleEntity jet) {
+        return aesa(jet) ? AESA_CONE : BEAM;
     }
 
     public void clear() {
@@ -106,19 +126,21 @@ public final class FighterRadar {
     }
 
     private void sweep(ServerLevel level, VehicleEntity jet, ServerPlayer pilot, long now) {
-        float heading = jet.getYRot() + beamOffset(now);
+        float heading = jet.getYRot() + beamOffset(jet, now);
+        float half = beamHalf(jet);
+        float cone = cone(jet);
         // RadarScanner's yaw 0 is north, Minecraft's is south
-        var config = new RadarScanner.RadarConfig(pilot, jet.position(), RANGE, 2 * BEAM, heading + 180F, 0,
+        var config = new RadarScanner.RadarConfig(pilot, jet.position(), RANGE, 2 * half, heading + 180F, 0,
                 RadarScanner.SearchType.VEHICLES, null, null, true, false, "vehicle_" + jet.getId(), true);
         RadarScanner.INSTANCE.sendRadarConfig(config, level);
 
         var result = RadarScanner.INSTANCE.scan(level, config);
         Vec3 nose = jet.getViewVector(1F);
         for (int id : result.getHostileIds()) {
-            paint(level, jet, nose, id, HOSTILE, now);
+            paint(level, jet, nose, cone, id, HOSTILE, now);
         }
         for (int id : result.getNeutralIds()) {
-            paint(level, jet, nose, id, NEUTRAL, now);
+            paint(level, jet, nose, cone, id, NEUTRAL, now);
         }
         // SBW radars only report enemies and neutrals; the jet's IFF shows friends too
         for (var entry : ServerSyncedEntityHandler.getEntries(level.dimension().location())) {
@@ -126,12 +148,12 @@ public final class FighterRadar {
             if (e instanceof VehicleEntity v && v != jet && !v.isWreck() && SeekTool.IS_FRIENDLY.test(pilot, v)
                     && entry.getPos().distanceToSqr(jet.position()) <= RANGE * RANGE
                     && Math.abs(Mth.wrapDegrees((float) (Mth.atan2(v.getZ() - jet.getZ(), v.getX() - jet.getX())
-                    * Mth.RAD_TO_DEG) - 90F - heading)) <= BEAM) {
-                paint(level, jet, nose, v.getId(), FRIENDLY, now);
+                    * Mth.RAD_TO_DEG) - 90F - heading)) <= half) {
+                paint(level, jet, nose, cone, v.getId(), FRIENDLY, now);
             }
         }
 
-        this.contacts.values().removeIf(c -> now - c.seen() > TTL || now < c.seen() || level.getEntity(c.id()) == null);
+        this.contacts.values().removeIf(c -> now - c.seen() > (aesa(jet) ? AESA_TTL : TTL) || now < c.seen() || level.getEntity(c.id()) == null);
     }
 
     /** Own missiles and bombs show wherever they are (datalink), each bomb with the point where it will land. */
@@ -153,10 +175,10 @@ public final class FighterRadar {
      * The beam is flat in SBW's scan; the cone also limits how far above or below the nose a target can be. Air to air
      * only: what is on the ground or the water is lost in the clutter.
      */
-    private void paint(ServerLevel level, VehicleEntity jet, Vec3 nose, int id, byte kind, long now) {
+    private void paint(ServerLevel level, VehicleEntity jet, Vec3 nose, float cone, int id, byte kind, long now) {
         Entity e = level.getEntity(id);
         if ((e instanceof VehicleEntity || e instanceof MissileProjectile) && RealisticRadar.airborne(e)
-                && e.position().subtract(jet.position()).normalize().dot(nose) >= Mth.cos(CONE * Mth.DEG_TO_RAD)) {
+                && e.position().subtract(jet.position()).normalize().dot(nose) >= Mth.cos(cone * Mth.DEG_TO_RAD)) {
             this.contacts.put(id, Contact.of(e, kind, now));
         }
     }
