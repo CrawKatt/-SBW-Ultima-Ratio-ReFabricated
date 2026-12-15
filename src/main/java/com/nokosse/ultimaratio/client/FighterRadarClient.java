@@ -11,6 +11,7 @@ import com.nokosse.ultimaratio.network.RadarBlockToggleMessage;
 import com.nokosse.ultimaratio.network.RadarLockMessage;
 import com.nokosse.ultimaratio.entity.RadarTracks;
 import java.util.function.IntSupplier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -583,7 +584,7 @@ public final class FighterRadarClient {
                 ? ClientEventHandler.lockingEntityVehicle
                 : ClientEventHandler.seekingEntityVehicle;
         for (var c : contacts) {
-            if (c.kind() <= FighterRadar.FRIENDLY) {
+            if (c.kind() >= 0 && c.kind() <= FighterRadar.FRIENDLY) {
                 float x = view.screenX(c.x(), c.z()) - DOT / 2F, y = view.screenY(c.x(), c.z()) - DOT / 2F;
                 boolean held = locked != null && locked.getId() == c.id() || c.id() == scope.lock();
                 textured(dot(c.kind() + (held ? DOTS.length : 0)), x, y, DOT, DOT);
@@ -1113,7 +1114,9 @@ public final class FighterRadarClient {
             int x = rect[0] + Math.round(lastView.screenX(c.x(), c.z()) * scale);
             int y = rect[1] + Math.round((lastView.screenY(c.x(), c.z()) - 0.8F * DOT) * scale) - minecraft.font.lineHeight - 1;
             Entity e = minecraft.level.getEntity(c.id());
-            Component name = e != null ? e.getDisplayName() : Component.literal("?");
+            // the vehicle (or missile) by its type: never the pilot's name; unloaded, the type the server sent
+            Component name = e != null ? e.getRootVehicle().getType().getDescription()
+                    : c.type() >= 0 ? BuiltInRegistries.ENTITY_TYPE.byId(c.type()).getDescription() : Component.literal("?");
             graphics.drawCenteredString(minecraft.font, name, x, Math.max(rect[1] + 1, y), 0xFFFFFFFF);
         }
     }

@@ -14,7 +14,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "1";
+    /** Bump whenever a message's format changes: a client and server out of step then refuse to connect instead of misreading. */
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(UltimaRatio.MODID, "main"),
             () -> PROTOCOL,

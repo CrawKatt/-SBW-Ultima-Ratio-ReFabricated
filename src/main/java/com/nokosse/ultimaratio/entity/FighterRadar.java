@@ -14,6 +14,7 @@ import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.UltimaRatioConfig;
 import com.nokosse.ultimaratio.network.FighterRadarContactsMessage;
 import com.nokosse.ultimaratio.network.ModNetwork;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -46,7 +47,13 @@ public final class FighterRadar {
     /** The pilot's own weapons in flight; IMPACT follows its BOMB in the list and has its id. */
     public static final byte MISSILE = 3, BOMB = 4, IMPACT = 5;
 
-    public record Contact(int id, byte kind, float x, float y, float z, long seen) {}
+    /** {@code type}: registry id of what carries the track (its vehicle, not the pilot), so the scope can name it unloaded. */
+    public record Contact(int id, byte kind, float x, float y, float z, long seen, int type) {
+        public static Contact of(Entity e, byte kind, long now) {
+            return new Contact(e.getId(), kind, (float) e.getX(), (float) e.getY(), (float) e.getZ(), now,
+                    BuiltInRegistries.ENTITY_TYPE.getId(e.getRootVehicle().getType()));
+        }
+    }
 
     private final Map<Integer, Contact> contacts = new HashMap<>();
 
@@ -131,13 +138,13 @@ public final class FighterRadar {
     private static void addOwnWeapons(ServerLevel level, ServerPlayer pilot, List<Contact> out, long now) {
         for (var p : level.getEntities(EntityTypeTest.forClass(FastThrowableProjectile.class), p -> p.getOwner() == pilot)) {
             if (p instanceof MissileProjectile) {
-                out.add(new Contact(p.getId(), MISSILE, (float) p.getX(), (float) p.getY(), (float) p.getZ(), now));
+                out.add(Contact.of(p, MISSILE, now));
             } else if (p instanceof AerialBombEntity) {
                 Vec3 motion = p.getDeltaMovement();
                 Vec3 hit = ProjectileCalculator.calculatePreciseImpactPoint(level, p.position(), motion, motion.length(),
                         -p.getCustomGravity());
-                out.add(new Contact(p.getId(), BOMB, (float) p.getX(), (float) p.getY(), (float) p.getZ(), now));
-                out.add(new Contact(p.getId(), IMPACT, (float) hit.x, (float) hit.y, (float) hit.z, now));
+                out.add(Contact.of(p, BOMB, now));
+                out.add(new Contact(p.getId(), IMPACT, (float) hit.x, (float) hit.y, (float) hit.z, now, -1));
             }
         }
     }
@@ -150,7 +157,7 @@ public final class FighterRadar {
         Entity e = level.getEntity(id);
         if ((e instanceof VehicleEntity || e instanceof MissileProjectile) && RealisticRadar.airborne(e)
                 && e.position().subtract(jet.position()).normalize().dot(nose) >= Mth.cos(CONE * Mth.DEG_TO_RAD)) {
-            this.contacts.put(id, new Contact(id, kind, (float) e.getX(), (float) e.getY(), (float) e.getZ(), now));
+            this.contacts.put(id, Contact.of(e, kind, now));
         }
     }
 

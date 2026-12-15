@@ -66,6 +66,8 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
     private int tick;
     /** Entity id the antenna is locked on (it stops turning and follows it), -1: none. Synced, not saved: ids change on reload. */
     private int lockTarget = -1;
+    /** Where the locked target is, synced 4 times a second: the antenna follows it past the client's render distance. */
+    private Vec3 lockPos = Vec3.ZERO;
     /** Server: open sky above the antenna (RadarSky), checked once a second. */
     private boolean sky = true;
     private @Nullable UUID ownerUUID;
@@ -176,6 +178,9 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         if (e == null) {
             this.lockTarget = -1;
             this.sync();
+        } else if (level.getGameTime() % 5 == 0) {
+            this.lockPos = e.position();
+            this.sync();
         }
         return e;
     }
@@ -202,12 +207,15 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         float speed = be.degreesPerTick(), step = 0F;
         if (state.getValue(Gf300Block.POWERED)) {
             step = speed;
-            Entity target = be.lockTarget < 0 ? null : level.getEntity(be.lockTarget);
+            Entity loaded = be.lockTarget < 0 ? null : level.getEntity(be.lockTarget);
+            // beyond render distance the client has no entity: the server's synced position
+            Vec3 target = be.lockTarget < 0 ? null : loaded != null ? loaded.position() : be.lockPos;
             if (target != null) {
-                Vec3 to = target.position().subtract(be.scanCenter());
+                Vec3 to = target.subtract(be.scanCenter());
                 float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
                 float want = Mth.wrapDegrees(yaw - state.getValue(Gf300Block.FACING).toYRot());
-                step = Mth.clamp(Mth.wrapDegrees(want - be.antennaDeg), -speed, speed);
+                // eased, not snapped: the target's position comes 4 times a second
+                step = Mth.clamp(com.nokosse.ultimaratio.entity.RadarVehicleEntity.LOCK_EASE * Mth.wrapDegrees(want - be.antennaDeg), -speed, speed);
             }
         }
         be.antennaDeg = Mth.wrapDegrees(be.antennaDeg + step);
@@ -371,6 +379,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         if (tag.hasUUID("OwnerUUID")) this.ownerUUID = tag.getUUID("OwnerUUID");
         // only in the update tag: from disk, no lock
         this.lockTarget = tag.contains("UrLock") ? tag.getInt("UrLock") : -1;
+        this.lockPos = new Vec3(tag.getDouble("UrLockX"), tag.getDouble("UrLockY"), tag.getDouble("UrLockZ"));
     }
 
     @Override
@@ -389,6 +398,9 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag);
         tag.putInt("UrLock", this.lockTarget);
+        tag.putDouble("UrLockX", this.lockPos.x);
+        tag.putDouble("UrLockY", this.lockPos.y);
+        tag.putDouble("UrLockZ", this.lockPos.z);
         return tag;
     }
 

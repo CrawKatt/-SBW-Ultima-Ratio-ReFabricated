@@ -640,7 +640,7 @@
     "ExplosionRadius": 16,
     "CrashPassengers": true
   },
-  "VehicleIcon": "ultimaratio:textures/vehicle_icon/rafale_c_icon.png",
+  "VehicleIcon": "ultimaratio:textures/vehicle_icon/eurofighter_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/aircraft.png",
   "VehicleContainerType": "Small",
   "Type": "Airplane",

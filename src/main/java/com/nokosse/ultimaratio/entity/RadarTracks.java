@@ -30,7 +30,7 @@ public final class RadarTracks {
     private void put(ServerLevel level, int id, byte kind, long now) {
         Entity e = level.getEntity(id);
         if (e != null) {
-            this.contacts.put(id, new FighterRadar.Contact(id, kind, (float) e.getX(), (float) e.getY(), (float) e.getZ(), now));
+            this.contacts.put(id, FighterRadar.Contact.of(e, kind, now));
         }
     }
 
