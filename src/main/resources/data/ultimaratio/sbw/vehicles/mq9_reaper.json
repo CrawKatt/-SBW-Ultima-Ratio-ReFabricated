@@ -229,7 +229,7 @@
     "Resistance": 1.2,
     "GearRotateAngle": 85,
     "EngineStartSound": "superbwarfare:kv_16_engine_start",
-    "EngineSoundVolume": 0.08
+    "EngineSoundVolume": 0.8
   },
   "TerrainCompat": [
     [0, 0, 3.0],
