@@ -6,10 +6,11 @@ export, from the project root: python tools/snle_geo.py
 - moving-propeller -> move_propeller, so SBW's model baker keeps the bone (TriomphantRenderer spins it);
 - the flat name plates are thickened by half a px each side so they do not z-fight with the hull;
 - poly meshes get one flat outward normal per face, like every other Ultima Ratio mesh (see vsr700_geo.py)."""
+import os
 import json, shutil
 from vsr700_geo import orient
 
-SRC = 'C:/Users/Administrator/Downloads/'
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/assets/ultimaratio/'
 SCALE, LIFT = 1, 30  # LIFT in scaled px: the keel is at y = -30 in Blockbench
 PROUD = 0.5

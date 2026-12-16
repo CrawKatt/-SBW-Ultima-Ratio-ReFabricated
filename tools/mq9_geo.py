@@ -3,10 +3,11 @@
 The dummies_* bones become SBW's dummy_* ones (weapon index shifted by one), the pusher propeller is renamed move_propeller so SBW's model baker keeps it (Mq9ReaperRenderer spins it) and the
 bone name with a space is fixed. Everything else is copied as exported: the gear clips are played by name from
 Mq9ReaperEntity, the other bones are folded into BODY by the baker."""
+import os
 import json, re, shutil
 from PIL import Image
 
-SRC = 'C:/Users/Administrator/Downloads/'
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/assets/ultimaratio/'
 RENAME = {'propellerBase': 'move_propeller', 'kamera': 'move_kamera', 'cam': 'move_cam', 'LIGHRS 1': 'LIGHRS_1'}
 

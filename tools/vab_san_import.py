@@ -3,6 +3,7 @@
 Fixes the export for SBW: barrrel -> barrel, cannon-recoil -> cannon (animated by the fire clip), the right-hand wheel names
 (the export has R0Turn at the rear and R1 at the front, SBW steers the "0" ones) and drops the reference `hitbox` bone
 (transcribed into the OBBs below, see memory sbw-model-baker-folding). Run from -SBW-Ultima-Ratio/."""
+import os
 import copy, json, shutil
 
 SCALE = 1.15  # the model was scaled up by this much in Blockbench; the hand-tuned numbers below follow it
@@ -10,7 +11,7 @@ FRONT_SEAT_DROP = 0.35  # driver and gunner sit this much lower than the seat bo
 GUNNER_RAISE = 0.85  # gunner (seat2) sits higher so his head is level with the MG barrel (y ~2.5)
 DRIVER_RAISE = 0.15  # driver (seat1) sits higher too
 GUNNER_SHIFT_X = 0.04  # slightly to the gunner's left (+x = left side facing the front)
-SRC = 'C:/Users/Administrator/Downloads/'
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/'
 ASSETS = RES + 'assets/ultimaratio/'
 DATA = RES + 'data/ultimaratio/'

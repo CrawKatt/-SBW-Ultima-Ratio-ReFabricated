@@ -7,13 +7,14 @@ Reads the user's flat texture Downloads/A400M.png as the material map: its skin 
 (windows, radome, props, tyres, cabin) is kept. The `livery` bone's planes carry the markings.
 Writes textures/bedrock/vehicle/a400m.png (France, default) and a400m_luftwaffe.png (SBW vehicle skin).
 """
+import os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 from scipy.spatial import cKDTree
 from texel_map import texels
 
-SRC = 'C:/Users/Administrator/Downloads/A400M.png'
+SRC = os.path.expanduser('~/Downloads/A400M.png')
 GEO = 'src/main/resources/assets/ultimaratio/models/bedrock/vehicle/a400m.geo.json'
 OUT = 'src/main/resources/assets/ultimaratio/textures/bedrock/vehicle/'
 
