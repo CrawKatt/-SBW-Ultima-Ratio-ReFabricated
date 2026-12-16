@@ -341,7 +341,7 @@
   "RotateOffsetHeight": 2.0,
   "Mass": 18,
   "TowForceFactor": 2.0,
-  "VehicleIcon": "superbwarfare:textures/vehicle_icon/lav_150_icon.png",
+  "VehicleIcon": "ultimaratio:textures/vehicle_icon/vbmr_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",
   "VehicleContainerType": "Medium",
   "Type": "APC",

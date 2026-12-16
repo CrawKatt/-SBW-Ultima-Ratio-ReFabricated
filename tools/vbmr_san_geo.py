@@ -13,10 +13,13 @@ from vbmr_geo import RES, import_vbmr
 DATA = RES + 'data/ultimaratio/sbw/vehicles/'
 BODY = 2.0  # lying player, feet to top of the head (32 px)
 BACK = 0.125  # lying on his back: the back is this far under the feet pivot
+EYE = 1.62  # eye height of a standing player: along the body once lying
+FACE = 0.25  # the eyes are on the face, 4 px in front of the body axis: above it once lying
 
 vbmr = json.load(open(DATA + 'vbmr.json', encoding='utf-8'))
 san = copy.deepcopy(vbmr)
 san['VehicleContainerType'] = 'Small'  # stretcher and medical gear take the room, as on the VAB-SAN
+san['VehicleIcon'] = 'ultimaratio:textures/vehicle_icon/vbmr_san_icon.png'  # tools/vbmr_icons.py
 json.dump(san, open(DATA + 'vbmr_san.json', 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
 bones = import_vbmr('VBMR-SAN.geo.json', 'VBMR-san.png', 'vbmr_san')
 
@@ -45,7 +48,11 @@ stretcher = {
     'Position': [round((o[0] + s[0] / 2) / 16, 4) + 0.0, round((o[1] + s[1]) / 16 + BACK + 0.5, 4), round(feet, 4)],
     'IsEnclosed': True, 'RotateWithVehicle': True,
     'Orientation': 180,  # faces the rear door; lying back, the head goes to the front
-    'MinPitch': -30, 'MaxPitch': 60, 'MinYaw': -40, 'MaxYaw': 40,
+    'MinPitch': -30, 'MaxPitch': 90, 'MinYaw': -40, 'MaxYaw': 40,  # up to straight up at the roof
+    # first person only (SBW keeps the 3rd person camera): the view starts at the lying player's eyes, not at the
+    # standing eye height above his feet, which is through the roof. Vehicle coordinates, so no SEAT_Y here.
+    'CameraPos': {'Transform': 'Vehicle', 'UseFixedCameraPos': True,
+                  'Position': [round((o[0] + s[0] / 2) / 16, 4) + 0.0, round((o[1] + s[1]) / 16 + BACK + FACE, 4), round(feet + EYE, 4)]},
     'DismountInfo': {'Transform': 'Vehicle', 'Position': [0.0, 0.3, round(rear - 1.8, 2)]},  # out the rear ramp
 }
 san['Seats'] = san['Seats'][:2] + [rear_seat('passenger9'), rear_seat('passenger2'), stretcher]

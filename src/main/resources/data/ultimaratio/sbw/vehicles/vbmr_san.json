@@ -147,9 +147,18 @@
       "RotateWithVehicle": true,
       "Orientation": 180,
       "MinPitch": -30,
-      "MaxPitch": 60,
+      "MaxPitch": 90,
       "MinYaw": -40,
       "MaxYaw": 40,
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.0,
+          2.0,
+          -0.8926
+        ]
+      },
       "DismountInfo": {
         "Transform": "Vehicle",
         "Position": [
@@ -227,7 +236,7 @@
   "RotateOffsetHeight": 2.0,
   "Mass": 18,
   "TowForceFactor": 2.0,
-  "VehicleIcon": "superbwarfare:textures/vehicle_icon/lav_150_icon.png",
+  "VehicleIcon": "ultimaratio:textures/vehicle_icon/vbmr_san_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",
   "VehicleContainerType": "Small",
   "Type": "APC",
