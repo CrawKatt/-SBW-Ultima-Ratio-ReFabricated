@@ -139,8 +139,10 @@ repositories {
 
     // If you have mod jar dependencies in ./libs, you can declare them as a repository like so.
     // See https://docs.gradle.org/current/userguide/declaring_repositories.html#sub:flat_dir_resolver
+    // flatDir matches by file name whatever the group: kept to the two committed jars (group "blank")
     flatDir {
         dir 'libs'
+        content { includeGroup "blank" }
     }
 
     maven {
@@ -152,6 +154,7 @@ repositories {
 
     maven {
         url = "https://maven.theillusivec4.top/"
+        content { includeGroup "top.theillusivec4.curios" }
     }
 
     maven {
@@ -170,6 +173,7 @@ repositories {
 
     maven {
         url = "https://api.modrinth.com/maven"
+        content { includeGroup "maven.modrinth" }
     }
 
     maven {
@@ -193,7 +197,8 @@ dependencies {
 
     // runClient loads only KFF, SBW (+ its required SimpleBedrockModel) and UR; GeckoLib is only on SBW's class signatures
     compileOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.6')
-    implementation fg.deobf("maven.modrinth:superb-warfare:0.8.9.1-hotfix")
+    // 81Iyv9ao = SBW 0.8.9.2 Forge (the version number alone is shared with the NeoForge build)
+    implementation fg.deobf("maven.modrinth:superb-warfare:81Iyv9ao")
     implementation "thedarkcolour:kotlinforforge:4.11.0"
     implementation fg.deobf("blank:simplebedrockmodel:2.5.1")
     compileOnly "blank:mae:1.1.4"
