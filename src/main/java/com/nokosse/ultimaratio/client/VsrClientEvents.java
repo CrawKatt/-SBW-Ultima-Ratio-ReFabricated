@@ -240,10 +240,10 @@ public final class VsrClientEvents {
         if (!laserZoomActive() || turretCamera(cameraVehicle())) {
             return; // a turret has its own pitch limits
         }
-        // The free camera must not go past straight up or down (the picture would turn over); the Reaper's sensor
-        // only looks from the horizon down
+        // The free camera must not go past straight up or down (the picture would turn over); a drone's sensor ball
+        // hangs under the nose and only looks from the horizon down
         float pitch = event.getPitch();
-        float min = Vsr700Entity.clientPiloted instanceof Mq9ReaperEntity ? 0F : -MAX_CAMERA_PITCH;
+        float min = Vsr700Entity.clientPiloted != null ? 0F : -MAX_CAMERA_PITCH;
         float limited = Mth.clamp(pitch, min, MAX_CAMERA_PITCH);
         if (limited != pitch) {
             ClientMouseHandler.nacelleCameraPitch += limited - pitch;
