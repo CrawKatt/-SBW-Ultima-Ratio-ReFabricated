@@ -42,8 +42,8 @@ public final class FighterRadar {
     /** AESA (Rafale, F-35A, Eurofighter): no moving antenna, the whole cone is scanned every tick; 30 deg is where its edges reach the corners of the square scope (asin(half width / radius)). */
     public static final float AESA_CONE = 30F;
     private static final int AESA_TTL = 10;
-    /** Degrees the beam travels per tick: one way across the cone in 0.5 s. */
-    private static final float SWEEP_SPEED = 6F;
+    /** Degrees the beam travels per tick: one way across the cone in 1.5 s. */
+    private static final float SWEEP_SPEED = 2F;
     /** A contact lives until the beam has had the time to come back (a full left-right-left cycle). */
     private static final int TTL = (int) (4 * CONE / SWEEP_SPEED) + 10;
     public static final byte HOSTILE = 0, NEUTRAL = 1, FRIENDLY = 2;

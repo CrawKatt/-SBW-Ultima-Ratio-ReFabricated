@@ -45,6 +45,11 @@ public final class RadarTracks {
         return e != null && e.isAlive() && e.position().distanceToSqr(center) <= range * range ? e : null;
     }
 
+    /** Whether this radar holds a track on {@code id}: a lock goes only on what the scope shows (RadarLockMessage). */
+    public boolean holds(int id) {
+        return this.contacts.containsKey(id);
+    }
+
     public void clear() {
         this.contacts.clear();
     }

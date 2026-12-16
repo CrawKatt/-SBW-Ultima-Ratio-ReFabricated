@@ -4,6 +4,7 @@ import com.atsuishio.superbwarfare.client.ClientSyncedEntityHandler;
 import com.atsuishio.superbwarfare.client.map.TacticalMapCache;
 import com.atsuishio.superbwarfare.client.screens.FuMO25Screen;
 import com.atsuishio.superbwarfare.tools.VectorToolKt;
+import com.nokosse.ultimaratio.UltimaRatioConfig;
 import com.nokosse.ultimaratio.block.Gf300Block;
 import com.nokosse.ultimaratio.block.entity.Gf300BlockEntity;
 import com.nokosse.ultimaratio.entity.MambaEntity;
@@ -138,6 +139,9 @@ public final class FighterRadarClient {
     private static float vehicleZoom = 1F;
     /** Game time the piloted jet's radar was seen warming up from, else -1. */
     private static long warmStart = -1;
+    /** Chunks handed to SBW's map cache for this level (SBW feeds it only when its server option enable_tactical_map is on). */
+    private static final java.util.Set<Long> fedChunks = new java.util.HashSet<>();
+    private static net.minecraft.client.multiplayer.ClientLevel fedLevel;
 
     private FighterRadarClient() {
     }
@@ -341,6 +345,7 @@ public final class FighterRadarClient {
                 } else {
                     nextScreen();
                 }
+                switchClick();
             }
         }
     }
@@ -416,11 +421,33 @@ public final class FighterRadarClient {
             return;
         }
         var level = Minecraft.getInstance().level;
+        feedMap(level, Minecraft.getInstance().player.blockPosition());
         // SBW only feeds its map cache while the tactical map screen is open; every tick keeps each batch small
         TacticalMapCache.INSTANCE.processPendingChunks(scope.at().x, scope.at().z, 64);
         TacticalMapCache.INSTANCE.processChunkUpdates(level, scope.at().x, scope.at().z);
         if (level.getGameTime() % 10 == 0) {
             TacticalMapCache.INSTANCE.uploadDirtyTextures();
+        }
+    }
+
+    /**
+     * Queues each loaded chunk around the player once, so the map draws whatever SBW's enable_tactical_map says (off by
+     * default: every new world). The cache is cleared when the level unloads, hence one set per level.
+     */
+    private static void feedMap(net.minecraft.client.multiplayer.ClientLevel level, net.minecraft.core.BlockPos at) {
+        if (level != fedLevel) {
+            fedLevel = level;
+            fedChunks.clear();
+        }
+        int r = Minecraft.getInstance().options.getEffectiveRenderDistance(), cx = at.getX() >> 4, cz = at.getZ() >> 4;
+        for (int x = cx - r; x <= cx + r; x++) {
+            for (int z = cz - r; z <= cz + r; z++) {
+                if (!level.hasChunk(x, z)) continue;
+                var chunk = level.getChunk(x, z);
+                if (!chunk.isEmpty() && fedChunks.add(chunk.getPos().toLong())) {
+                    TacticalMapCache.INSTANCE.queueChunkUpdate(chunk);
+                }
+            }
         }
     }
 
@@ -587,21 +614,9 @@ public final class FighterRadarClient {
         for (var c : contacts) {
             if (c.kind() >= 0 && c.kind() <= FighterRadar.FRIENDLY) {
                 float x = view.screenX(c.x(), c.z()) - DOT / 2F, y = view.screenY(c.x(), c.z()) - DOT / 2F;
-                boolean held = locked != null && locked.getId() == c.id() || c.id() == scope.lock();
+                // a picked track gets the same small red square as a locked one
+                boolean held = locked != null && locked.getId() == c.id() || c.id() == scope.lock() || c.id() == selected;
                 textured(dot(c.kind() + (held ? DOTS.length : 0)), x, y, DOT, DOT);
-            }
-        }
-        // the track picked with the mouse (ground radars): a white square around it
-        for (var c : contacts) {
-            if (c.id() == selected && !scope.fighter()) {
-                RenderSystem.setShader(GameRenderer::getPositionColorShader);
-                buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-                float x = view.screenX(c.x(), c.z()), y = view.screenY(c.x(), c.z()), h = 0.8F * DOT;
-                line(buffer, x - h, y - h, x + h, y - h, 0xFFFFFFFF);
-                line(buffer, x + h, y - h, x + h, y + h, 0xFFFFFFFF);
-                line(buffer, x + h, y + h, x - h, y + h, 0xFFFFFFFF);
-                line(buffer, x - h, y + h, x - h, y - h, 0xFFFFFFFF);
-                BufferUploader.drawWithShader(buffer.end());
             }
         }
         if (scope.vehicle()) {
@@ -1029,10 +1044,9 @@ public final class FighterRadarClient {
         return null;
     }
 
-    /** Nothing, radar (radar jets only), RWR, nothing again. */
+    /** Radar (radar jets only) and RWR, back and forth; the screen is never blank. */
     private static void nextScreen() {
-        screen = screen == SCREEN_NONE ? (pilotedJet() != null ? SCREEN_RADAR : SCREEN_RWR)
-                : screen == SCREEN_RADAR ? SCREEN_RWR : SCREEN_NONE;
+        screen = screen == SCREEN_RWR && pilotedJet() != null ? SCREEN_RADAR : SCREEN_RWR;
     }
 
     /** The screen as this aircraft shows it: radar without a radar is nothing. */
@@ -1041,6 +1055,32 @@ public final class FighterRadarClient {
     }
 
     /** The battery's auto fire as it stands (-1: off, else MambaEntity.AUTO_*); a press steps to the next. */
+    /** The MAMBA and VL MICA screens: a small "i" box left of the inventory, its tooltip gives every spec of the automatic mode. */
+    private static void autoHelpBox(ScreenEvent.Render.Post event) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)
+                || !(screen.getMenu() instanceof AbstractVehicleContainerMenu menu)
+                || !(menu.getVehicle() instanceof MambaEntity battery) || !battery.canAutoFire()) {
+            return;
+        }
+        int x = screen.getGuiLeft() - 16, y = screen.getGuiTop() + 4;
+        var g = event.getGuiGraphics();
+        var font = Minecraft.getInstance().font;
+        boolean hover = event.getMouseX() >= x && event.getMouseX() < x + 12 && event.getMouseY() >= y && event.getMouseY() < y + 12;
+        g.fill(x, y, x + 12, y + 12, 0xFF000000);
+        g.fill(x + 1, y + 1, x + 11, y + 11, hover ? 0xFF5577DD : 0xFF3355AA);
+        g.drawCenteredString(font, "i", x + 6, y + 2, 0xFFFFFF);
+        if (hover) {
+            String kind = battery instanceof com.nokosse.ultimaratio.entity.VlMicaEntity ? "vl_mica" : "mamba";
+            List<net.minecraft.util.FormattedCharSequence> lines = new ArrayList<>(
+                    font.split(Component.translatable("gui.ultimaratio.auto.help.title").withStyle(net.minecraft.ChatFormatting.AQUA), 220));
+            for (String part : new String[]{"when", "targets", "range", "rate", "owner"}) {
+                lines.addAll(font.split(Component.translatable("gui.ultimaratio.auto.help." + kind + "." + part,
+                        (int) battery.autoRange(), UltimaRatioConfig.SAMPT_MIN_TARGET_HEIGHT.get().intValue()), 220));
+            }
+            g.renderTooltip(font, lines, event.getMouseX(), event.getMouseY());
+        }
+    }
+
     private static Component autoLabel(int mode) {
         return Component.translatable("gui.ultimaratio.auto." + switch (mode) {
             case MambaEntity.AUTO_BOTH -> "both";
@@ -1080,12 +1120,46 @@ public final class FighterRadarClient {
         return null;
     }
 
+    /** Fighters and the A400M: a small "i" box left of the inventory, its tooltip says what F does (like the VAB-SAN's). */
+    private static void aircraftHelp(ScreenEvent.Render.Post event) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)
+                || !(screen.getMenu() instanceof AbstractVehicleContainerMenu menu)) {
+            return;
+        }
+        boolean fighter = menu.getVehicle() instanceof RafaleEntity;
+        if (!fighter && !(menu.getVehicle() instanceof com.nokosse.ultimaratio.entity.A400mEntity)) {
+            return;
+        }
+        int x = screen.getGuiLeft() - 16, y = screen.getGuiTop() + 4;
+        var g = event.getGuiGraphics();
+        var font = Minecraft.getInstance().font;
+        boolean hover = event.getMouseX() >= x && event.getMouseX() < x + 12 && event.getMouseY() >= y && event.getMouseY() < y + 12;
+        g.fill(x, y, x + 12, y + 12, 0xFF000000);
+        g.fill(x + 1, y + 1, x + 11, y + 11, hover ? 0xFF5577DD : 0xFF3355AA);
+        g.drawCenteredString(font, "i", x + 6, y + 2, 0xFFFFFF);
+        if (hover) {
+            var key = RADAR_KEY.getTranslatedKeyMessage();
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable("gui.ultimaratio.aircraft.help.title").withStyle(net.minecraft.ChatFormatting.AQUA));
+            if (fighter) {
+                lines.add(Component.translatable("gui.ultimaratio.radar.help.hold", key));
+            }
+            lines.add(Component.translatable("gui.ultimaratio.aircraft.help.tap", key));
+            if (fighter) {
+                lines.add(Component.translatable("gui.ultimaratio.radar.help.zoom", key));
+            }
+            g.renderComponentTooltip(font, lines, event.getMouseX(), event.getMouseY());
+        }
+    }
+
     private static boolean overPicture(int[] rect, double x, double y) {
         return rect != null && x >= rect[0] && x < rect[0] + rect[2] && y >= rect[1] && y < rect[1] + rect[2];
     }
 
     @SubscribeEvent
     public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
+        aircraftHelp(event);
+        autoHelpBox(event);
         int[] rect = pictureRect(event.getScreen());
         if (rect == null) {
             return;
@@ -1181,13 +1255,15 @@ public final class FighterRadarClient {
         }
         // aircraft: in first person the Rafale and F-35A show it on their cockpit display instead
         VehicleEntity aircraft = RwrClient.aircraft();
-        boolean airPicture = aircraft != null && shownScreen() != SCREEN_NONE
+        // radar fully off (not even warming up): no picture in third person, the RWR is off with it
+        boolean radarOff = aircraft instanceof RadarCarrier carrier && carrier.ultimaratio$hasRadar() && !carrier.ultimaratio$radarOn() && !carrier.ultimaratio$radarWarming();
+        boolean airPicture = aircraft != null && !radarOff && shownScreen() != SCREEN_NONE
                 && (!options.getCameraType().isFirstPerson() || !(aircraft instanceof RafaleEntity));
         int width = event.getWindow().getGuiScaledWidth(), height = event.getWindow().getGuiScaledHeight();
         int size = Math.round(height * 0.335F);
         int left = width - size - Math.round(height * 0.025F), top = Math.round(height * 0.325F);
         if (!(airPicture
-                || aircraft == null && groundDisplay && minecraft.player.getVehicle() instanceof RadarVehicleEntity)) {
+                || aircraft == null && groundDisplay && minecraft.player.getVehicle() instanceof RadarVehicleEntity truck && truck.isRadarDeployed())) {
             return;
         }
         RenderSystem.enableBlend();
