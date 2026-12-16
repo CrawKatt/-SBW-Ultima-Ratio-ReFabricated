@@ -3,7 +3,7 @@ package com.nokosse.ultimaratio.client.renderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
-/** Eurofighter Typhoon: the Rafale renderer with its own dashboard model and EJ200 nozzles. */
+/** Eurofighter Typhoon: the Rafale renderer with its own dashboard model and EJ200 nozzles (petals: RafaleRenderer). */
 public class EurofighterRenderer extends RafaleRenderer {
     private static final ResourceLocation COMMANDS =
             new ResourceLocation("ultimaratio", "models/bedrock/vehicle/eurofighter_commands.geo.json");

@@ -5,18 +5,21 @@ eurofighter.animation.json, eurofighter.png) into the mod. Rerun it after every 
   The exported hinges carry odd bind rotations undone by a child group (LFLAP 168/-86/-169...). Each hinge's rotation moves
   into a new `<name>_geo` child, so the hinge bone has the Rafale's bind and RafaleRenderer turns it about the same axis:
   flaps and canards about X, the rudder (Rafale bind 57.25 X) about its own Z.
-- The gear clips are renamed animation.rafale.gear_up / gear_down: RafaleEntity plays those names.
+- The EJ200 nozzle petals become move_reactor_*_extend_*: EurofighterRenderer opens them at full reheat.
+- The gear clips are renamed animation.rafale.gear_up / gear_down, the air brake ones air_brake_up / air_brake_down:
+  RafaleEntity plays those names.
 - dummy_0_<w>_<n> are SBW's own ammo dummies (1 MICA, 2 Mk 82, 3 HARM); their pivots are the fire points of the json.
 - The `hitbox` bone is written as the OBB list (vehicle = (x/16, y/16, -z/16)); the model already faces north.
 - The dashboard has the Rafale dashboard's UV layout: it uses rafale_commands.png."""
+import os
 import json
 import math, re, shutil
 from vsr700_geo import orient
 
-SRC = 'C:/Users/Administrator/Downloads/'
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/'
 MODELS = RES + 'assets/ultimaratio/models/bedrock/vehicle/'
-RENAME = {'reactor_left_rotation2': 'move_reactor_left_rotation', 'reactor_right_rotation2': 'move_reactor_right_rotation',
+RENAME = {'reactor_rotation_left': 'move_reactor_left_rotation', 'reactor_rotation_right': 'move_reactor_right_rotation',
           'LFLAP': 'move_wingLR', 'LFLAP2': 'move_wingLR2', 'LFLAP3': 'move_wingRR', 'LFLAP4': 'move_wingRR2',
           'BLFlap': 'move_wingLB', 'BLFlap2': 'move_wingRB', 'VBFLAP': 'move_weiyiL',
           'translucent': 'move_translucent'}
@@ -46,6 +49,10 @@ for name, bind in HINGE.items():
         if b.get('parent') == name:
             b['parent'] = child['name']
     bones.insert(i + 1, child)
+
+# nozzle petals (reactor_{interior,exterior}_extend_{left,right}<n>): kept as move_* so EurofighterRenderer can open them
+RENAME.update({n: 'move_' + n for n in names if re.fullmatch(r'reactor_(interior|exterior)_extend_(left|right)\d*', n)})
+assert sum(v.startswith('move_reactor_') and 'extend' in v for v in RENAME.values()) == 64
 
 for b in bones:
     b['name'] = RENAME.get(b['name'], b['name'])
@@ -142,8 +149,16 @@ cg['description']['identifier'] = 'geometry.eurofighter_commands'
 json.dump(cmd, open(MODELS + 'eurofighter_commands.geo.json', 'w'), separators=(',', ':'))
 
 anim = json.load(open(SRC + 'eurofighter.animation.json'))
-anim['animations'] = {k.replace('eurofighter', 'rafale').replace('-', '_'): v for k, v in anim['animations'].items()}
-assert set(anim['animations']) == {'animation.rafale.gear_up', 'animation.rafale.gear_down'}, list(anim['animations'])
+clips = anim['animations']
+if 'animation.eurofighter.gear-down' in clips:  # older exports named the down clip gear-up2
+    clips.pop('animation.eurofighter.gear-up2', None)
+anim['animations'] = {k.replace('eurofighter', 'rafale').replace('-', '_').replace('gear_up2', 'gear_down'): v for k, v in clips.items()}
+# air_brake_up deploys the brake (0 -> 60 deg), air_brake_down stows it: RafaleEntity plays them on the S key
+assert set(anim['animations']) == {'animation.rafale.gear_up', 'animation.rafale.gear_down',
+                                   'animation.rafale.air_brake_up', 'animation.rafale.air_brake_down'}, list(anim['animations'])
+# 30 mm muzzle flash (bone `flare`): same clips as the Rafale, SBW plays them by name; scale 0 at frame 0 and at rest
+rafale = json.load(open(RES + 'assets/ultimaratio/animations/bedrock/vehicle/rafale_c.animation.json'))
+anim['animations'].update({k: v for k, v in rafale['animations'].items() if k.startswith('animation.cannon.')})
 json.dump(anim, open(RES + 'assets/ultimaratio/animations/bedrock/vehicle/eurofighter.animation.json', 'w'), indent='\t')
 shutil.copy(SRC + 'eurofighter.png', RES + 'assets/ultimaratio/textures/bedrock/vehicle/eurofighter.png')
 

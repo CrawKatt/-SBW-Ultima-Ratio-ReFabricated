@@ -300,8 +300,9 @@
       "NaturalCooldown": 0.5,
       "Spread": 0.5,
       "Name": "weapon.ultimaratio.defa_30mm",
+      "SoundRadius": 10,
       "SoundInfo": {
-        "FireSoundInstances": "ultimaratio:rafale_30mm_fire",
+        "FireSoundInstances": "superbwarfare:a_10a_fire",
         "Change": "superbwarfare:into_cannon"
       },
       "Crosshair": "@AirCraftCommon",
