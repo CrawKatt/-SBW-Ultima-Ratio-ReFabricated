@@ -191,6 +191,10 @@ public class Vsr700Entity extends VehicleEntity {
         return data != null && "weapon.ultimaratio.vsr_laser".equals(data.get(GunProp.NAME));
     }
 
+    private static boolean online(ServerLevel server, @Nullable UUID player) {
+        return player != null && server.getServer().getPlayerList().getPlayer(player) != null;
+    }
+
     /** Taken over from a GCS (VsrRemote). */
     public void setController(UUID controller) {
         this.controller = controller;
@@ -228,8 +232,18 @@ public class Vsr700Entity extends VehicleEntity {
 
     @Override
     public void tick() {
+        if (level() instanceof ServerLevel server && tickCount == 1 && owner == null && controller == null) {
+            // shortcut: SBW's container deploys with no player, so the one who cracked it open (nearest, within reach)
+            // owns it; an old never-flown drone goes to whoever is near when it loads. Upgrade if SBW passes the opener.
+            Player opener = server.getNearestPlayer(this, 8);
+            if (opener != null && !opener.isSpectator()) {
+                owner = opener.getUUID();
+            }
+        }
+        // a loitering drone keeps its chunks only while its operator or owner is online: no lag machine left behind
         if (level() instanceof ServerLevel server && tickCount % 5 == 0 && !isWreck() && UltimaRatioConfig.DRONE_CHUNK_LOADING.get()
-                && server.getGameRules().getBoolean(ModGameRules.DRONE_CHUNK_LOADING)) {
+                && server.getGameRules().getBoolean(ModGameRules.DRONE_CHUNK_LOADING)
+                && (online(server, controller) || online(server, owner))) {
             // every 5 ticks: a loitering Reaper crosses a couple of chunks per second; radius 3 keeps its chunk and the ring around it ticking
             ChunkPos here = chunkPosition();
             server.getChunkSource().addRegionTicket(DRONE_TICKET, here, 3, here);

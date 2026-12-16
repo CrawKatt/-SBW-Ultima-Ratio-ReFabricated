@@ -94,6 +94,12 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
             return;
         }
         boolean deploy = !this.isRadarDeployed();
+        // switched on by anyone (who then runs it), off only by that player's team, as a MAMBA's auto fire
+        if (!deploy && !OwnerTeam.canControl(this.level(), this.radarActivator, player)) {
+            player.displayClientMessage(Component.translatable("tips.ultimaratio.auto.other_team")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
         if (deploy && this.getEnergy() < FuMO25BlockEntity.DEFAULT_MIN_ENERGY) {
             player.displayClientMessage(Component.translatable("tips.ultimaratio.radar.no_energy")
                     .withStyle(ChatFormatting.RED), true);
@@ -122,7 +128,8 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
 
     /** Lock on {@code id} (RadarLockMessage) if the radar is up and the target in range; -1 unlocks. */
     public void lock(int id) {
-        if (id >= 0 && (!this.isRadarDeployed() || !(this.level() instanceof ServerLevel level)
+        // a client may name any entity id: only one the scope shows, or the lock would reveal what the radar never saw
+        if (id >= 0 && (!this.isRadarDeployed() || !(this.level() instanceof ServerLevel level) || !this.mobileRadar.holds(id)
                 || RadarTracks.lockable(level, id, this.position(), this.radarRange()) == null)) {
             return;
         }

@@ -163,7 +163,8 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
 
     /** Lock on {@code id} (RadarLockMessage) if the radar runs and the target is in range; -1 unlocks. */
     public void lock(int id) {
-        if (id >= 0 && (!this.powered || !(this.level instanceof ServerLevel level)
+        // a client may name any entity id: only one the scope shows, or the lock would reveal what the radar never saw
+        if (id >= 0 && (!this.powered || !(this.level instanceof ServerLevel level) || !this.tracks.holds(id)
                 || RadarTracks.lockable(level, id, scanCenter(), range()) == null)) {
             return;
         }

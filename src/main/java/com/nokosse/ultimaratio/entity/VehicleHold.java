@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.entity;
 import com.atsuishio.superbwarfare.data.vehicle.subdata.OBBInfo;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.OBB;
+import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.ChatFormatting;
@@ -112,11 +113,14 @@ public class VehicleHold {
     }
 
     /** Server, LOAD button: checks again what the client showed, then winches the vehicle in. */
-    public void loadNearby(VehicleEntity v) {
+    public void loadNearby(VehicleEntity v, Player loader) {
         if (v == this.plane || !v.isAlive() || this.plane.distanceFromRamp(v) > this.spec().loadRange() + 2) {
             return;
         }
-        Component no = this.refusal(v);
+        // not a locked vehicle, nor anyone outside the loader's team: its crew would be carried off (HoldEvents keeps them in)
+        Component no = v.getLocked() || v.getPassengersAndSelf()
+                .anyMatch(p -> p instanceof Player && !SeekTool.IN_SAME_TEAM.test(loader, p))
+                ? Component.translatable("msg.ultimaratio.hold.cannot_load", v.getDisplayName()) : this.refusal(v);
         if (no != null) {
             this.tell(no.copy().withStyle(ChatFormatting.RED));
         } else if (this.canWork()) {
