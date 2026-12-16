@@ -43,6 +43,8 @@
   "entity.ultimaratio.vbmr": "VBMR Griffon",
   "info.ultimaratio.vbmr": "The VBMR Griffon is the French 6x6 multi-role armoured vehicle, carrying a full infantry section under armour. Its remote 12.7 mm weapon station covers the vehicle without exposing the gunner, who can also fire the smoke dischargers.",
 
+  "entity.ultimaratio.vbmr_san": "VBMR Griffon SAN",
+  "info.ultimaratio.vbmr_san": "The VBMR Griffon SAN is the medical version of the Griffon: a driver, the remote 12.7 mm weapon station, two seats and a stretcher in the rear. Each time a wounded passenger rides in the rear, a medical kit from the trunk is used to heal them.",
   "entity.ultimaratio.vbmr_mepac": "VBMR Griffon MEPAC",
   "info.ultimaratio.vbmr_mepac": "The VBMR Griffon MEPAC is the mortar carrier of the Griffon family: a 2R2M 81 mm mortar fires from the rear compartment once the roof hatches are open, and only while the vehicle stands still. A remote 12.7 mm weapon station on the roof keeps covering it. Can be laid with an Artillery Indicator.",
   "weapon.ultimaratio.mortar_81": "81 mm mortar",
@@ -52,7 +54,7 @@
   "info.ultimaratio.vab_san": "The VAB-SAN is the medical version of the VAB: a driver, a turret gunner and two seats in the rear. Each time a wounded passenger sits in the rear, a medical kit from the trunk is used to heal them.",
   "gui.ultimaratio.vab_san.info.title": "Medical vehicle",
   "gui.ultimaratio.vab_san.info.1": "Keep a medical kit in this trunk.",
-  "gui.ultimaratio.vab_san.info.2": "Each wounded passenger in the rear seats (3 and 4) uses one kit to be healed.",
+  "gui.ultimaratio.vab_san.info.2": "Each wounded passenger in the rear seats uses one kit to be healed.",
   "info.ultimaratio.vab_p": "The VAB P is the French 4x4 armoured personnel carrier: a driver, a turret gunner and four infantrymen in the rear. The roof turret carries a 7.62 mm machine gun.",
 
   "entity.ultimaratio.serval": "VBMR-L Serval",

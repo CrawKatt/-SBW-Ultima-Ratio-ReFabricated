@@ -50,7 +50,8 @@
     "HoldRotorsMixin",
     "SkinScreenPagingMixin",
     "SkinDefaultNameMixin",
-    "OptionsAccessor"
+    "OptionsAccessor",
+    "HumanoidLieMixin"
   ],
   "injectors": {
     "defaultRequire": 1

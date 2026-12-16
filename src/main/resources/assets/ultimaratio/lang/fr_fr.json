@@ -43,6 +43,8 @@
   "entity.ultimaratio.vbmr": "VBMR Griffon",
   "info.ultimaratio.vbmr": "Le VBMR Griffon est le véhicule blindé multi-rôles 6x6 français, qui transporte un groupe de combat complet à l'abri. Son tourelleau téléopéré de 12,7 mm couvre le véhicule sans exposer le tireur, qui peut aussi tirer les lance-pots fumigènes.",
 
+  "entity.ultimaratio.vbmr_san": "VBMR Griffon SAN",
+  "info.ultimaratio.vbmr_san": "Le VBMR Griffon SAN est la version sanitaire du Griffon : un conducteur, le tourelleau téléopéré de 12,7 mm, deux places et un brancard à l'arrière. Dès qu'un passager blessé monte à l'arrière, un medikit du coffre est utilisé pour le soigner.",
   "entity.ultimaratio.vbmr_mepac": "VBMR Griffon MEPAC",
   "info.ultimaratio.vbmr_mepac": "Le VBMR Griffon MEPAC est le porte-mortier de la famille Griffon : un mortier 2R2M de 81 mm tire depuis le compartiment arrière une fois les trappes de toit ouvertes, et seulement véhicule à l'arrêt. Un tourelleau téléopéré de 12,7 mm continue de le couvrir. Peut être pointé avec un indicateur d'artillerie.",
   "weapon.ultimaratio.mortar_81": "Mortier de 81 mm",
@@ -52,7 +54,7 @@
   "info.ultimaratio.vab_san": "Le VAB-SAN est la version sanitaire du VAB : un conducteur, un tireur en tourelle et deux places à l'arrière. Dès qu'un passager blessé s'assoit à l'arrière, un medikit du coffre est utilisé pour le soigner.",
   "gui.ultimaratio.vab_san.info.title": "Véhicule sanitaire",
   "gui.ultimaratio.vab_san.info.1": "Gardez un medikit dans ce coffre.",
-  "gui.ultimaratio.vab_san.info.2": "Chaque blessé assis à l'arrière (places 3 et 4) utilise un medikit pour être soigné.",
+  "gui.ultimaratio.vab_san.info.2": "Chaque blessé installé à l'arrière utilise un medikit pour être soigné.",
   "info.ultimaratio.vab_p": "Le VAB P est le véhicule de l'avant blindé 4x4 français : un conducteur, un tireur en tourelle et quatre fantassins à l'arrière. La tourelle de toit porte une mitrailleuse de 7,62 mm.",
 
   "entity.ultimaratio.serval": "VBMR-L Serval",

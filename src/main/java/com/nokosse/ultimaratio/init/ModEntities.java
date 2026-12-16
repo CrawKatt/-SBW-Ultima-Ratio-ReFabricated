@@ -66,6 +66,8 @@ public class ModEntities {
     public static final RegistryObject<EntityType<ServalEntity>> SERVAL = vehicle("serval", ServalEntity::new, 3.6F, 3.0F);
     public static final RegistryObject<EntityType<ServalDsaEntity>> SERVAL_DSA = vehicle("serval_dsa", ServalDsaEntity::new, 3.6F, 3.0F);
     public static final RegistryObject<EntityType<ServalLadEntity>> SERVAL_LAD = vehicle("serval_lad", ServalLadEntity::new, 3.6F, 3.0F);
+    /** Medical Griffon: the VAB-SAN's healing rear seats, one of them a stretcher. */
+    public static final RegistryObject<EntityType<com.nokosse.ultimaratio.entity.VabSanEntity>> VBMR_SAN = vehicle("vbmr_san", com.nokosse.ultimaratio.entity.VabSanEntity::new, 4.0F, 3.2F);
     public static final RegistryObject<EntityType<VbmrMepacEntity>> VBMR_MEPAC = vehicle("vbmr_mepac", VbmrMepacEntity::new, 4.0F, 3.2F);
     public static final RegistryObject<EntityType<LeclercXlrEntity>> LECLERC_XLR = vehicle("leclerc_xlr", LeclercXlrEntity::new, 5.2F, 3.5F);
     public static final RegistryObject<EntityType<LeclercAzurEntity>> LECLERC_AZUR = vehicle("leclerc_azur", LeclercAzurEntity::new, 5.6F, 3.5F);
@@ -104,7 +106,7 @@ public class ModEntities {
     /** Every vehicle, in the order of the creative tab (by role: artillery and air defence, land, air, drones, sea). */
     public static final List<RegistryObject<? extends EntityType<?>>> VEHICLES = List.of(
             CAESAR, MAMBA, VL_MICA, HADES, MAMBA_RADAR, SAMP_T_NG, THUNDART, RENAULT_KERAX, RENAULT_LOGAN, LOGAN_SWARM,
-            VBMR, VBMR_MEPAC, VAB_P, VAB_SAN, SERVAL, SERVAL_DSA, SERVAL_LAD, LECLERC_XLR, LECLERC_AZUR,
+            VBMR, VBMR_SAN, VBMR_MEPAC, VAB_P, VAB_SAN, SERVAL, SERVAL_DSA, SERVAL_LAD, LECLERC_XLR, LECLERC_AZUR,
             RAFALE_C, F35A, EUROFIGHTER, A400M, TIGRE, AS350, VSR700, MQ9_REAPER, TRIOMPHANT
     );
 
