@@ -1280,6 +1280,11 @@ public final class FighterRadarClient {
                 continue;
             }
             Entity e = level.getEntity(c.id());
+            var entry = e == null ? ClientSyncedEntityHandler.getSyncedEntry(level, c.id()) : null;
+            // vehicles only, not mobs or players (a track beyond view is known through SBW's synced entities)
+            if (!((e != null ? e : entry != null ? entry.getEntity() : null) instanceof VehicleEntity)) {
+                continue;
+            }
             Vec3 at = e != null ? e.getPosition(partialTick).add(0, e.getBbHeight() / 2, 0) : new Vec3(c.x(), c.y(), c.z());
             Vec3 point = VectorToolKt.worldToScreen(at);
             // behind the camera

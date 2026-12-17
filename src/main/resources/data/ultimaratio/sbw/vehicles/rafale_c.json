@@ -448,6 +448,7 @@
       "Velocity": 4,
       "ShootDelayTime": 2,
       "SeekWeaponInfo": {
+        "MinTargetHeight": 16,
         "SeekDirection": "Default",
         "CanGuidedByRadar": true,
         "AffectedByStealthTarget": true,
