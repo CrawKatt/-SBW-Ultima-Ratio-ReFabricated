@@ -228,8 +228,8 @@ public final class Rwr {
             if (!(player.getRootVehicle() instanceof VehicleEntity aircraft) || !fitted(aircraft)) {
                 continue;
             }
-            // the RWR follows the aircraft's radar switch: radar off, RWR off (nothing sent, so no scope, beep or HARM targets)
-            if (aircraft instanceof RadarCarrier radar && radar.ultimaratio$hasRadar() && !radar.ultimaratio$radarOn() && !radar.ultimaratio$radarWarming()) {
+            // the RWR follows the aircraft's radar switch: radar off or still warming up, RWR off (nothing sent, so no scope, beep or HARM targets)
+            if (aircraft instanceof RadarCarrier radar && radar.ultimaratio$hasRadar() && !radar.ultimaratio$radarOn()) {
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RwrMessage(List.of(), List.of()));
                 continue;
             }

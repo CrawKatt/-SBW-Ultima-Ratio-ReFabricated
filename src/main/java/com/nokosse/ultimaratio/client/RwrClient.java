@@ -158,7 +158,11 @@ public final class RwrClient {
             float y = y(e, at, yaw, mid, radius) - (font.lineHeight - 1) * scale / 2;
             FighterRadarClient.text(buffers, symbol, x, y, scale);
         }
-        FighterRadarClient.text(buffers, aircraft() instanceof com.nokosse.ultimaratio.entity.RadarCarrier r && r.ultimaratio$hasRadar() && !r.ultimaratio$radarOn() && !r.ultimaratio$radarWarming() ? "RWR  OFF" : armSelected() ? "RWR  ARM" : "RWR", 6 * ui, 6 * ui, 1.2F * ui);
+        // the RWR warms up with the radar: blank scope until the radar is on
+        var radar = aircraft() instanceof com.nokosse.ultimaratio.entity.RadarCarrier r && r.ultimaratio$hasRadar() ? r : null;
+        String label = radar != null && radar.ultimaratio$radarWarming() ? "RWR  WARM"
+                : radar != null && !radar.ultimaratio$radarOn() ? "RWR  OFF" : armSelected() ? "RWR  ARM" : "RWR";
+        FighterRadarClient.text(buffers, label, 6 * ui, 6 * ui, 1.2F * ui);
         buffers.endBatch();
     }
 
