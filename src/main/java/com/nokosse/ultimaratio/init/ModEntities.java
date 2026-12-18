@@ -96,7 +96,7 @@ public class ModEntities {
     public static final RegistryObject<EntityType<HadesMissileEntity>> HADES_MISSILE = projectile("hades_missile", HadesMissileEntity::new, 1.0F);
     public static final RegistryObject<EntityType<M51MissileEntity>> M51_MISSILE = projectile("m51_missile", M51MissileEntity::new, 1.0F);
     public static final RegistryObject<EntityType<com.nokosse.ultimaratio.entity.AirdropCrateEntity>> AIRDROP_CRATE =
-            projectile("airdrop_crate", com.nokosse.ultimaratio.entity.AirdropCrateEntity::new, 0.9F);
+            projectile("airdrop_crate", com.nokosse.ultimaratio.entity.AirdropCrateEntity::new, 2.0F, 37F / 16F);
     public static final RegistryObject<EntityType<com.nokosse.ultimaratio.entity.VehicleChuteEntity>> VEHICLE_CHUTE =
             projectile("vehicle_chute", com.nokosse.ultimaratio.entity.VehicleChuteEntity::new, 0.5F);
     public static final RegistryObject<EntityType<ScalpEgEntity>> SCALP_EG = projectile("scalp_eg", ScalpEgEntity::new, 1.0F);
@@ -122,12 +122,17 @@ public class ModEntities {
 
     private static <T extends Entity> RegistryObject<EntityType<T>> projectile(String name, EntityType.EntityFactory<T> factory,
                                                                               float size) {
+        return projectile(name, factory, size, size);
+    }
+
+    private static <T extends Entity> RegistryObject<EntityType<T>> projectile(String name, EntityType.EntityFactory<T> factory,
+                                                                              float width, float height) {
         return REGISTRY.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)
                 .setTrackingRange(512)
                 .setUpdateInterval(1)
                 .setShouldReceiveVelocityUpdates(true)
                 .fireImmune()
-                .sized(size, size)
+                .sized(width, height)
                 .build(name));
     }
 }
