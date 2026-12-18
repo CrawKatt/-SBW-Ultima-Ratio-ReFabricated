@@ -70,7 +70,9 @@ public class ModEntityRenderers {
         EntityRendererRegistry.register(ModEntities.RENAULT_LOGAN, LoganRenderer::new);
         EntityRendererRegistry.register(ModEntities.LOGAN_SWARM, LoganSwarmRenderer::new);
         EntityRendererRegistry.register(ModEntities.VBMR, VbmrRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VBMR_SAN, VbmrRenderer::new);
         EntityRendererRegistry.register(ModEntities.VAB_P, VabPRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VAB_SAN, VabPRenderer::new);
         EntityRendererRegistry.register(ModEntities.SERVAL, VbmrRenderer::new);
         EntityRendererRegistry.register(ModEntities.SERVAL_DSA, VbmrRenderer::new);
         EntityRendererRegistry.register(ModEntities.SERVAL_LAD, VbmrRenderer::new);

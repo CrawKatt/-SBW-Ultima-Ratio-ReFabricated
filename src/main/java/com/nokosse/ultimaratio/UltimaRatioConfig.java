@@ -48,7 +48,7 @@ public final class UltimaRatioConfig {
                 .defineInRange("arabelRadarRange", 1000.0, 16.0, 100000.0);
         REALISTIC_RADAR = b
                 .comment("false: every UR radar sees everything. true: each radar sees only its real targets:",
-                        "GM400 / GF300 aircraft, missiles and big flying mobs; Giraffe 1X also small flyers (drones, bats, phantoms, elytra);",
+                        "GM400 / GF300 / SAMP-T NG / Arabel aircraft, missiles and big flying mobs, but nothing within 20 blocks of the ground or water (terrain hugging); Giraffe 1X also small flyers (drones, bats, phantoms, elytra);",
                         "GO12 everything on the ground or the water, nothing airborne.")
                 .define("realisticRadar", false);
         RADAR_ON_NON_UR_JETS = b

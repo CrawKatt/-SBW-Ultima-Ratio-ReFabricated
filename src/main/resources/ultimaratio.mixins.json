@@ -44,7 +44,6 @@
     "LevelRendererMixin",
     "LevelRendererSetupMixin",
     "BetterFpsDistMixin",
-    "EngineSoundMixin",
     "TacticalMapScreenMixin",
     "ContainerBlockItemRendererMixin",
     "VssClientViewMixin",
@@ -61,7 +60,8 @@
     "SoundEnginePlayMixin",
     "OptionsAccessor",
     "MinecraftRenderTickMixin",
-    "ContainerScreenAccessor"
+    "ContainerScreenAccessor",
+    "HumanoidLieMixin"
   ],
   "injectors": {
     "defaultRequire": 1

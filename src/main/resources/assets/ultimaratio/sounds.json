@@ -48,6 +48,15 @@
       }
     ]
   },
+  "vab_san_heal": {
+    "sounds": [
+      {
+        "name": "ultimaratio:vab_san_heal",
+        "attenuation_distance": 16,
+        "stream": false
+      }
+    ]
+  },
   "a400m_hatch": {
     "subtitle": "subtitles.ultimaratio.a400m_hatch",
     "sounds": [

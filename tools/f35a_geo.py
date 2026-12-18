@@ -2,19 +2,21 @@
 Rerun it after every Blockbench export.
 
 - The geo is kept as exported (hitbox bone included: the user de-renders it in Blockbench). Only the moving bones are renamed
-  to move_* so SBW's baker keeps them (turbine, wing flaps, rudders). dummy_0_1_<n>-amraam / -bomb are the ammo dummies of slot 2 (F35Renderer);
-  their pivots are also the fire points of the json.
+  to move_* so SBW's baker keeps them (turbine, nozzle petals, wing flaps, rudders). The ammo dummies dummy_0_1_<n>-amraam / -bomb
+  become SBW's own dummy_0_1_<n> (slot AAM, 2 AIM-120) and dummy_0_2_<n> (slot Bay, 2 Mk 82 or Mk 84); their pivots are also
+  the fire points of the json.
 - poly_mesh faces get one flat outward normal each, like every UR mesh (vsr700_geo.py).
 - The animation clips are renamed to the Rafale's scheme (animation.f35a.gear_up, gear_down, bay_open, bay_close).
 - The `hitbox` bone is written as the OBB list of data/.../f35a.json (Size = half extents, Position = centre,
   vehicle = (x/16, y/16, -z/16)); the model already faces north (-Z), nothing is turned."""
+import os
 import json
 import math, re, shutil
 from vsr700_geo import orient
 
-SRC = 'C:/Users/Administrator/Downloads/'
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/'
-RENAME = {'reactor_left_rotation': 'move_reactor_left_rotation',
+RENAME = {'reactor_left_rotation': 'move_reactor_left_rotation', 'reactor_rotation_left': 'move_reactor_left_rotation',
           'flap_left': 'move_wingLR', 'flap_right': 'move_wingRR',            # RafaleRenderer's flaperon channels
           'VBFlapLeft': 'move_rudderL', 'VBFlapRight': 'move_rudderR',       # F35Renderer
           'radar_display': 'move_radar_display'}                              # live radar picture (RafaleRenderer)
@@ -35,21 +37,25 @@ size = [g['description']['texture_width'], g['description']['texture_height']]
 screen['uv'] = {face: {'uv': [0, 0], 'uv_size': size if face == 'south' else [0, 0]}
                 for face in ('north', 'east', 'south', 'west', 'up', 'down')}
 assert not any(b.get('parent') == 'hitbox' for b in g['bones']), 'unexpected hitbox child bone'
+# Eurofighter-style nozzle petals: kept as move_* so RafaleRenderer opens them at full reheat
+RENAME.update({b['name']: 'move_' + b['name'] for b in g['bones']
+               if re.fullmatch(r'reactor_(interior|exterior)_extend_left\d*', b['name'])})
 for b in g['bones']:
+    if m := re.fullmatch(r'dummy_0_1_(\d+)-(amraam|bomb)', b['name']):
+        b['name'] = 'dummy_0_%d_%s' % (1 if m[2] == 'amraam' else 2, m[1])
     b['name'] = RENAME.get(b['name'], b['name'])
     if 'parent' in b:
         b['parent'] = RENAME.get(b['parent'], b['parent'])
 g['description']['identifier'] = 'geometry.f35a'
 
 
-def fire_points(kind):
-    found = sorted((int(m[1]), b['pivot']) for b in g['bones'] if (m := re.fullmatch(r'dummy_0_1_(\d+)-' + kind, b['name'])))
-    assert found, 'no dummy_0_1_<n>-%s bone in the export' % kind
-    pos = [[round(p[0] / 16, 3), 1.0, round(-p[2] / 16, 3)] for _, p in found]
-    return (pos * 4)[:max(4, len(pos))]  # one fire point per round of the 4-round magazine
+def fire_points(weapon):
+    found = sorted((int(m[1]), b['pivot']) for b in g['bones'] if (m := re.fullmatch(r'dummy_0_%d_(\d+)' % weapon, b['name'])))
+    assert found, 'no dummy_0_%d_<n> bone in the export' % weapon
+    return [[round(p[0] / 16, 3), 1.0, round(-p[2] / 16, 3)] for _, p in found]
 
 
-amraam, bomb = fire_points('amraam'), fire_points('bomb')
+amraam, bomb = fire_points(1), fire_points(2)
 for b in g['bones']:
     mesh = b.get('poly_mesh')
     if mesh:
@@ -114,9 +120,9 @@ for c in hitbox['cubes']:
 data_path = RES + 'data/ultimaratio/sbw/vehicles/f35a.json'
 data = json.load(open(data_path, encoding='utf-8'))
 data['OBB'] = obb
-bay = data['Weapons']['Bay']
-bay['ShootPos']['Positions'] = bomb
-bay['AmmoType'][0]['Override']['ShootPos']['Positions'] = amraam
+for key, pos in (('AAM', amraam), ('Bay', bomb)):
+    assert len(pos) == data['Weapons'][key]['Magazine'], (key, len(pos))
+    data['Weapons'][key]['ShootPos']['Positions'] = pos
 json.dump(data, open(data_path, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
 
 anim = json.load(open(SRC + 'f35a.animation.json'))

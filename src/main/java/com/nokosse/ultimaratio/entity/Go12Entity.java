@@ -6,6 +6,8 @@ import com.nokosse.ultimaratio.UltimaRatioConfig;
 import com.nokosse.ultimaratio.client.MotorSounds;
 import com.nokosse.ultimaratio.init.ModBlocks;
 import com.nokosse.ultimaratio.inventory.Go12Menu;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -80,6 +82,11 @@ public class Go12Entity extends VehicleEntity {
     }
 
     public void toggle(Player player) {
+        if (!OwnerTeam.canControl(this.level(), this.owner, player)) {
+            player.displayClientMessage(Component.translatable("tips.ultimaratio.auto.other_team")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
         this.entityData.set(ON, !isOn());
         this.level().playSound(null, this.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, isOn() ? 0.6F : 0.5F);
     }

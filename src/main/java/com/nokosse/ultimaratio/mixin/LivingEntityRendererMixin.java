@@ -18,7 +18,7 @@ public abstract class LivingEntityRendererMixin {
     @Inject(method = RENDER, at = @At("HEAD"), cancellable = true)
     private void ultimaratio$firePre(LivingEntity entity, float yaw, float partialTick, PoseStack poseStack,
                                      MultiBufferSource buffer, int light, CallbackInfo ci) {
-        if (RenderLivingCallback.PRE.invoker().onRenderLiving(entity, (LivingEntityRenderer<?, ?>) (Object) this)) {
+        if (RenderLivingCallback.PRE.invoker().onRenderLiving(entity, (LivingEntityRenderer<?, ?>) (Object) this, poseStack, partialTick)) {
             ci.cancel();
         }
     }
@@ -26,6 +26,6 @@ public abstract class LivingEntityRendererMixin {
     @Inject(method = RENDER, at = @At("TAIL"))
     private void ultimaratio$firePost(LivingEntity entity, float yaw, float partialTick, PoseStack poseStack,
                                       MultiBufferSource buffer, int light, CallbackInfo ci) {
-        RenderLivingCallback.POST.invoker().onRenderLiving(entity, (LivingEntityRenderer<?, ?>) (Object) this);
+        RenderLivingCallback.POST.invoker().onRenderLiving(entity, (LivingEntityRenderer<?, ?>) (Object) this, poseStack, partialTick);
     }
 }

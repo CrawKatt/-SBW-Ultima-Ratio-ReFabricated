@@ -34,9 +34,14 @@ final class MobileRadar {
     private final RadarTracks tracks = new RadarTracks();
     private boolean active;
 
-    /** Truck radar: one turn every 5 s, twice the FuMO-25's cost, sees everything. */
+    /** Whether the scan holds a track on {@code id} (RadarTracks.holds). */
+    public boolean holds(int id) {
+        return tracks.holds(id);
+    }
+
+    /** Air-defence truck radar (SAMP/T NG, Arabel): one turn every 5 s, twice the FuMO-25's cost, GM400/GF300 filter. */
     MobileRadar(ForgeConfigSpec.DoubleValue range) {
-        this(range, 100, FuMO25BlockEntity.DEFAULT_ENERGY_COST * 2, null);
+        this(range, 100, FuMO25BlockEntity.DEFAULT_ENERGY_COST * 2, RealisticRadar.AIR_LARGE);
     }
 
     /** A radar with a block's figures (Gf300Block: turn time, energy per tick, realisticRadar kind). */
@@ -68,13 +73,14 @@ final class MobileRadar {
         } else if (!drain(vehicle)) {
             tracks.clear();
         } else {
-            if (vehicle.tickCount % 5 == 0 && level.getGameRules().getBoolean(ModGameRules.RADAR_CHUNK_LOADING)) {
-                ChunkPos here = vehicle.chunkPosition();
-                level.getChunkSource().addRegionTicket(RADAR_TICKET, here, 3, here);
-            }
             // recipient of the scan: operator seat, then driver, then whoever switched the radar on
             Player player = vehicle.getNthEntity(OPERATOR_SEAT) instanceof Player p ? p
                     : vehicle.getNthEntity(0) instanceof Player d ? d : fallback;
+            // only while someone gets its scan: a radar left on by a player gone offline does not hold chunks forever
+            if (player != null && vehicle.tickCount % 5 == 0 && level.getGameRules().getBoolean(ModGameRules.RADAR_CHUNK_LOADING)) {
+                ChunkPos here = vehicle.chunkPosition();
+                level.getChunkSource().addRegionTicket(RADAR_TICKET, here, 3, here);
+            }
             if (player != null) scan(vehicle, level, player);
         }
         // the scope of everyone aboard (RadarScopeClient)

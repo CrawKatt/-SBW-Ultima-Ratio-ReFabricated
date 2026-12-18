@@ -25,5 +25,7 @@ public class UltimaRatioClient implements ClientModInitializer {
         ArmClient.register();
         RadarSkyClient.register();
         RwrClient.register();
+        LieSeatClient.register();
+        VabPClientEvents.register();
     }
 }

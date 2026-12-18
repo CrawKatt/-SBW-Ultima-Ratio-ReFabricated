@@ -26,7 +26,7 @@ public class HoldLoadMessage {
         // the hold re-checks range, size and ramp itself: the client's list is only a hint
         if (player.containerMenu instanceof HoldMenu menu && menu.carrier() != null
                 && player.containerMenu.stillValid(player) && player.level().getEntity(message.vehicleId) instanceof VehicleEntity v) {
-            menu.carrier().hold.loadNearby(v);
+            menu.carrier().hold.loadNearby(v, player);
         }
     }
 }

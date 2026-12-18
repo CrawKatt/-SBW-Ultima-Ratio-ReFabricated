@@ -103,7 +103,7 @@
           "ShouldUnload": false
         }
       ],
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/mica.png",
       "DefaultZoom": 3,
       "DefaultFireMode": "Semi",
       "AvailableFireModes": [

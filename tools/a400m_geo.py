@@ -7,11 +7,12 @@ Rerun it after every Blockbench export. (The old OBJ converter that used to live
   animation file names them.
 - The `hitbox` bone is dropped from the runtime geo and written as the OBB list of data/.../a400m.json
   (Size = half extents, Position = centre, vehicle = (x/16, y/16, -z/16)); the four nacelles get engine parts."""
+import os
 import json
 import math, shutil
 from vsr700_geo import orient
 
-SRC = 'C:/Users/Administrator/Downloads/'
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/'
 RENAME = {'LFLAP1': 'move_aileronL', 'RFLAP1': 'move_aileronR', 'LFLAP2': 'move_flapL', 'RFLAP2': 'move_flapR'}
 NACELLE = [44, 42, 89]

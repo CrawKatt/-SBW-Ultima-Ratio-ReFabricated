@@ -16,6 +16,18 @@
     },
     {
       "Size": [
+        0.6875,
+        0.7188,
+        0.4062
+      ],
+      "Position": [
+        0.0,
+        1.9688,
+        -5.0312
+      ]
+    },
+    {
+      "Size": [
         2.2812,
         0.1875,
         0.9688
@@ -204,6 +216,7 @@
     "HasThermalImaging": true,
     "Weapons": [
       "Cannon",
+      "AAM",
       "Bay"
     ]
   },
@@ -255,98 +268,11 @@
         ]
       }
     },
-    "Bay": {
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/mk_82.png",
+    "AAM": {
       "AmmoType": [
         {
           "Ammo": "superbwarfare:medium_anti_air_missile",
-          "AmmoSlot": "AAM",
-          "Override": {
-            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
-            "Projectile": "ultimaratio:mica",
-            "Name": "weapon.ultimaratio.aim120",
-            "DefaultFireMode": "Semi",
-            "Damage": 600,
-            "ExplosionDamage": 250,
-            "ExplosionRadius": 9,
-            "ProjectileLife": 1200,
-            "Velocity": 3,
-            "ShootDelayTime": 2,
-            "SeekWeaponInfo": {
-              "SeekDirection": "Default",
-              "CanGuidedByRadar": true,
-              "AffectedByStealthTarget": true,
-              "MaxGuidedRange": 15000,
-              "SeekRange": 1024,
-              "SeekAngle": 30,
-              "SeekTime": 15,
-              "MinTargetSize": 0.1,
-              "OnlyLockEntity": true
-            },
-            "ProjectileDummyInfo": {
-              "Offset": [
-                0,
-                0,
-                0
-              ],
-              "Rotate": [
-                0,
-                0,
-                0
-              ],
-              "Scale": [
-                0.6,
-                0.6,
-                0.6
-              ],
-              "HideDummyWhileZooming": false
-            },
-            "SoundInfo": {
-              "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
-              "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
-              "VehicleReload3p": "superbwarfare:bomb_reload",
-              "VehicleReloadSoundTime": 11,
-              "Change": "superbwarfare:into_missile",
-              "Locking": "superbwarfare:missile_locking",
-              "Locked": "superbwarfare:missile_locked"
-            },
-            "Crosshair": "@VehicleCommonSeekMissile",
-            "DefaultZoom": 1.5,
-            "AddShooterDeltaMovement": true,
-            "Gravity": 0,
-            "Spread": 0,
-            "ShootPos": {
-              "Transform": "Vehicle",
-              "ShootPositionForHud": [
-                0,
-                1.0,
-                0
-              ],
-              "Positions": [
-                [
-                  1.0,
-                  1.0,
-                  -0.188
-                ],
-                [
-                  -1.0,
-                  1.0,
-                  -0.188
-                ],
-                [
-                  1.0,
-                  1.0,
-                  -0.188
-                ],
-                [
-                  -1.0,
-                  1.0,
-                  -0.188
-                ]
-              ],
-              "BoundUpWithAmmoAmount": true
-            }
-          }
+          "AmmoSlot": "AAM"
         },
         {
           "Ammo": "superbwarfare:large_anti_ground_missile",
@@ -390,37 +316,6 @@
               "VehicleReloadSoundTime": 11,
               "Change": "superbwarfare:into_missile"
             },
-            "ShootPos": {
-              "Transform": "Vehicle",
-              "ShootPositionForHud": [
-                0,
-                1.0,
-                0
-              ],
-              "Positions": [
-                [
-                  1.0,
-                  1.0,
-                  -0.188
-                ],
-                [
-                  -1.0,
-                  1.0,
-                  -0.188
-                ],
-                [
-                  1.0,
-                  1.0,
-                  -0.188
-                ],
-                [
-                  -1.0,
-                  1.0,
-                  -0.188
-                ]
-              ],
-              "BoundUpWithAmmoAmount": true
-            },
             "AddShooterDeltaMovement": true,
             "Spread": 0,
             "DefaultZoom": 1.5,
@@ -436,7 +331,92 @@
               "OnlyLockEntity": true
             }
           }
-        },
+        }
+      ],
+      "DefaultZoom": 1.5,
+      "EmptyReloadTime": 200,
+      "AddShooterDeltaMovement": true,
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
+      "Projectile": "ultimaratio:mica",
+      "Name": "weapon.ultimaratio.aim120",
+      "DefaultFireMode": "Semi",
+      "Damage": 600,
+      "ExplosionDamage": 250,
+      "ExplosionRadius": 9,
+      "ProjectileLife": 1200,
+      "Velocity": 3,
+      "ShootDelayTime": 2,
+      "SeekWeaponInfo": {
+        "MinTargetHeight": 16,
+        "SeekDirection": "Default",
+        "CanGuidedByRadar": true,
+        "AffectedByStealthTarget": true,
+        "MaxGuidedRange": 15000,
+        "SeekRange": 1024,
+        "SeekAngle": 30,
+        "SeekTime": 15,
+        "MinTargetSize": 0.1,
+        "OnlyLockEntity": true
+      },
+      "ProjectileDummyInfo": {
+        "Offset": [
+          0,
+          0,
+          0
+        ],
+        "Rotate": [
+          0,
+          0,
+          0
+        ],
+        "Scale": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "HideDummyWhileZooming": false
+      },
+      "SoundInfo": {
+        "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
+        "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
+        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReloadSoundTime": 11,
+        "Change": "superbwarfare:into_missile",
+        "Locking": "superbwarfare:missile_locking",
+        "Locked": "superbwarfare:missile_locked"
+      },
+      "Crosshair": "@VehicleCommonSeekMissile",
+      "Gravity": 0,
+      "Spread": 0,
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "ShootPositionForHud": [
+          0,
+          1.0,
+          0
+        ],
+        "Positions": [
+          [
+            1.0,
+            1.0,
+            -0.188
+          ],
+          [
+            -1.0,
+            1.0,
+            -0.188
+          ]
+        ],
+        "BoundUpWithAmmoAmount": true
+      },
+      "AvailableFireModes": "Semi",
+      "Magazine": 2,
+      "CrosshairColor": "0x66FF00",
+      "SoundRadius": 8
+    },
+    "Bay": {
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/mk_82.png",
+      "AmmoType": [
         {
           "Ammo": "superbwarfare:medium_aerial_bomb",
           "AmmoSlot": "Mk82"
@@ -475,7 +455,7 @@
       "DefaultZoom": 2,
       "DefaultFireMode": "Auto",
       "AvailableFireModes": "Semi",
-      "Magazine": 4,
+      "Magazine": 2,
       "EmptyReloadTime": 200,
       "Projectile": "superbwarfare:mk_82",
       "Gravity": 0.06,
@@ -494,16 +474,6 @@
         ],
         "ShootDirectionForHud": "Bomb",
         "Positions": [
-          [
-            1.0,
-            1.0,
-            1.062
-          ],
-          [
-            -1.0,
-            1.0,
-            1.062
-          ],
           [
             1.0,
             1.0,

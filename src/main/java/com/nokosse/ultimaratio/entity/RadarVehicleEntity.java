@@ -23,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.UUID;
@@ -37,6 +38,9 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
     /** Entity id the radar is locked on (it stops turning and follows it), -1: none. Not saved: ids change on reload. */
     public static final EntityDataAccessor<Integer> LOCK_TARGET =
             SynchedEntityData.defineId(RadarVehicleEntity.class, EntityDataSerializers.INT);
+    /** Where the locked target is (server, every tick): the antenna follows it past the client's render distance. */
+    public static final EntityDataAccessor<Vector3f> LOCK_POS =
+            SynchedEntityData.defineId(RadarVehicleEntity.class, EntityDataSerializers.VECTOR3);
 
     private final MobileRadar mobileRadar;
     private final String deployAnim;
@@ -90,6 +94,12 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
             return;
         }
         boolean deploy = !this.isRadarDeployed();
+        // switched on by anyone (who then runs it), off only by that player's team, as a MAMBA's auto fire
+        if (!deploy && !OwnerTeam.canControl(this.level(), this.radarActivator, player)) {
+            player.displayClientMessage(Component.translatable("tips.ultimaratio.auto.other_team")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
         if (deploy && this.getEnergy() < FuMO25BlockEntity.DEFAULT_MIN_ENERGY) {
             player.displayClientMessage(Component.translatable("tips.ultimaratio.radar.no_energy")
                     .withStyle(ChatFormatting.RED), true);
@@ -109,6 +119,7 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
         super.defineSynchedData();
         this.entityData.define(DEPLOYED, false);
         this.entityData.define(LOCK_TARGET, -1);
+        this.entityData.define(LOCK_POS, new Vector3f());
     }
 
     public int lockTarget() {
@@ -117,7 +128,8 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
 
     /** Lock on {@code id} (RadarLockMessage) if the radar is up and the target in range; -1 unlocks. */
     public void lock(int id) {
-        if (id >= 0 && (!this.isRadarDeployed() || !(this.level() instanceof ServerLevel level)
+        // a client may name any entity id: only one the scope shows, or the lock would reveal what the radar never saw
+        if (id >= 0 && (!this.isRadarDeployed() || !(this.level() instanceof ServerLevel level) || !this.mobileRadar.holds(id)
                 || RadarTracks.lockable(level, id, this.position(), this.radarRange()) == null)) {
             return;
         }
@@ -143,6 +155,8 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
         Entity e = this.isRadarDeployed() ? RadarTracks.lockable(level, this.lockTarget(), this.position(), this.radarRange()) : null;
         if (e == null) {
             this.entityData.set(LOCK_TARGET, -1);
+        } else {
+            this.entityData.set(LOCK_POS, e.position().toVector3f());
         }
         return e;
     }
@@ -209,6 +223,8 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
 
     /** One turn every 20 ticks. */
     private static final float DISH_SPEED = 18F;
+    /** Share of the gap to a locked target the antenna closes each tick. */
+    public static final float LOCK_EASE = 0.25F;
 
     private void tickDishSound() {
         this.dishDegO = this.dishDeg;
@@ -216,13 +232,16 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
             // folded: the fold clip needs it straight
             this.dishDeg = this.dishDegO = 0F;
         } else {
-            Entity target = this.lockTarget() < 0 ? null : this.level().getEntity(this.lockTarget());
+            Entity loaded = this.lockTarget() < 0 ? null : this.level().getEntity(this.lockTarget());
+            // beyond render distance the client has no entity: the server's synced position
+            Vec3 target = this.lockTarget() < 0 ? null : loaded != null ? loaded.position() : new Vec3(this.entityData.get(LOCK_POS));
             float step = DISH_SPEED;
             if (target != null) {
-                Vec3 to = target.position().subtract(this.position());
+                Vec3 to = target.subtract(this.position());
                 float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
                 // rotateY(a) turns the model's +Z toward +X, the opposite way to Minecraft's yaw
-                step = Mth.clamp(Mth.wrapDegrees(-Mth.wrapDegrees(yaw - this.getYRot()) + this.dishFrontOffset() - this.dishDeg),
+                // eased, not snapped: the target's position comes in uneven network steps
+                step = Mth.clamp(LOCK_EASE * Mth.wrapDegrees(-Mth.wrapDegrees(yaw - this.getYRot()) + this.dishFrontOffset() - this.dishDeg),
                         -DISH_SPEED, DISH_SPEED);
             }
             this.dishDeg = Mth.wrapDegrees(this.dishDeg + step);

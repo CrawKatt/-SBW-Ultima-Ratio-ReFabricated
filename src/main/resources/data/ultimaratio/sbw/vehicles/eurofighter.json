@@ -300,8 +300,9 @@
       "NaturalCooldown": 0.5,
       "Spread": 0.5,
       "Name": "weapon.ultimaratio.defa_30mm",
+      "SoundRadius": 10,
       "SoundInfo": {
-        "FireSoundInstances": "ultimaratio:rafale_30mm_fire",
+        "FireSoundInstances": "superbwarfare:a_10a_fire",
         "Change": "superbwarfare:into_cannon"
       },
       "Crosshair": "@AirCraftCommon",
@@ -331,7 +332,7 @@
     },
     "MICA": {
       "AmmoType": "superbwarfare:medium_anti_air_missile",
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/mica.png",
       "DefaultZoom": 1.5,
       "DefaultFireMode": "Semi",
       "AvailableFireModes": "Semi",
@@ -347,6 +348,7 @@
       "Velocity": 3,
       "ShootDelayTime": 2,
       "SeekWeaponInfo": {
+        "MinTargetHeight": 16,
         "SeekDirection": "Default",
         "CanGuidedByRadar": true,
         "AffectedByStealthTarget": true,
@@ -640,7 +642,7 @@
     "ExplosionRadius": 16,
     "CrashPassengers": true
   },
-  "VehicleIcon": "ultimaratio:textures/vehicle_icon/rafale_c_icon.png",
+  "VehicleIcon": "ultimaratio:textures/vehicle_icon/eurofighter_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/aircraft.png",
   "VehicleContainerType": "Small",
   "Type": "Airplane",

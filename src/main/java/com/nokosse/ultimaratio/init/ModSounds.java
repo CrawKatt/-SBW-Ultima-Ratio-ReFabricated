@@ -7,6 +7,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 
 public class ModSounds {
+    /** Half-Life 2 health pickup, played when the VAB-SAN heals a rear passenger. */
+    public static final SoundEvent VAB_SAN_HEAL = register("vab_san_heal");
+
     public static final SoundEvent MORTAR_FIRE = register("mortar_fire");
 
     /** 78 ms clip (60 / 769 RPM): SBW loops it while the trigger is held, so one loop = one round. */

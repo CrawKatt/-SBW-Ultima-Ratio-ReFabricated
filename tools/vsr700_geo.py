@@ -4,10 +4,11 @@ every poly_mesh face a flat outward normal, like the Tigre's meshes (one normal 
 The exported normals point inward on about half the faces and some faces are wound backwards. Per connected
 piece of mesh: the winding is made consistent across shared edges, then the piece is oriented outward
 (closed piece: by signed volume; open piece: by a ray casting vote). Usage: vsr700_geo.py [UP_WEIGHT=0]"""
+import os
 import json, math, sys
 from collections import defaultdict, deque
 
-SRC = 'C:/Users/Administrator/Downloads/vsr700.geo.json'
+SRC = os.path.expanduser('~/Downloads/vsr700.geo.json')
 DST = 'src/main/resources/assets/ultimaratio/models/bedrock/vehicle/vsr700.geo.json'
 UP_WEIGHT = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
 

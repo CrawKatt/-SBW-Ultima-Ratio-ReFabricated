@@ -155,6 +155,11 @@ public final class Rwr {
         }
     }
 
+    /** Logout (VsrRemote.onLogout): the player's anti-radiation choice goes. */
+    public static void forget(java.util.UUID player) {
+        ARM_CHOICE.remove(player);
+    }
+
     public static void chooseArmTarget(ServerPlayer player, String source) {
         if (source.isEmpty()) {
             ARM_CHOICE.remove(player.getUUID());
@@ -221,6 +226,11 @@ public final class Rwr {
         // every crew gets its emitters, an empty list too (the scope and the beep stop), and the transmitting vehicles
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!(player.getRootVehicle() instanceof VehicleEntity aircraft) || !fitted(aircraft)) {
+                continue;
+            }
+            // the RWR follows the aircraft's radar switch: radar off or still warming up, RWR off (nothing sent, so no scope, beep or HARM targets)
+            if (aircraft instanceof RadarCarrier radar && radar.ultimaratio$hasRadar() && !radar.ultimaratio$radarOn()) {
+                ModNetwork.sendToPlayer(player, new RwrMessage(List.of(), List.of()));
                 continue;
             }
             List<Emitter> emitters = new ArrayList<>();

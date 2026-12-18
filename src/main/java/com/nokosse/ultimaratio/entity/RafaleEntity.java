@@ -19,6 +19,9 @@ public class RafaleEntity extends VehicleEntity {
         return "animation.rafale.gear_down";
     }
 
+    /** Client-only: the Eurofighter's dorsal air brake is out (clips air_brake_up / air_brake_down). */
+    private boolean airBrakeOut;
+
     /** Client-only turbine spin angle in degrees; spins faster the faster the jet flies. */
     public float reactorSpin;
     public float reactorSpinO;
@@ -29,6 +32,9 @@ public class RafaleEntity extends VehicleEntity {
     /** Client-only reheat stage 0..1 (0.2-0.55 partial from speed, 1 = full boost), smoothed from synced data. */
     public float afterburner;
     public float afterburnerO;
+    /** Client-only, 0..2: nozzle petals opening at full reheat (yellow flame): 0..1 inner ring, then 1..2 outer ring, 1 s each. */
+    public float nozzleOpen;
+    public float nozzleOpenO;
 
     /** Client-only: gear was mid-travel last tick, to play the start/loop/end sounds. */
     private boolean gearWasMoving;
@@ -101,7 +107,10 @@ public class RafaleEntity extends VehicleEntity {
                 : kmh <= DRY_MAX_KMH ? 0.2F * (float) Mth.clamp((kmh - FADE_IN_KMH) / (DRY_MAX_KMH - FADE_IN_KMH), 0, 1)
                 : 0.2F + 0.35F * (float) Mth.clamp((kmh - DRY_MAX_KMH) / 330.0, 0, 1);
         this.afterburnerO = this.afterburner;
-        this.afterburner = Mth.approach(this.afterburner, target, target > this.afterburner ? 0.25F : 0.08F);
+        // eased both ways (Z / Ctrl pressed or released): 10 % of the gap per tick, ~1.5 s to settle
+        this.afterburner += (target - this.afterburner) * 0.1F;
+        this.nozzleOpenO = this.nozzleOpen;
+        this.nozzleOpen = Mth.approach(this.nozzleOpen, target == 1F ? 2F : 0F, 1F / 20F);
 
         float gearRot = this.getSynchedGearRot();
         boolean gearMoving = com.nokosse.ultimaratio.client.RafaleSounds.gearMoving(this);
@@ -126,6 +135,14 @@ public class RafaleEntity extends VehicleEntity {
             ctx.stopAnimation(this.gearUpAnim(), 0);
             ctx.playAnimation(this.gearDownAnim(), AnimationPlayType.PLAY_ONCE_HOLD, 0);
             this.setWasGearUp(false);
+        }
+
+        // Eurofighter air brake: out while the pilot holds the brake key (Shift), stowed when released (only if it was out).
+        boolean brake = this.downInputDown() && this.getType() == com.nokosse.ultimaratio.init.ModEntities.EUROFIGHTER;
+        if (brake != this.airBrakeOut) {
+            this.airBrakeOut = brake;
+            ctx.stopAnimation(brake ? "animation.rafale.air_brake_down" : "animation.rafale.air_brake_up", 0);
+            ctx.playAnimation(brake ? "animation.rafale.air_brake_up" : "animation.rafale.air_brake_down", AnimationPlayType.PLAY_ONCE_HOLD, 0);
         }
     }
 }

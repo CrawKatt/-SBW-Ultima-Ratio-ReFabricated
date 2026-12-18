@@ -3,9 +3,10 @@
 radar_display and translucent become move_* so SBW's baker keeps them. radar_display's pilot-side (south) face is mapped to a
 whole texture: the game draws the live radar picture on it (FighterRadarClient).
 The airframe's `root` tilt (-2 deg X, rafale_c.geo.json) is put back: an export of the dashboard alone does not carry it."""
+import os
 import json
 
-SRC = 'C:/Users/Administrator/Downloads/rafale_commands.geo.json'
+SRC = os.path.expanduser('~/Downloads/rafale_commands.geo.json')
 OUT = 'src/main/resources/assets/ultimaratio/models/bedrock/vehicle/rafale_commands.geo.json'
 RENAME = {'radar_display': 'move_radar_display', 'translucent': 'move_translucent'}
 

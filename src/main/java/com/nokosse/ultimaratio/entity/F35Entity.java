@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * F-35A Lightning II: the Rafale's flight model, sounds and gear (RafaleEntity), plus radar stealth with the gear up and the bays
- * closed, a one-row magazine menu, and internal weapon bays that open when a bay weapon (slot 2) is selected.
+ * closed, a one-row magazine menu, and internal weapon bays that open when a bay weapon (AIM-120 or bombs, slots 2-3) is selected.
  */
 public class F35Entity extends RafaleEntity {
     private static final String BAY_OPEN_ANIM = "animation.f35a.bay_open";
@@ -54,7 +54,7 @@ public class F35Entity extends RafaleEntity {
         return data;
     }
 
-    /** The bays are open while the bay weapon (slot 2) is selected. */
+    /** The bays are open while a bay weapon (AIM-120 or bombs, slots 2-3) is selected. */
     private boolean bayOpen() {
         return this.getSelectedWeapon(0) > 0;
     }

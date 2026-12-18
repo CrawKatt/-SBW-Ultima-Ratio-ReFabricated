@@ -3,10 +3,11 @@ export, from the project root: python tools/m51_geo.py
 
 The model is kept as drawn; only the identifier is lowercased and the poly mesh gets one flat outward normal per face,
 like every other Ultima Ratio mesh (see vsr700_geo.py): the exporter's smooth normals shade the faces wrongly."""
+import os
 import json, shutil
 from vsr700_geo import orient
 
-SRC = 'C:/Users/Administrator/Downloads/'
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/assets/ultimaratio/'
 VOTE = False  # open pieces (nose cone, tube) trust the exporter's winding: the ray vote is fooled by their open ends
 

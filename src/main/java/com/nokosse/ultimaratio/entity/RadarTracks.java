@@ -29,7 +29,7 @@ public final class RadarTracks {
     private void put(ServerLevel level, int id, byte kind, long now) {
         Entity e = level.getEntity(id);
         if (e != null) {
-            this.contacts.put(id, new FighterRadar.Contact(id, kind, (float) e.getX(), (float) e.getY(), (float) e.getZ(), now));
+            this.contacts.put(id, FighterRadar.Contact.of(e, kind, now));
         }
     }
 
@@ -42,6 +42,11 @@ public final class RadarTracks {
     public static Entity lockable(ServerLevel level, int id, Vec3 center, double range) {
         Entity e = id < 0 ? null : level.getEntity(id);
         return e != null && e.isAlive() && e.position().distanceToSqr(center) <= range * range ? e : null;
+    }
+
+    /** Whether this radar holds a track on {@code id}: a lock goes only on what the scope shows (RadarLockMessage). */
+    public boolean holds(int id) {
+        return this.contacts.containsKey(id);
     }
 
     public void clear() {

@@ -78,7 +78,7 @@
           }
         }
       ],
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_3m14.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/hades.png",
       "DefaultZoom": 3,
       "DefaultFireMode": "Semi",
       "AvailableFireModes": ["Semi"],

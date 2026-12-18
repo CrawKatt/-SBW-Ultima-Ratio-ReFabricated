@@ -3,11 +3,15 @@
 Fixes the export for SBW: barrrel -> barrel, cannon-recoil -> cannon (animated by the fire clip), the right-hand wheel names
 (the export has R0Turn at the rear and R1 at the front, SBW steers the "0" ones) and drops the reference `hitbox` bone
 (transcribed into the OBBs below, see memory sbw-model-baker-folding). Run from -SBW-Ultima-Ratio/."""
+import os
 import copy, json, shutil
 
 SCALE = 1.15  # the model was scaled up by this much in Blockbench; the hand-tuned numbers below follow it
 FRONT_SEAT_DROP = 0.35  # driver and gunner sit this much lower than the seat bone bottom + 0.15
-SRC = 'C:/Users/Administrator/Downloads/'
+GUNNER_RAISE = 0.85  # gunner (seat2) sits higher so his head is level with the MG barrel (y ~2.5)
+DRIVER_RAISE = 0.15  # driver (seat1) sits higher too
+GUNNER_SHIFT_X = 0.04  # slightly to the gunner's left (+x = left side facing the front)
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/'
 ASSETS = RES + 'assets/ultimaratio/'
 DATA = RES + 'data/ultimaratio/'
@@ -79,8 +83,12 @@ for name, side in (('seat1', 1), ('seat2', -1)):
     seat = {'Transform': 'Vehicle', 'Position': pos, 'IsEnclosed': True, 'RotateWithVehicle': True,
             'MinPitch': -60, 'MaxPitch': 60, 'MinYaw': -95, 'MaxYaw': 95,
             'DismountInfo': {'Transform': 'Vehicle', 'Position': [r(side * 2.2), 0.3, pos[2]]}}
+    if side > 0:
+        pos[1] = r(pos[1] + DRIVER_RAISE)
     if side < 0:
-        seat.update({'HidePassenger': False, 'MinPitch': -10, 'MaxPitch': 60, 'Sensitivity': [0.55, 0.7, 1],
+        pos[1] = r(pos[1] + GUNNER_RAISE)
+        pos[0] = r(pos[0] + GUNNER_SHIFT_X)
+        seat.update({'Pose': 'Stand', 'HidePassenger': False, 'MinPitch': -10, 'MaxPitch': 60, 'Sensitivity': [0.55, 0.7, 1],
                      'Weapons': ['MachineGun'],
                      'CameraPos': {'Transform': 'Barrel', 'UseFixedCameraPos': True, 'Position': [0.0, r(0.32 * S), r(0.2 * S)],
                                    'ZoomPosition': [0.0, r(0.2 * S), r(0.7 * S)], 'Direction': 'Barrel'}})
@@ -110,6 +118,8 @@ for k, cube in enumerate(hits['hitbox'] + hits.get('hitbox2', [])):
     if k == 0:
         obb = {'Part': 'Collision', **obb}
     d['OBB'].append(obb)
+# SBW ignores the Collision part for hits: duplicate the hull as a plain hit zone so the whole VAB can be targeted (enter, shoot).
+d['OBB'].insert(1, {k: v for k, v in d['OBB'][0].items() if k != 'Part'})
 if 'hitbox2' in hits:
     d['OBB'][-1] = {'Part': 'MainEngine', **d['OBB'][-1]}
 d['OBB'] += [

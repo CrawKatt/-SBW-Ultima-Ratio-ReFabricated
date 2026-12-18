@@ -1,8 +1,9 @@
 """Writes the VSR700 OBBs from the hitbox* bones of Downloads/vsr700.geo.json (geo px -> vehicle metres:
 (x/16, y/16, -z/16), Size = half extents). The box on the rotor head is the MainEngine part."""
+import os
 import json
 
-SRC = 'C:/Users/Administrator/Downloads/vsr700.geo.json'
+SRC = os.path.expanduser('~/Downloads/vsr700.geo.json')
 VEHICLE = 'src/main/resources/data/ultimaratio/sbw/vehicles/vsr700.json'
 ENGINE_ORIGIN = [-4, 34, -21]  # rotor head cube
 

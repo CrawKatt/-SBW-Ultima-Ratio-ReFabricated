@@ -2,6 +2,7 @@ package com.nokosse.ultimaratio.event;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.nokosse.ultimaratio.entity.Mq9ReaperEntity;
+import com.nokosse.ultimaratio.entity.Rwr;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import com.nokosse.ultimaratio.block.GcsBlock;
 import com.nokosse.ultimaratio.event.custom.PlayerTickCallback;
@@ -124,12 +125,20 @@ public final class VsrRemote {
         return state.getBlock() instanceof GcsBlock && state.getValue(GcsBlock.POWERED);
     }
 
-    /** Right click on a GCS: send the player the drones they can fly from it. */
+    /** Right click on a GCS, or the open list's refresh: send the player the drones they can fly from it. */
     public static void openGcs(ServerPlayer player, BlockPos pos) {
-        if (flying(player) != null) {
+        // a right click is a use packet nothing rate-limits, and each list scans every entity of the level
+        long now = player.level().getGameTime();
+        Long last = LAST_REFRESH.get(player.getUUID());
+        if (flying(player) != null || last != null && now - last >= 0 && now - last < REFRESH_COOLDOWN) {
             return;
         }
-        if (!player.level().getBlockState(pos).getValue(GcsBlock.POWERED)) {
+        LAST_REFRESH.put(player.getUUID(), now);
+        BlockState state = player.level().getBlockState(pos);
+        if (!(state.getBlock() instanceof GcsBlock)) {
+            return;
+        }
+        if (!state.getValue(GcsBlock.POWERED)) {
             player.displayClientMessage(Component.translatable("tips.ultimaratio.gcs.no_power").withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -143,12 +152,6 @@ public final class VsrRemote {
 
     /** The open list asks for fresh distances: same list, no message if the desk lost power meanwhile. */
     public static void refreshGcs(ServerPlayer player, BlockPos pos) {
-        long now = player.level().getGameTime();
-        Long last = LAST_REFRESH.get(player.getUUID());
-        if (last != null && now - last >= 0 && now - last < REFRESH_COOLDOWN) {
-            return;
-        }
-        LAST_REFRESH.put(player.getUUID(), now);
         if (atGcs(player, pos)) {
             openGcs(player, pos);
         }
@@ -294,6 +297,7 @@ public final class VsrRemote {
     private static void onLogout(ServerPlayer player) {
         MAP_SELECTED.remove(player.getUUID());
         LAST_REFRESH.remove(player.getUUID());
+        Rwr.forget(player.getUUID());
         dropGcsLink(player);
         Vsr700Entity vsr = PILOTS.remove(player.getUUID());
         if (vsr != null) {

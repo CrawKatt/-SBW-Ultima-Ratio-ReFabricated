@@ -3,9 +3,10 @@
 The desk is exported 2 blocks wide from x=-8 to x=24 and kept there: in game +x is the placer's right, so the
 placed block (centred on x=0) is its left half and the second half lies toward +x, see GcsBlock.otherHalf. The screen bones get
 a move_ prefix: SBW's block baker folds every other bone, and GcsBlockEntityRenderer hides them by name."""
+import os
 import json, shutil
 
-SRC = 'C:/Users/Administrator/Downloads/'
+SRC = os.path.expanduser('~/Downloads/')
 RES = 'src/main/resources/assets/ultimaratio/'
 SHIFT = 0
 

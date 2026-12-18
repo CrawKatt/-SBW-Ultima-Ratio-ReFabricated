@@ -21,6 +21,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
     // Cockpit dashboard: separate model + x128 texture so the airframe texture stays small.
@@ -32,11 +36,27 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
     private static final String GLASS_BONE = "move_translucent";
     private static final String RADAR_BONE = "move_radar_display";
 
+    private static final String[] PETALS = petals();
+
     private BakedBedrockModel commandsBaked;
     private BakedModelInstance commandsInstance;
 
     public RafaleRenderer(EntityRendererProvider.Context context) {
         super(context);
+    }
+
+    /** move_reactor_{interior,exterior}_extend_{left,right}{,2..16}: the 16 + 16 petals of each EJ200-style nozzle
+     * (Eurofighter, F-35A: single engine, left only). Models without them skip it. */
+    private static String[] petals() {
+        List<String> names = new ArrayList<>();
+        for (String ring : new String[]{"interior", "exterior"}) {
+            for (String side : new String[]{"left", "right"}) {
+                for (int i = 1; i <= 16; i++) {
+                    names.add("move_reactor_" + ring + "_extend_" + side + (i == 1 ? "" : i));
+                }
+            }
+        }
+        return names.toArray(String[]::new);
     }
 
     @Override
@@ -71,6 +91,23 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         float spin = Mth.rotLerp(partialTicks, entity.reactorSpinO, entity.reactorSpin) * Mth.DEG_TO_RAD;
         this.spin(instance, "move_reactor_left_rotation", spin);
         this.spin(instance, "move_reactor_right_rotation", -spin);
+
+        float stage = Mth.lerp(partialTicks, entity.nozzleOpenO, entity.nozzleOpen);
+        // at full reheat the inner ring opens first, then the outer one, each back to straight (its own bind tilt:
+        // Eurofighter / F-35A 7 and 9 degrees, Rafale 7 and 5)
+        float inner = Mth.clamp(stage, 0F, 1F);
+        float outer = Mth.clamp(stage - 1F, 0F, 1F);
+        for (String name : PETALS) {
+            float open = name.contains("interior") ? inner : outer;
+            BoneState petal = instance.getBone(name);
+            if (petal == null || petal.rotation == null) {
+                continue;
+            }
+            // Each petal's bind tilts it in towards the nozzle axis about its own X or Y (the other is 0), after its Z roll:
+            // opening scales that tilt down to straight.
+            Vector3f bind = petal.definition().bindEulerRotation();
+            petal.rotation.identity().rotateZYX(bind.z, bind.y * (1F - open), bind.x * (1F - open));
+        }
 
         // Rudder keeps its bind tilt (X 57.25) and swings around its own local Z axis.
         BoneState rudder = instance.getBone("move_weiyiL");

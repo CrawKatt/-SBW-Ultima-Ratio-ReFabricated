@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.mixin;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.atsuishio.superbwarfare.client.ClientSyncedEntityHandler;
 import com.nokosse.ultimaratio.entity.MambaEntity;
+import com.nokosse.ultimaratio.entity.RadarCarrier;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import kotlin.sequences.Sequence;
 import kotlin.sequences.SequencesKt;
@@ -13,6 +14,7 @@ import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -67,5 +69,24 @@ public abstract class SeekToolBuilderMixin {
             this.entity = drone; // the filter added by the constructor still excludes the operator's body
             this.filters.add(target -> target != drone);
         }
+    }
+
+    /**
+     * A jet's radar off or still warming up: its radar-guided seekers fall back to what is in sight (no lock or SBW
+     * target frame beyond view). The shooter is the pilot, or the vehicle itself.
+     */
+    private boolean ultimaratio$radarDown() {
+        Entity carrier = this.entity instanceof RadarCarrier ? this.entity : this.entity.getVehicle();
+        return carrier instanceof RadarCarrier radar && radar.ultimaratio$hasRadar() && !radar.ultimaratio$radarOn();
+    }
+
+    @ModifyVariable(method = "withinRangeSeekWeapon", at = @At("HEAD"), ordinal = 1, argsOnly = true, remap = false)
+    private boolean ultimaratio$rangeRadar(boolean canGuidedByRadar) {
+        return canGuidedByRadar && !this.ultimaratio$radarDown();
+    }
+
+    @ModifyVariable(method = "buildSeekWeapon", at = @At("HEAD"), argsOnly = true, remap = false)
+    private boolean ultimaratio$buildRadar(boolean canGuidedByRadar) {
+        return canGuidedByRadar && !this.ultimaratio$radarDown();
     }
 }
