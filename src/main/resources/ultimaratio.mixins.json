@@ -31,7 +31,8 @@
     "EntityPassengersAccessor",
     "HoldPassengersPacketMixin",
     "CarriedVehicleMixin",
-    "DroppedVehicleSupportMixin"
+    "DroppedVehicleSupportMixin",
+    "BombViewVecMixin"
   ],
   "client": [
     "ClientLevelMixin",
@@ -50,7 +51,8 @@
     "SkinScreenPagingMixin",
     "SkinDefaultNameMixin",
     "OptionsAccessor",
-    "HumanoidLieMixin"
+    "HumanoidLieMixin",
+    "BombHitCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1
