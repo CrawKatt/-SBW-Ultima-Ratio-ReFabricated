@@ -2,6 +2,7 @@ package com.nokosse.ultimaratio.entity;
 
 import com.atsuishio.superbwarfare.init.ModSounds;
 import com.nokosse.ultimaratio.init.ModEntities;
+import com.atsuishio.superbwarfare.tools.OBB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,6 +23,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
@@ -30,10 +32,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * A400M airdrop: a chest under an SBW parachute. It lands with an SBW vehicle impact sound, leaves its parachute on the
@@ -46,7 +54,9 @@ public class AirdropCrateEntity extends Entity {
     /** Under canopy: ~4 m/s down, the plane's forward speed bled off quickly. */
     private static final double DESCENT = -0.2, DRAG = 0.9;
     private static final int MAX_FALL = 20 * 60 * 5;
-    private static final float MAX_HEALTH = 10F;
+    private static final float MAX_HEALTH = 10F, ANVIL_DAMAGE = 8F;
+    /** The model's box, in blocks (see AirdropCrateRenderer): 32 x 37 x 32 px. */
+    private static final double HALF_WIDTH = 1, HALF_HEIGHT = 37 / 32D;
     private static final EntityDataAccessor<Boolean> LANDED =
             SynchedEntityData.defineId(AirdropCrateEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -57,6 +67,7 @@ public class AirdropCrateEntity extends Entity {
             return AirdropCrateEntity.this.isAlive() && player.distanceToSqr(AirdropCrateEntity.this) < 64;
         }
     };
+    private final Set<UUID> crushed = new HashSet<>();
     private ItemStack parachute = ItemStack.EMPTY;
     private float health = MAX_HEALTH;
 
@@ -89,8 +100,12 @@ public class AirdropCrateEntity extends Entity {
         this.setDeltaMovement(v);
         this.move(MoverType.SELF, v);
 
+        this.pushOutOfCrate();
         if (this.level().isClientSide) {
             return;
+        }
+        if (!this.isLanded()) {
+            this.crushBelow();
         }
         if (this.tickCount == CANOPY_OPENS) {
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.PARACHUTE_OPEN, SoundSource.NEUTRAL, 1F, 1F);
@@ -100,6 +115,64 @@ public class AirdropCrateEntity extends Entity {
         }
         if (this.isLanded() && this.items.isEmpty()) {
             this.crack(); // taken empty
+        }
+    }
+
+    /** The crate's real hitbox: a box turned with its yaw (the model is turned by -yaw, see AirdropCrateRenderer). */
+    public OBB obb() {
+        return new OBB(new Vector3d(this.getX(), this.getY() + HALF_HEIGHT, this.getZ()), new Vector3d(HALF_WIDTH, HALF_HEIGHT, HALF_WIDTH),
+                new Quaterniond().rotateY(Math.toRadians(-this.getYRot())), OBB.Part.BODY);
+    }
+
+    /** Landed, the crate is solid: whoever drives their own movement (a player on their client, a mob on the server) is
+     * pushed out of the turned box, and stands on it if it comes out on top. */
+    private void pushOutOfCrate() {
+        if (!this.isLanded()) {
+            return;
+        }
+        OBB obb = this.obb();
+        for (LivingEntity e : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.5))) {
+            if (!e.isControlledByLocalInstance() || e.isSpectator()) {
+                continue;
+            }
+            Vector3d mtv = OBB.computeObbAabbMtv(obb, e.getBoundingBox()); // how far the box would have to move: the entity goes the other way
+            if (mtv == null) {
+                continue;
+            }
+            e.setPos(e.getX() - mtv.x, e.getY() - mtv.y, e.getZ() - mtv.z);
+            if (mtv.y < 0) {
+                e.setOnGround(true);
+                e.fallDistance = 0;
+                Vec3 m = e.getDeltaMovement();
+                if (m.y < 0) {
+                    e.setDeltaMovement(m.x, 0, m.z);
+                }
+            }
+        }
+    }
+
+    /** Falling on someone hurts like an anvil dropped from 5 blocks: ceil(5 - 1) * 2 = 8, once per crate and entity. */
+    private void crushBelow() {
+        OBB obb = this.obb();
+        for (LivingEntity e : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox())) {
+            if (!this.crushed.contains(e.getUUID()) && OBB.isColliding(obb, e.getBoundingBox())) {
+                this.crushed.add(e.getUUID());
+                e.hurt(this.damageSources().anvil(this), ANVIL_DAMAGE);
+            }
+        }
+    }
+
+    /** Landed: the box around the turned crate; falling: the plain one. */
+    @Override
+    protected @NotNull AABB makeBoundingBox() {
+        return this.isLanded() ? OBB.getWorldAABB(this.obb()) : super.makeBoundingBox();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (LANDED.equals(key)) {
+            this.setBoundingBox(this.makeBoundingBox());
         }
     }
 

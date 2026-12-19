@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The AGM-88 HARM's seeker, War Thunder style: with the HARM selected, the corners of a big square ahead of the nose
@@ -133,12 +134,16 @@ public final class ArmClient {
             graphics.renderOutline(x - half, y - half, 2 * half, 2 * half, g.source().equals(picked) ? WHITE : GREY);
         }
         graphics.pose().popPose();
-        // the picked radar's name, over its box
+        // the picked radar's name over its box, its distance under it
         for (var g : inField) {
             Vec3 point = VectorToolKt.worldToScreen(new Vec3(g.x(), g.y(), g.z()));
             if (g.source().equals(picked) && point.z > 0) {
-                graphics.drawCenteredString(minecraft.font, g.name(), (int) Math.round(point.x),
-                        (int) Math.round(point.y) - 6 - minecraft.font.lineHeight - 2, WHITE);
+                int x = (int) Math.round(point.x), y = (int) Math.round(point.y);
+                double blocks = aircraft.getPosition(pt).distanceTo(new Vec3(g.x(), g.y(), g.z()));
+                String distance = blocks >= 1000
+                        ? String.format(Locale.ROOT, "%.1f km", blocks / 1000) : Math.round(blocks) + " m";
+                graphics.drawCenteredString(minecraft.font, g.name(), x, y - 6 - minecraft.font.lineHeight - 2, WHITE);
+                graphics.drawCenteredString(minecraft.font, distance, x, y + 6 + 2, WHITE);
             }
         }
     }

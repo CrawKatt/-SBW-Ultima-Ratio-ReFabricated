@@ -32,7 +32,8 @@
     "HoldPassengersPacketMixin",
     "CarriedVehicleMixin",
     "DroppedVehicleSupportMixin",
-    "EntityDismountMixin"
+    "EntityDismountMixin",
+    "BombViewVecMixin"
   ],
   "client": [
     "ClientLevelMixin",
@@ -61,7 +62,9 @@
     "OptionsAccessor",
     "MinecraftRenderTickMixin",
     "ContainerScreenAccessor",
-    "HumanoidLieMixin"
+    "HumanoidLieMixin",
+    "BombHitCacheMixin",
+    "LevelRendererParticlesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

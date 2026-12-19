@@ -27,5 +27,6 @@ public class UltimaRatioClient implements ClientModInitializer {
         RwrClient.register();
         LieSeatClient.register();
         VabPClientEvents.register();
+        CannonSmokeClient.register();
     }
 }
